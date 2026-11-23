@@ -2,6 +2,15 @@
 
 ## Not yet released
 
+**The install has its own test: three newcomers install the kit for real.** `tests/install_walkthrough.py`
+runs every command a person would type, in a home folder of its own, with only Google Drive for
+desktop, the phone, and rclone simulated: Maya (the folder alone), Priya (a developer whose Claude Code
+sessions take part), and Richard (a laptop, and an always-on back end reaching Drive through rclone).
+It checks what each was promised, 43 checks in all, and runs with the unit tests, so CI runs it on
+Windows, macOS and Linux. Run against the kit from before `install.py setup` it fails at each person's
+first step. The skill `install-walkthrough` adds the half a script cannot do: fresh agents read the
+pages as a newcomer would and report where they had to guess (`docs/install-walkthrough.md`).
+
 **One command sets up a computer: `install.py setup`.** Found by walking three newcomers through the
 install in a sandbox (DESIGN-0.5 section 26). It finds the Google Drive folder that Drive for desktop
 shows, asks which account and your name, creates the Collab Kit folder (or keeps the one there), records

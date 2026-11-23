@@ -26,8 +26,9 @@ This file and `AGENTS.md` are the same guide for different agents; keep them ide
 - [DESIGN-0.5.md](DESIGN-0.5.md): the design record, the source of truth for behaviour.
   [VISION.md](VISION.md): why. [CHANGELOG.md](CHANGELOG.md), [SECURITY.md](SECURITY.md), [docs/](docs/).
 - `tools/collab-kit/`, `.claude/`, and the Collab Kit section at the end of this file: the kit installed
-  in its own repository. Generated: never edit them by hand. The one exception is
-  `.claude/skills/capability-walkthrough/`: the kit's own skill, written by hand (rule 10).
+  in its own repository. Generated: never edit them by hand. The exceptions are
+  `.claude/skills/capability-walkthrough/` and `.claude/skills/install-walkthrough/`: the kit's own
+  skills, written by hand (rule 10).
 
 ## How to work on the kit
 
@@ -67,7 +68,7 @@ This file and `AGENTS.md` are the same guide for different agents; keep them ide
 7. **Releasing X.Y.Z.** `VERSION` and `KIT_VERSION` in `engine/kb.py`; the CHANGELOG section (the "Not yet released" text, dated); refresh
    the kit's own install (rule 1) and the public example (rule 6) and
    `bash tests/refresh-example.sh` (the 0.4 sample); all tests green; the capability walk-through
-   run and recorded (rule 10); commit, then tag
+   and the install walk-through run and recorded (rule 10); commit, then tag
    `vX.Y.Z` (the release workflow attaches the SBOMs and provenance). Then bring every install up to
    date, each as its own commit: each project that has the kit (skill `collab-kit-upgrade`), each
    machine's user hooks (`install.py machine --user-hooks`), and each back end's checkout of the kit
@@ -86,7 +87,12 @@ This file and `AGENTS.md` are the same guide for different agents; keep them ide
    `capability-walkthrough`) checks that a person can still get the work done from a phone. Run it
    before a release and after a change to what a conversation is told to do, to the grammar, or to
    what the back end does with a return. When a change adds a way of working, add its capability
-   to that page in the same commit.
+   to that page in the same commit. Before that comes the install: the install walk-through
+   ([docs/install-walkthrough.md](docs/install-walkthrough.md), skill `install-walkthrough`) has
+   three newcomers install the kit for real, with Drive and rclone simulated, and checks every
+   result they were promised. Its scripted half runs with the unit tests; run the whole of it after
+   a change to how the kit is installed, to the folder's or the agenda's shape, or to the pages
+   that say how to set up, and add a check for any new step in the same commit.
 
 <!-- collab-kit:begin agents -->
 ## Collab Kit
