@@ -32,7 +32,7 @@ def make_top(root: Path) -> Unit:
     s.write("knowledge/projects.md", "# Projects\n\n| Folder | Say | What it is | Home |\n|---|---|---|---|\n"
             "| `garden` | \"the garden\" | a garden plan | cloud |\n\n## Repositories\n\n| Repository | Visibility |\n|---|---|\n"
             "| `taken-repo` | private |\n")
-    for d in ("_returns", "agenda", "WIP", "knowledge"):
+    for d in ("_returns", "agenda", "wip", "knowledge"):
         s.mkdir(d)
     s.mkdir("projects/garden/collab-kit/agenda")
     return Unit(s, "top", home="cloud", top=True)
@@ -55,7 +55,7 @@ class StartFiles(unittest.TestCase):
         from collab_kit.templates import project_start_file
         top = top_start_file()
         steps = top.split("## Every conversation starts the same way")[1].split("## How you work here")[0]
-        self.assertLess(steps.index("The agenda, before anything else"), steps.index("`WIP/`"))
+        self.assertLess(steps.index("The agenda, before anything else"), steps.index("`wip/`"))
         self.assertIn("The agenda first, always.", top)
         self.assertIn("Follow through.", top)
         self.assertIn("Say only what you saw.", top)
@@ -64,7 +64,7 @@ class StartFiles(unittest.TestCase):
         self.assertIn("knowledge/project-cards/<folder>.md", top)
         self.assertIn("collab-kit=requested", top)
         proj = project_start_file("garden", "a garden", "the garden", home="cloud")
-        self.assertLess(proj.index("`agenda/`"), proj.index("`WIP/`"))
+        self.assertLess(proj.index("`agenda/`"), proj.index("`wip/`"))
         self.assertIn("Read it first", proj)
 
     def test_conversations_never_trash(self):
@@ -72,7 +72,7 @@ class StartFiles(unittest.TestCase):
         self.assertNotIn("to Drive trash", top)
         self.assertNotIn("trash it", top)
         self.assertNotIn("trash older", top)
-        self.assertIn("WIP/_done/", top)
+        self.assertIn("wip/_done/", top)
 
 
 class Grammar(unittest.TestCase):

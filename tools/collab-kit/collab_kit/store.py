@@ -376,7 +376,7 @@ class ContentCache:
 
 
 class RcloneStore(Store):
-    """A cloud folder through rclone (e.g. remote 'gdrive:Collab Kit'), under the conditions of
+    """A cloud folder through rclone (e.g. remote 'gdrive:collab-kit'), under the conditions of
     docs/rclone-intake.md: the pinned version only (rclone.lock), six commands only, argument lists
     (no shell), inherited RCLONE_* settings stripped, a dedicated config, fail closed on duplicate
     names, writes that keep the Drive file id (rcat, or copyto from a local file over 90 KiB).

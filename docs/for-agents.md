@@ -29,7 +29,7 @@ installing first: [how it works](how-it-works.md) and [the folder and the method
 | Part | Where | Made or refreshed by | Its version |
 |---|---|---|---|
 | The kit | a git checkout, e.g. `~/dev/collab-kit` | `git clone` / `git pull` | `<kit>/VERSION` |
-| The Collab Kit folder | the person's cloud drive (Google Drive first), e.g. `My Drive/Collab Kit` | `install.py top` | its start file's first line |
+| The Collab Kit folder | the person's cloud drive (Google Drive first), e.g. `My Drive/collab-kit` | `install.py top` | its start file's first line |
 | This machine's config | `~/.config/collab-kit/config.toml` (Windows: `%APPDATA%\collab-kit\`) | `install.py machine` | names the kit's checkout (`[kit].source`) |
 | A project's install | in its repository: `tools/collab-kit/`, `.claude/settings.json` hooks, `.claude/skills/collab-kit*`, the Collab Kit section of `CLAUDE.md` and `AGENTS.md` | `install.py project` | `tools/collab-kit/ck version` |
 | A project's folder | `<folder>/projects/<name>/collab-kit/` (or `collab-kit/` in its repository, when that is its home) | `install.py project` | its start file's first line |
@@ -338,6 +338,6 @@ Read `<kit>/CHANGELOG.md` from the installed version up first: a release may nam
 - `knowledge/`: what is known; `knowledge/projects.md`: the catalog of every project;
   `knowledge/status.md`: what work outside conversations has done.
 - `_returns/`: the inbox; `applied/` (each with a `.ledger.json`), `failed/`, `strays/`.
-- `WIP/`: checkpoint notes; finished ones move to `WIP/_done/`.
+- `wip/`: checkpoint notes; finished ones move to `wip/_done/`.
 - `_versions/`: older versions of files; `_backend/`: the back end's heartbeat and lease.
 - `projects/<name>/collab-kit/`: each project, shaped the same way.

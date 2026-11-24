@@ -169,7 +169,7 @@ def build(project: Project, *, limit: int = 5, compact: bool = False, cwd: str |
             data += inbox_lines(project.repo_unit(), "this checkout's collab-kit/_returns/ (not delivered yet)")
         wip = unit.wip_notes()
         if wip and not compact:
-            data.append(f"Unfinished voice threads in WIP/: {len(wip)} (a conversation finishes these; leave them alone).")
+            data.append(f"Unfinished voice threads in wip/: {len(wip)} (a conversation finishes these; leave them alone).")
         lines, counts = _items_section(unit, 3 if compact else limit, ck, compact)
         data += lines
         if not compact:

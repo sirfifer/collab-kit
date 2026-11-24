@@ -12,7 +12,7 @@ is one project of the author's own (this one), as it sits in a repository, sanit
 ## The whole folder
 
 ```
-Collab Kit/                        in your cloud drive
+collab-kit/                        in your cloud drive
   00-START-HERE.md                 the way in: how to work here
   agenda/
     00-PRESSING.md                 the front page (generated)
@@ -28,7 +28,7 @@ Collab Kit/                        in your cloud drive
     applied/                       applied returns, each with its ledger
     failed/                        could not be applied as written
     strays/                        files that do not belong here
-  WIP/
+  wip/
     2026-12-01-0900-conference-01.md    a checkpoint note
     _done/                         notes from finished saves
   _backend/                        the back end's own: lease, heartbeat
@@ -36,7 +36,7 @@ Collab Kit/                        in your cloud drive
     dissertation/
       collab-kit/                  one project, shaped like the top
         00-START-HERE.md
-        agenda/   knowledge/   _returns/   WIP/
+        agenda/   knowledge/   _returns/   wip/
       ...                          the project itself, if it lives here
 ```
 
@@ -49,7 +49,7 @@ Any folder may also hold `_versions/`: the earlier versions of files in it.
 | `agenda/` | project to person | What needs you: questions, decisions, things to work out, holes, tasks, ideas for projects. One file per item. | scripts, from returns | every conversation, first; every agent, in its brief |
 | `knowledge/` | project to conversation | What the project knows, and `status.md`: what work outside conversations has done | scripts, from returns; the knowledge build, from the project's own documents | conversations, as deep as the talk needs |
 | `_returns/` | conversation and agent to project | The inbox. Every change arrives here first, as a return. | conversations, agents (`ck`) | the back end; at level 1, the conversation itself |
-| `WIP/` | conversation to its next self | Checkpoint notes between saves | conversations | the next conversation, if a call dropped |
+| `wip/` | conversation to its next self | Checkpoint notes between saves | conversations | the next conversation, if a call dropped |
 
 ### The top level, and a project
 

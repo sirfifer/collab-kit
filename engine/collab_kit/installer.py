@@ -316,7 +316,7 @@ def _cloud_side(root: Path, name: str, unit: str, home: str, about: str, spoken:
     from .store import StoreError, SubStore
     from .templates import project_start_file, returns_readme, set_human
     from .text import check_project_name
-    from .unit import Unit, write_versioned
+    from .unit import WIP_README, Unit, write_versioned
     why = check_project_name(name)
     seg = unit.split("/")
     if not why and not (len(seg) == 3 and seg[0] == "projects" and seg[2] == "collab-kit" and seg[1] == name):
@@ -349,7 +349,7 @@ def _cloud_side(root: Path, name: str, unit: str, home: str, about: str, spoken:
                 files = {"_returns/README.md": returns_readme(name),
                          "agenda/README.md": "# Agenda\n\nOne file per item (`W-NNN-...`). Change items by filing a return.\n",
                          "knowledge/README.md": f"# {name}\n\n{about or 'What this project knows.'}\n",
-                         "WIP/README.md": "# WIP\n\nCheckpoint notes between saves. See the top-level start file.\n",
+                         "wip/README.md": WIP_README,
                          "00-START-HERE.md": project_start_file(name, about, spoken or name, home="cloud")}  # last
                 for rel, text in files.items():
                     if sub.read(rel) is None:
@@ -482,18 +482,48 @@ PROJECTS_SEED = (
     "| Folder | Say | What it is | Where | Status | Collab Kit |\n|---|---|---|---|---|---|\n")
 
 
+def _rename_legacy_wip(folder: Path, plan: Plan, dry: bool) -> None:
+    """A folder made before 2026-11-23 has WIP/ where it now has wip/: rename it, at the top and in each
+    project's unit. The engine reads both names, so this can wait for any run of install.py top."""
+    from .store import FolderStore, StoreError, SubStore
+    from .unit import LEGACY_WIP, rename_legacy_wip
+    if not folder.is_dir():
+        return
+    fs = FolderStore(folder)
+    units = [""] + [p.relative_to(folder).as_posix() for p in sorted(folder.glob("projects/*/collab-kit")) if p.is_dir()]
+    for unit in units:
+        store = SubStore(fs, unit) if unit else fs
+        where = f"{unit}/" if unit else ""
+        try:
+            names = {e.name for e in store.list("") if e.is_dir}
+            if LEGACY_WIP not in names:
+                continue
+            if dry:
+                plan.note(f"rename {where}WIP/ to {where}wip/", "folder names are lowercase now")
+                continue
+            done = rename_legacy_wip(store)
+            if done == "renamed":
+                plan.note(f"rename {where}WIP/ to {where}wip/", "folder names are lowercase now")
+            elif done == "both":
+                plan.tell(f"left {where}WIP/ beside {where}wip/", "both are read; move its notes into wip/ by hand")
+        except (StoreError, OSError) as e:
+            plan.tell(f"skipped renaming {where}WIP/", f"{type(e).__name__}: {e}; run this again")
+
+
 def install_top(folder: Path, *, human: str, dry: bool = False, replace_start: bool = False,
                 setup: str | None = None) -> Plan:
     """A new Collab Kit folder's top level (never overwrites), or, for an existing one: replace a start
     file that predates 0.5.1 with the template (only when asked; the old one is kept in _versions/),
     and set its setup line by hand (`setup`: "none" when a back end is retired, "backend")."""
     from .templates import SETUP_TEXT, get_block, replace_block, returns_readme, set_human, top_start_file
+    from .unit import WIP_README
     set_human(human)
     plan = Plan(folder, dry)
+    _rename_legacy_wip(folder, plan, dry)
     seeds = {"00-START-HERE.md": top_start_file(),
              "_returns/README.md": returns_readme("the top level").replace("`Project: the top level`", "`Project: top`"),
              "agenda/README.md": "# Agenda\n\nOne file per item (`W-NNN-...`); see the start file.\n",
-             "WIP/README.md": "# WIP\n\nCheckpoint notes between saves; see the start file.\n",
+             "wip/README.md": WIP_README,
              "knowledge/projects.md": PROJECTS_SEED,
              "knowledge/status.md": ("# What is going on (the top level)\n\nWritten by work running outside "
                                      "conversations. Newest first.\n")}

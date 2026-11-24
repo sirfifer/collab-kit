@@ -88,7 +88,7 @@ works mid-conversation: every project is shaped the same way.
 
 ### 4. You work
 
-While you talk, the conversation keeps short checkpoint notes in `WIP/`, one tool call each. If the
+While you talk, the conversation keeps short checkpoint notes in `wip/`, one tool call each. If the
 call drops, the next conversation finds the leftover notes and offers to finish the save [17].
 
 ### 5. It saves: a return

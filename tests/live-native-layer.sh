@@ -11,7 +11,7 @@ T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
 export COLLAB_KIT_CONFIG="$T/machine.toml" COLLAB_KIT_STATE="$T/state"
 CLOUD="$T/Collab Kit"
-mkdir -p "$CLOUD/projects/garden/collab-kit/"{_returns,agenda,knowledge,WIP} "$CLOUD/_returns" "$CLOUD/agenda"
+mkdir -p "$CLOUD/projects/garden/collab-kit/"{_returns,agenda,knowledge,wip} "$CLOUD/_returns" "$CLOUD/agenda"
 printf '# garden\n' > "$CLOUD/projects/garden/collab-kit/00-START-HERE.md"
 cat > "$CLOUD/projects/garden/collab-kit/agenda/W-007-choose-the-tomato-beds.md" <<'EOF'
 +++

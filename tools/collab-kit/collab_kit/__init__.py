@@ -1,4 +1,4 @@
-"""Collab Kit 0.5 engine: plain-file channels (inbox, agenda, knowledge, WIP) applied by scripts.
+"""Collab Kit 0.5 engine: plain-file channels (inbox, agenda, knowledge, wip) applied by scripts.
 
 Standard library only (Python 3.11+), on macOS, Linux, and Windows. No module here calls an AI:
 the back end files, indexes, and sorts; every judgment belongs to a conversation (VISION.md).

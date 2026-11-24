@@ -24,19 +24,19 @@ or months without touching the back end) failed on all three.
 
 ### 1. The name is Collab Kit, everywhere
 
-The product, the repository, and the top folder in storage are all Collab Kit (the folder was
-`Project Knowledge`). Inside a project, the folder holding the project's channels is `collab-kit/`,
+The product and the repository are Collab Kit; the top folder in storage is `collab-kit` (it was
+`Project Knowledge`, then `Collab Kit`, until section 28). Inside a project, the folder holding the project's channels is `collab-kit/`,
 in storage and in the repository alike (it was `knowledge/` in the repository and the bare project
 folder in Drive). "Knowledge" now means only the knowledge channel.
 
-### 2. The layout (settled 2026-11-14)
+### 2. The layout (settled 2026-11-14; folder names lowercase since 2026-11-23, section 28)
 
 ```
-Collab Kit/                    the system's folder, wherever the person keeps it
+collab-kit/                    the system's folder, wherever the person keeps it
   00-START-HERE.md             the one file an assistant is pointed at
   _returns/                    the top-level inbox
   agenda/                      the top-level agenda
-  WIP/                         checkpoint notes between saves (section 17)
+  wip/                         checkpoint notes between saves (section 17)
   knowledge/                   the top-level knowledge (one file, or many)
   _backend/                    the back end's own: lease.json, heartbeat.json, mirror state (when one runs)
   projects/
@@ -45,7 +45,7 @@ Collab Kit/                    the system's folder, wherever the person keeps it
         00-START-HERE.md
         _returns/
         agenda/
-        WIP/
+        wip/
         knowledge/
       ...                      the project itself, if it lives here (documents, music, data, anything)
 ```
@@ -68,7 +68,7 @@ Collab Kit/                    the system's folder, wherever the person keeps it
 |---|---|
 | Knowledge | the person's whole world of work: every project (what it is, its state, its names), standards and procedures, skills, resources, their AI setup (assistants, machines, local models), personal and professional status |
 | Returns (the inbox) | anything about no single project, or several; ideas; project requests |
-| WIP | checkpoint notes between saves (section 17) |
+| wip | checkpoint notes between saves (section 17) |
 | Agenda | items about no single project; ideas growing into projects (no name needed yet); and, generated, its front page `00-PRESSING.md`: the back end's health, then the pressing items from every project, deadlines first (section 19) |
 
 ### 3. Source control: one choice at setup, two answers
@@ -238,7 +238,7 @@ repository-homed project that has it, and nothing flags stale concepts.
 
 - **One runner at a time:** a lease file in the cloud folder; any other runner exits. Only the back
   end mints item numbers, never reused. A backup runner is advanced configuration.
-- **Cloud credentials:** a separate Google account for the bot, shared as editor on `Collab Kit/`
+- **Cloud credentials:** a separate Google account for the bot, shared as editor on `collab-kit/`
   only (a leak reaches that folder, not the person's Drive); creating repositories only on a machine
   runner (built 2026-11-22, off unless that machine turns it on; section 25). Cloud runners reach
   the API through rclone (decided; the dependency intake review accepted it with conditions on
@@ -394,15 +394,15 @@ W-005, W-010, W-011, W-012, W-015, W-016, W-017; return `2026-11-14-1912-wip-and
   by folder, create plain `.md` with conversion disabled, create folders, rename, move, trash, and read
   aloud word for word all work. Content still cannot be edited in place.
 - **Per-reply action cap.** In voice, one reply can make only about seven tool calls (per reply, not
-  per session). Conversations size their work to it automatically: one WIP note per turn; a large save
+  per session). Conversations size their work to it automatically: one wip note per turn; a large save
   is split across consecutive replies; many notes are rolled into one combined note first.
-- **`WIP/`, a fourth folder in every unit** (top level and each project's `collab-kit/`): checkpoint
+- **`wip/`, a fourth folder in every unit** (top level and each project's `collab-kit/`): checkpoint
   notes between saves. The conversation is the working copy; a save is the commit. Notes are one call
   each, named `YYYY-MM-DD-HHMM-<thread-slug>-NN.md`. Save points: moving to another document or area,
   something settled, Richard says save, about five or six changes or ten minutes on one thing, always
-  before wrapping up. After a save the notes move to `WIP/_done/` (revised 2026-11-16, section 20:
+  before wrapping up. After a save the notes move to `wip/_done/` (revised 2026-11-16, section 20:
   this first said Drive trash). Leftover notes mean an unfinished thread; the next conversation
-  offers to finish it. A back end ignores `WIP/` and never applies it.
+  offers to finish it. A back end ignores `wip/` and never applies it.
 - **Version retention (W-011, replaces "keep three"):** every version from today, one per day for the
   past week, one per week for about two months; older ones trimmed. (Revised 2026-11-16, section 20:
   conversations never trim or trash; every version is kept until a back end trims by this rule,
@@ -509,9 +509,9 @@ projects belongs in the top-level knowledge.
 
 - **Every conversation starts the same way** (the top-level start file says so, in about five tool
   calls; a reply that runs out finishes them in the next): the start file; then the agenda's front
-  page `agenda/00-PRESSING.md`; then `WIP/`; then `knowledge/projects.md`, only when the talk turns
+  page `agenda/00-PRESSING.md`; then `wip/`; then `knowledge/projects.md`, only when the talk turns
   to a project. Anything overdue, due within a week, or critical is raised first, unprompted.
-  (Revised 2026-11-16: the agenda now comes before `WIP/`, section 20.)
+  (Revised 2026-11-16: the agenda now comes before `wip/`, section 20.)
 - **The front page exists at every level** (generated, written in place, never versioned). With a
   back end, the back end writes it every pass, leading with its health: "up to date as of" a UTC date
   (a date, not a time, so the page changes at most daily when nothing else does; two or more days
@@ -569,7 +569,7 @@ Fourteen returns from Richard's phone and voice sessions of 2026-11-15, and two 
 - **No trash in conversations** (return 1430, explored): each trash call through the Drive connector
   asks for approval on the phone, which breaks hands-free work, and a voice call cannot wait for it.
   In the same saves, the moves that versioning makes were not reported as asking, so a save now moves
-  finished `WIP/` notes into `WIP/_done/`, and a wrongly converted Google Doc goes to `_versions/`
+  finished `wip/` notes into `wip/_done/`, and a wrongly converted Google Doc goes to `_versions/`
   (the next voice session confirms that a move does not ask). Conversations never trim old versions; they are kept (small text files). Trimming by
   the retention rule of section 17 becomes back-end work later, once the store has a tested delete.
   (Allowing the connector's trash tool once, in the Claude app's connector settings, also works for
@@ -637,7 +637,7 @@ it, and an agent installing the kit from [docs/for-agents.md](docs/for-agents.md
 
 - **A cloud-homed project's folder is made by its install.** When this machine's config reaches the
   Collab Kit folder and the project has no start file there yet, `install.py project` creates its
-  folder (`00-START-HERE.md`, `_returns/`, `agenda/`, `knowledge/`, `WIP/`): new files only, never
+  folder (`00-START-HERE.md`, `_returns/`, `agenda/`, `knowledge/`, `wip/`): new files only, never
   overwriting. It then files a return `project <name> collab-kit=live` (unless the catalog already
   says `live`), which marks the project live in `knowledge/projects.md`; when the project is not
   listed, the change also carries `about=`, `where=` and `spoken=`, so the row is added. With the
@@ -1138,7 +1138,7 @@ before.
 - The one line in the Claude app's preferences names those two phrases, so a conversation that
   started as plain talk knows to open the folder when it hears them.
 - A brainstorm that stays a brainstorm needs nothing new (capability C-13 was judged as working):
-  it is saved as WIP notes and items like any other talk.
+  it is saved as wip notes and items like any other talk.
 - **Undo of a new project was broken, and is repaired.** Since 0.5.0 an `undo` of a `new-project`
   return passed its checks and then failed while it ran, leaving the undo in the inbox to fail
   again on every pass: the check on a ledger's paths allowed creating a file in a new project's
@@ -1307,7 +1307,7 @@ always-on back end. The findings and the plan are in the project's knowledge
 - **No half-install.** A first `install.py project` whose home is the Collab Kit folder, on a machine
   that does not know where that folder is, is refused before anything is written (it used to write
   the repository side, say "run install.py machine first", and exit 0).
-- **The WIP folder's own README is not an unfinished thread.** The installer writes `WIP/README.md`;
+- **The wip folder's own README is not an unfinished thread.** The installer writes `wip/README.md`;
   the brief counted it ("Unfinished voice threads in WIP/: 1" on a new project), and the start files
   told a conversation that any file there means one. Both now leave `README.md` out.
 - **`ck` by its full path answers for its own project.** Run from inside another project's folder,
@@ -1447,6 +1447,35 @@ folder, since its name is close to the cloud folder's.
 
 **Tests:** `tests/test_work.py` (the receipt, the states, the alarm) and `tests/test_dispatch.py`
 (the dispatcher end to end, with `tests/fake_agent.py` standing in for an agent).
+
+### 28. Folder names are lowercase (decided 2026-11-23)
+
+Richard, reading the README's picture of the folder as someone new would: the top folder was
+`Collab Kit`, with capitals and a space, and the checkpoint folder was `WIP`, in capitals, beside
+`agenda`, `knowledge` and `_returns`. Names of things, and folders above all, should carry no spaces,
+and one convention should hold throughout.
+
+- **The Collab Kit folder is `collab-kit/`,** the project's own name. Every unit's folder now has the
+  same name, the top level's and each project's (`projects/<name>/collab-kit/`): the top level is a
+  unit shaped like the others, and where it sits says which one it is. A different name for the top
+  was considered and dropped: nothing needed it. The one cost, a search by name in Drive finding
+  several `collab-kit` folders, was already there (Drive's search ignores case), and the start
+  instruction already says to list the folder at the top of My Drive, never to search.
+- **The checkpoint folder is `wip/`.** Folders in Unix and in code projects are lowercase,
+  abbreviations included (`etc`, `tmp`, `var`, `src`, `api`, `ci`). Capitals are kept for a few files
+  meant to be read first (`README`, `LICENSE`), so `00-START-HERE.md`, `00-PRESSING.md` and
+  `00-HEARTBEAT.md` keep theirs: that is their job.
+- **What already exists keeps working.** The engine reads checkpoint notes from `wip/` and from a
+  folder still named `WIP/`; a return's path may name either. `install.py top` renames `WIP/` to
+  `wip/` at the top and in every project, in two moves, so a disk that ignores case (macOS) renames
+  it too; a `wip/` already beside a `WIP/` is left, and both are read. The top folder's name was never
+  fixed in the engine: a person's config, a back end's rclone remote (by folder id) and the start
+  instruction name it, so renaming it is a person's step (the CHANGELOG lists them). `guided.py`
+  names a new folder `collab-kit`.
+- The earlier sections now use the new names, except where they quote what a tool printed then.
+
+**Tests:** `tests/test_lowercase_names.py` (an old folder still read and renamed; no page sends
+anyone to an old name).
 
 ## Out of scope for 0.5
 

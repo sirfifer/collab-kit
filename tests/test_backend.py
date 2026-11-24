@@ -48,7 +48,7 @@ class BackEnd(unittest.TestCase):
         s.write("00-START-HERE.md", top_start_file())
         s.write("knowledge/projects.md", "| Folder | Say | What it is | Home |\n|---|---|---|---|\n"
                 "| `garden` | \"g\" | g | cloud |\n| `site` | \"s\" | the site | repo |\n| `old` | \"o\" | old one (inactive) | cloud |\n")
-        for d in ("_returns", "agenda", "WIP", "projects/garden/collab-kit/_returns", "projects/garden/collab-kit/agenda",
+        for d in ("_returns", "agenda", "wip", "projects/garden/collab-kit/_returns", "projects/garden/collab-kit/agenda",
                   "projects/old/collab-kit/agenda", "projects/site/collab-kit/_returns"):
             s.mkdir(d)
         # a repository-homed project with a bare origin

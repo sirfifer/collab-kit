@@ -22,7 +22,7 @@ from .store import Entry, StoreError
 from .text import (FENCE_NOTE, check_project_name, fold, one_line, safe_relpath, sha, stamp, today,
                    utcnow, PLAIN_SUFFIXES)
 from .unit import (AGENDA, APPLIED, FAILED, GENERATED_KNOWLEDGE, GENERATED_KNOWLEDGE_DIRS, KNOWLEDGE,
-                   RETURNS, START, STRAYS, VERSIONS, WIP, Item, Unit, edit_item_text, render_item,
+                   RETURNS, START, STRAYS, VERSIONS, WIP, WIP_README, Item, Unit, edit_item_text, render_item,
                    retire, write_versioned)
 from .text import slug, split_front_matter
 
@@ -360,7 +360,7 @@ class Planner:
         self.ov.write(f"{base}/{START}", project_start_file(name, about, spoken, home="cloud"))
         self.ov.write(f"{base}/{RETURNS}/README.md", returns_readme(name))
         self.ov.write(f"{base}/{KNOWLEDGE}/README.md", f"# {name}\n\n{about}\n")
-        self.ov.write(f"{base}/{WIP}/README.md", "# WIP\n\nCheckpoint notes between saves. See the top-level start file.\n")
+        self.ov.write(f"{base}/{WIP}/README.md", WIP_README)
         if idea:
             body = idea.body.split("\n<!-- ", 1)[0]
             first = render_item("W-001", title, kind="work-out", importance=idea.importance, due=idea.due,
@@ -442,7 +442,7 @@ def sha_or_none(text):
     return None if text is None else sha(text)
 
 
-_PROJECT_PATH = re.compile(r"^projects/[a-z][a-z0-9-]{0,39}/collab-kit/(?:00-START-HERE\.md|(?:agenda|knowledge|_returns|WIP)/.+)$")
+_PROJECT_PATH = re.compile(r"^projects/[a-z][a-z0-9-]{0,39}/collab-kit/(?:00-START-HERE\.md|(?:agenda|knowledge|_returns|wip|WIP)/.+)$")
 
 
 def check_effect_path(path: str, where: str, *, before=None, top_unit: bool = False, removes: bool = False) -> None:

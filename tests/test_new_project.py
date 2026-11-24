@@ -57,7 +57,7 @@ class Folder(unittest.TestCase):
         self.s = FolderStore(self.cloud)
         self.s.write("00-START-HERE.md", top_start_file())
         self.s.write("knowledge/projects.md", CATALOG)
-        for d in ("_returns", "agenda", "WIP", "projects/garden/collab-kit/agenda"):
+        for d in ("_returns", "agenda", "wip", "projects/garden/collab-kit/agenda"):
             self.s.mkdir(d)
         self.top = Unit(self.s, "top", home="cloud", top=True)
 

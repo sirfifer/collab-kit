@@ -102,7 +102,7 @@ class Setup(unittest.TestCase):
             code = guided.run(folder=None, human=None, repos=[], about=[], spoken=[], user_hooks=False,
                               dry=False, interactive=True, out=out)
         self.assertEqual(code, 0, out.getvalue())
-        folder = home / "Library" / "CloudStorage" / "GoogleDrive-b@example.com" / "My Drive" / "Collab Kit"
+        folder = home / "Library" / "CloudStorage" / "GoogleDrive-b@example.com" / "My Drive" / "collab-kit"
         self.assertIn("Maya", (folder / "00-START-HERE.md").read_text())
         self.assertIn("signed in as b@example.com", out.getvalue())
 

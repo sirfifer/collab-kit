@@ -54,7 +54,7 @@ class Folder(unittest.TestCase):
         self.s.write("00-START-HERE.md", top_start_file())
         self.s.write("knowledge/projects.md", "| Folder | Say | What it is | Home |\n|---|---|---|---|\n"
                                               "| `garden` | \"g\" | g | cloud |\n")
-        for d in ("_returns", "agenda", "WIP", "projects/garden/collab-kit/_returns",
+        for d in ("_returns", "agenda", "wip", "projects/garden/collab-kit/_returns",
                   "projects/garden/collab-kit/agenda", "projects/garden/collab-kit/knowledge"):
             self.s.mkdir(d)
         self.garden = Unit(SubStore(self.s, "projects/garden/collab-kit"), "garden")

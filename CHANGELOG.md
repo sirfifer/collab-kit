@@ -2,6 +2,18 @@
 
 ## Not yet released
 
+**Folder names are lowercase (DESIGN-0.5 section 28).** The Collab Kit folder is `collab-kit/` (it was
+`Collab Kit/`), and the checkpoint folder in every unit is `wip/` (it was `WIP/`). The start files,
+the README, the docs and the diagram use the new names.
+
+- Nothing breaks: checkpoint notes are read from `wip/` and from a folder still named `WIP/`, and a
+  return may name either. `install.py top` renames `WIP/` to `wip/` at the top and in each project.
+- `install.py setup` names a new folder `collab-kit`. An existing folder keeps working under any name.
+  To rename yours: rename it in Drive; set `[cloud] root` in this machine's
+  `~/.config/collab-kit/config.toml` to the new path (a back end that reaches the folder by rclone,
+  by folder id, needs nothing); run `install.py top <folder> --replace-start` for the new start files;
+  and change the folder's name in the line in each assistant's preferences.
+
 **Work you send is tracked truthfully, and can be started and checked for you (DESIGN-0.5 section 27).**
 Found the hard way: four returns sent by voice were each filed as done within minutes, and none of
 the work they asked for was done. Now:

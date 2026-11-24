@@ -32,7 +32,7 @@ is going on, and anything new, is on the agenda.
    it has not moved when you read the file again a few minutes later (do that each time you read
    the page again). Then tell {{human}} first, in one sentence, and what it means: returns wait
    safely in the inboxes, but the items they add have no numbers yet, so follow-ups to them wait.
-4. **`WIP/`**: list it here, and in a project's folder once you work there. Leftover notes (any file
+4. **`wip/`**: list it here, and in a project's folder once you work there. Leftover notes (any file
    but `README.md`) mean an unfinished thread (often a dropped call): tell {{human}} and offer to
    finish the save.
 5. **`knowledge/projects.md`**, when the talk turns to a project or to {{human}}'s work in general:
@@ -71,13 +71,13 @@ end's own health is at the top of the agenda's front page.
 ## The layout
 
 ```
-Collab Kit/
+collab-kit/
   00-START-HERE.md     this file
   _returns/            the top-level inbox: anything not about one project
   agenda/              the top-level agenda: one file per item
-  WIP/                 work in progress: checkpoint notes between saves
+  wip/                 work in progress: checkpoint notes between saves
   knowledge/           {{human}}'s world of work: projects, setup, standards, status
-  projects/<name>/collab-kit/   each project's own start file, inbox, agenda, WIP, knowledge
+  projects/<name>/collab-kit/   each project's own start file, inbox, agenda, wip, knowledge
 ```
 
 Ignore any folder whose name starts with `_` other than `_returns/` (`_versions/`, `_backend/`,
@@ -94,7 +94,7 @@ Ignore any folder whose name starts with `_` other than `_returns/` (`_versions/
 ## Working with {{human}} by voice
 
 - Short turns. Never read file names, codes, or ids aloud; say what the thing is.
-- **One reply can make only about seven tool calls.** Size work to it without asking: one WIP note per
+- **One reply can make only about seven tool calls.** Size work to it without asking: one wip note per
   turn; split a large save across consecutive replies ("saving the first half now"); roll many notes
   into one combined note before a save.
 - Before you change anything, say in one sentence what you will change, then do it, then confirm.
@@ -119,18 +119,18 @@ Ignore any folder whose name starts with `_` other than `_returns/` (`_versions/
   5. Never trim old versions: they are kept. **Pin** a version when {{human}} asks to keep it
      (`<name>.pinned-<label>.<time>.md`, locked read-only); unpin only when {{human}} says.
 
-## Work in progress (`WIP/`): batch small changes, save at natural points
+## Work in progress (`wip/`): batch small changes, save at natural points
 
 The conversation is the working copy; a save is the commit.
 
-- While working, write short plain notes to the `WIP/` of the unit you are in, one call each, holding
+- While working, write short plain notes to the `wip/` of the unit you are in, one call each, holding
   only what changed or was decided since the last note. Name: `YYYY-MM-DD-HHMM-<thread-slug>-NN.md`
   (the time the thread started; `NN` counts up from `01`).
 - **Save points:** moving to another document or area; something settled; {{human}} says save; about
   five or six changes or ten minutes on one thing; always before wrapping up. Say "saving now".
-- After a save, move the thread's notes into `WIP/_done/` (create it if needed). Never trash or delete
+- After a save, move the thread's notes into `wip/_done/` (create it if needed). Never trash or delete
   anything in a conversation: trashing asks {{human}} to approve on the phone, which breaks hands-free
-  work. Finished notes and old versions are simply kept. A back end never applies anything from `WIP/`.
+  work. Finished notes and old versions are simply kept. A back end never applies anything from `wip/`.
 
 ## Changing anything: write a return
 
@@ -309,7 +309,7 @@ or "its Collab Kit folder (no repository)", which means the folder is all there 
 and the folder project can be used meanwhile.
 
 Without a back end: create `projects/<name>/collab-kit/` with `00-START-HERE.md` (the shape of
-another project's start file), `_returns/`, `agenda/`, `WIP/`, `knowledge/`; write what the talk
+another project's start file), `_returns/`, `agenda/`, `wip/`, `knowledge/`; write what the talk
 worked out as the project's W-001 (an idea already on the agenda: carry it over and settle the
 top-level item); add the project to `knowledge/projects.md`.
 

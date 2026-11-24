@@ -1,6 +1,6 @@
 """The public example: a sanitized snapshot of Collab Kit's own project, as it would sit in a repository.
 
-Collab Kit's own live channels (agenda, returns, status, WIP) stay in its Drive folder, out of this
+Collab Kit's own live channels (agenda, returns, status, wip) stay in its Drive folder, out of this
 public repository (W-014, decided 2026-11-15). The repository carries `examples/the-kit-itself/`
 instead: the real work, sanitized, laid out exactly as `install.py project --home repo` lays out
 someone else's repository. Two kinds of file live there:
@@ -63,7 +63,7 @@ EXAMPLE = KIT / "examples" / "the-kit-itself"
 UNIT = "collab-kit"                                         # the unit's folder inside the repository
 SNAPSHOT_DIRS = ("agenda", "knowledge", "_returns/applied")
 HAND_WRITTEN = {"README.md", "snapshot.toml"}
-SKIP_PARTS = {"_versions", "WIP", ".DS_Store", "__pycache__"}
+SKIP_PARTS = {"_versions", "wip", "WIP", ".DS_Store", "__pycache__"}
 DRIVE_DUPLICATE = re.compile(r" \(\d+\)(?=\.[A-Za-z0-9]+$)")   # Drive for desktop's "name (1).md"
 
 # Generic rules: (pattern, replacement), applied in order to every text file and every string in a ledger.

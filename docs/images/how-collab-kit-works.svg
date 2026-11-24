@@ -107,7 +107,7 @@
   <text x="64" y="967" class="s ltm">and agents worked out</text>
 
   <rect x="330" y="894" width="262" height="84" rx="10" fill="#2F3B4F"/>
-  <text x="346" y="926" class="b mono lt" font-weight="700">WIP/</text>
+  <text x="346" y="926" class="b mono lt" font-weight="700">wip/</text>
   <text x="346" y="948" class="s ltm">checkpoint notes</text>
   <text x="346" y="967" class="s ltm">between saves</text>
 

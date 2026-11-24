@@ -19,7 +19,7 @@ from pathlib import Path
 from . import config as C
 from .installer import install_machine, install_project, install_top, kit_version
 
-FOLDER_NAME = "Collab Kit"
+FOLDER_NAME = "collab-kit"   # a new folder's name; a folder of any name keeps working
 KIT = Path(__file__).resolve().parent.parent.parent
 
 
@@ -111,7 +111,7 @@ def find_folder(ask: Asker, given: str | None) -> Path:
         raise SetupError(
             "No Google Drive folder was found on this computer. Install Google Drive for desktop "
             "(https://www.google.com/drive/download/), sign in with the Google account you use in the Claude app, "
-            "and run this again; or pass --folder \"<a folder inside your Google Drive>/Collab Kit\".")
+            "and run this again; or pass --folder \"<a folder inside your Google Drive>/collab-kit\".")
     if len(roots) == 1:
         root, acct = roots[0]
     else:

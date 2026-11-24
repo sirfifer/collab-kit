@@ -6,8 +6,8 @@ Machine:  $COLLAB_KIT_CONFIG, else  ~/.config/collab-kit/config.toml  ($XDG_CONF
 
     human = "Sam"                                   # who the conversations work with
     [cloud]
-    root = "~/Library/CloudStorage/GoogleDrive-sam@example.com/My Drive/Collab Kit"
-                                                    # a folder, or "rclone:gdrive:Collab Kit"
+    root = "~/Library/CloudStorage/GoogleDrive-sam@example.com/My Drive/collab-kit"
+                                                    # a folder, or "rclone:gdrive:collab-kit"
     [kit]
     source = "~/src/collab-kit"                     # the newest kit, for "is this project behind?"
 

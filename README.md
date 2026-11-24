@@ -284,14 +284,14 @@ address). Then create the folder inside your Google Drive, as Google Drive for d
 your computer. On a Mac:
 
 ```bash
-python3 install.py top "$HOME/Library/CloudStorage/GoogleDrive-you@example.com/My Drive/Collab Kit" --human "Sam"
+python3 install.py top "$HOME/Library/CloudStorage/GoogleDrive-you@example.com/My Drive/collab-kit" --human "Sam"
 ```
 
 In the Claude app, turn on the Google Drive connector. Then, in the app's settings, add this to your
 personal preferences (the text Claude reads at the start of every conversation):
 
 > When I talk about my work or a project, or say 'make this a project' or 'save this to Collab Kit',
-> first open 00-START-HERE.md in my Google Drive folder 'Collab Kit' (list the folder; never search
+> first open 00-START-HERE.md in my Google Drive folder 'collab-kit' (list the folder; never search
 > all of Drive) and follow it.
 
 That is all a phone needs. A new folder has nothing in it yet, so start by talking something through
@@ -303,12 +303,12 @@ structure built from a project's documents. All three are in [docs/setup.md](doc
 ## What is in the folder
 
 ```
-Collab Kit/
+collab-kit/
   00-START-HERE.md  Claude starts here
   agenda/           what needs you
   knowledge/        knowledge structure
   _returns/         inbox for changes
-  WIP/              notes mid-talk
+  wip/              notes mid-talk
   projects/
     dissertation/
       collab-kit/   same, per project

@@ -1,6 +1,6 @@
 """A unit: the top level, or one project's collab-kit/ folder. Same shape at every level:
 
-    00-START-HERE.md   _returns/   agenda/   knowledge/   WIP/
+    00-START-HERE.md   _returns/   agenda/   knowledge/   wip/
 
 A unit lives in a Store. Its home is either the cloud folder (versioning by name: every edit
 keeps the older file in that folder's _versions/) or a repository (git is the history).
@@ -17,7 +17,9 @@ START = "00-START-HERE.md"
 RETURNS = "_returns"
 AGENDA = "agenda"
 KNOWLEDGE = "knowledge"
-WIP = "WIP"
+WIP = "wip"
+WIP_README = "# wip\n\nWork in progress: checkpoint notes between saves. See the start file.\n"
+LEGACY_WIP = "WIP"   # its old name: still read; install.py top renames it
 VERSIONS = "_versions"
 APPLIED = f"{RETURNS}/applied"
 FAILED = f"{RETURNS}/failed"
@@ -146,12 +148,32 @@ class Unit:
         return out
 
     def wip_notes(self) -> list[Entry]:
-        """Checkpoint notes: every file in WIP/ but the folder's own README, which the installer writes."""
-        return [e for e in self.store.files(WIP)
-                if not e.name.startswith((".", "_")) and e.name.lower() != "readme.md"]
+        """Checkpoint notes: every file in wip/ (and in a folder still named WIP/) but the folder's own
+        README, which the installer writes. On a disk that ignores case both names are one folder."""
+        seen: dict[str, Entry] = {}
+        for folder in (WIP, LEGACY_WIP):
+            for e in self.store.files(folder):
+                if not e.name.startswith((".", "_")) and e.name.lower() != "readme.md":
+                    seen.setdefault(e.name, e)
+        return sorted(seen.values(), key=lambda e: e.name)
 
     def ledger_names(self) -> set[str]:
         return {e.name[: -len(".ledger.json")] for e in self.store.files(APPLIED) if e.name.endswith(".ledger.json")}
+
+
+def rename_legacy_wip(store: Store) -> str:
+    """Rename a unit's WIP/ to wip/ (its name since 2026-11-23). Two moves, so a disk that ignores case
+    (macOS) renames it too. Returns what happened: "renamed", "both" (a wip/ already sits beside a
+    WIP/: notes in both are read; nothing is merged), or "" (nothing to do)."""
+    names = {e.name for e in store.list("") if e.is_dir}
+    if LEGACY_WIP not in names:
+        return ""
+    if WIP in names:
+        return "both"
+    tmp = "_wip-renaming"
+    store.move(LEGACY_WIP, tmp)
+    store.move(tmp, WIP)
+    return "renamed"
 
 
 # ------------------------------------------------------------------- editing item files --

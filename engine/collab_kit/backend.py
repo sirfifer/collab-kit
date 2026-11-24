@@ -38,7 +38,7 @@ reported until it is gone.
 Config (TOML, `ck backend run --config FILE`; default <config dir>/backend.toml):
 
     [backend]
-    cloud = "rclone:gdrive:Collab Kit"   # or a folder path
+    cloud = "rclone:gdrive:collab-kit"   # or a folder path
     work = "~/.local/share/collab-kit/backend"   # the back end's own clones (never inside ~/dev or the cloud folder)
     interval_minutes = 60
     human = "Sam"

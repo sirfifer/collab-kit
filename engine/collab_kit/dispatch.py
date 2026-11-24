@@ -32,7 +32,7 @@ path and branch are built from the configured project name, the item's number, a
 title (ASCII letters, digits, hyphens). The task's text travels on standard input only.
 
     [dispatch]
-    cloud = "~/Collab Kit"            # or rclone:remote:path, as in backend.toml
+    cloud = "~/collab-kit"            # or rclone:remote:path, as in backend.toml
     machine = "studio"                # how this machine is named on the agenda
     home = "~/My Collab Kit"          # top-level work, and projects with no repository of their own
     command = ["claude", "-p", "--permission-mode", "acceptEdits"]   # reads the task on standard input

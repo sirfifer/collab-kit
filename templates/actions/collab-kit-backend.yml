@@ -65,7 +65,7 @@ jobs:
           printf '%s\n' "$RCLONE_CONF" > "$RUNNER_TEMP/rclone.conf"
           cat > "$RUNNER_TEMP/backend.toml" <<EOF
           [backend]
-          cloud = "rclone:gdrive:Collab Kit"
+          cloud = "rclone:gdrive:collab-kit"
           work = "$RUNNER_TEMP/work"
           interval_minutes = 60
           human = "$HUMAN"

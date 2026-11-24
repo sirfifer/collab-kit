@@ -45,8 +45,8 @@ class ProjectSide(unittest.TestCase):
         s = FolderStore(self.cloud)
         s.write("00-START-HERE.md", top_start_file())
         s.write("knowledge/projects.md", "| Folder | Say | What it is | Home |\n|---|---|---|---|\n| `garden` | \"g\" | g | cloud |\n")
-        for d in ("_returns", "agenda", "WIP", "projects/garden/collab-kit/_returns", "projects/garden/collab-kit/agenda",
-                  "projects/garden/collab-kit/knowledge", "projects/garden/collab-kit/WIP"):
+        for d in ("_returns", "agenda", "wip", "projects/garden/collab-kit/_returns", "projects/garden/collab-kit/agenda",
+                  "projects/garden/collab-kit/knowledge", "projects/garden/collab-kit/wip"):
             s.mkdir(d)
         s.write("projects/garden/collab-kit/00-START-HERE.md", "# garden\n")
         cfg = t / "machine.toml"
@@ -360,7 +360,7 @@ class ProjectSide(unittest.TestCase):
         repo = self.new_repo("orchard")
         plan = installer.install_project(repo, about="Apple trees by the barn", spoken="the orchard")
         unit = self.cloud / "projects/orchard/collab-kit"
-        for rel in ("00-START-HERE.md", "_returns/README.md", "agenda/README.md", "knowledge/README.md", "WIP/README.md"):
+        for rel in ("00-START-HERE.md", "_returns/README.md", "agenda/README.md", "knowledge/README.md", "wip/README.md"):
             self.assertTrue((unit / rel).is_file(), rel)
         self.assertIn("Apple trees by the barn", (unit / "00-START-HERE.md").read_text())
         catalog = (self.cloud / "knowledge/projects.md").read_text()
@@ -553,7 +553,7 @@ class ProjectSide(unittest.TestCase):
         (unit / "_returns").mkdir(parents=True)
         (unit / "_returns/README.md").write_text("written before the interruption\n")
         installer.install_project(repo, about="Apples")
-        for rel in ("00-START-HERE.md", "agenda/README.md", "knowledge/README.md", "WIP/README.md"):
+        for rel in ("00-START-HERE.md", "agenda/README.md", "knowledge/README.md", "wip/README.md"):
             self.assertTrue((unit / rel).is_file(), rel)
         self.assertEqual((unit / "_returns/README.md").read_text(), "written before the interruption\n")
 

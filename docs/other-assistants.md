@@ -28,7 +28,7 @@ must, by itself:
 3. read a plain `.md` file in full;
 4. create a plain `.md` file in a chosen folder (a note of work in progress, a return). With a back
    end this is the only write a conversation strictly needs: every change is a new return file;
-5. move a file (finished notes into `WIP/_done/`, older versions into `_versions/`);
+5. move a file (finished notes into `wip/_done/`, older versions into `_versions/`);
 6. make several such calls in one spoken reply (Claude makes about seven).
 
 A tap on the screen in the middle of a session fails the bar. A session that needs one is not
@@ -135,8 +135,8 @@ ChatGPT Plus or Pro plan. Use a test project in the folder, not one you care abo
       folder, record that; then, signed in to Drive as the new account, add a shortcut to the folder
       in its My Drive and try again);
    2. list the files in `agenda/` (record whether it listed the folder or searched by name);
-   3. create a plain Markdown file in `WIP/`, named `test-note.md`, holding one line of text;
-   4. move that file into `WIP/_done/` (create the folder if it is not there).
+   3. create a plain Markdown file in `wip/`, named `test-note.md`, holding one line of text;
+   4. move that file into `wip/_done/` (create the folder if it is not there).
 
    Record every approval card that appears. Check in Drive that the file is a plain `.md` file and
    not a Google Doc. If "Allow all actions" was not offered in step 3, approve the first write with
@@ -145,7 +145,7 @@ ChatGPT Plus or Pro plan. Use a test project in the folder, not one you care abo
    point: the start file names Claude's Drive settings, which ChatGPT's tools may call differently):
 
    ```
-   This Project works in Collab Kit: a folder of plain files in Google Drive, named "Collab Kit",
+   This Project works in Collab Kit: a folder of plain files in Google Drive, named "collab-kit",
    shared with this Google account. At the start of every conversation, before anything else,
    find that folder, open 00-START-HERE.md in it, read it in full, and follow it.
    Create plain Markdown files (text/markdown) only, never Google Docs. Where the start file
@@ -160,9 +160,9 @@ ChatGPT Plus or Pro plan. Use a test project in the folder, not one you care abo
 7. Open the Project, start voice, lock the phone, put it in a pocket. Then, by voice only:
    1. let it take the way in (the start file, the agenda's front page);
    2. ask what is pressing in the test project, and talk about one item for a few minutes;
-   3. ask it to save a note of what you decided (a note in `WIP/`);
+   3. ask it to save a note of what you decided (a note in `wip/`);
    4. move to another project and back;
-   5. ask it to save, which writes a return and moves the notes into `WIP/_done/`;
+   5. ask it to save, which writes a return and moves the notes into `wip/_done/`;
    6. stay silent for two or three minutes, to see whether the conversation is ended for inactivity.
 8. Afterwards, in Drive: are the files there, plain, in the right folders?
 
