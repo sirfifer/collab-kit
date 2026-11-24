@@ -260,11 +260,12 @@ project = ""             # a project folder name, if it is about one
 ## Starting a project
 
 A project starts from a talk: an idea already on the agenda, a brainstorm that began as plain
-talk, with no project and nothing saved, or nothing at all yet (a cold start, below). **When {{human}} says "make this a project" (or "save this
-to Collab Kit" about something that belongs to no project yet), do this.** Everything the talk
-worked out goes into one return, so nothing has to be said twice. If you opened this file in the
-middle of a talk because {{human}} said so, do this first; what is pressing (step 2 at the top) can
-wait until the return is filed, then say it in a sentence.
+talk, with no project and nothing saved, or nothing at all yet (a cold start, below). **When
+{{human}} says "make this a project" (or "save this to Collab Kit" about something that belongs to
+no project yet), do this.** Everything the talk worked out goes into one return, so nothing has to
+be said twice. If you opened this file in the middle of a talk because {{human}} said so, do this
+first; what is pressing (step 2 at the top) can wait until the return is filed, then say it in a
+sentence.
 
 **A cold start: "create a new project", with no talk before it.** A project needs two things from
 {{human}}: a name, and what it is about. Ask for those two, nothing else, and only for the one not
