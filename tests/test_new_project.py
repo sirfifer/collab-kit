@@ -179,6 +179,11 @@ class OneStep(Folder):
                        "file one return", "nothing has to be said twice", "always a private one",
                        "every line starting at the left edge", "ask again in a few minutes"):
             self.assertIn(phrase, said)
+        for phrase in ("\"create a new project\"", "a name, and what it is about",      # a cold start (W-061)
+                       "Ask for those two, nothing else", "The setup is not a question"):
+            self.assertIn(phrase, said)
+        self.assertLess(said.index("The setup is not a question"), said.index("1. Read `knowledge/projects.md`"),
+                        "what to ask, and what never to ask, come before the steps")
         self.assertIn(A.NO_REPOSITORY, said, "the words the catalog uses, so a conversation can say which it is")
         self.assertLess(said.index("\"Plan the orchard\""), said.index("from=W-NNN"), "one step comes first")
         example = re.search(r"(?ms)^````\n(.*?)^````$", section).group(1)      # as written: at the left edge

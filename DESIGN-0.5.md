@@ -1477,6 +1477,32 @@ and one convention should hold throughout.
 **Tests:** `tests/test_lowercase_names.py` (an old folder still read and renamed; no page sends
 anyone to an old name).
 
+### 29. Starting a project cold (decided 2026-11-22; agenda W-061)
+
+Richard's voice test of 2026-11-22: he said "create a new project" with no talk before it. The
+start file's "Starting a project" assumed something to turn into a project (an idea on the agenda,
+or a brainstorm), so it said nothing about a start from nothing, and the conversation had to
+improvise.
+
+- **A cold start needs two things from the person: a name, and what the project is about.** If the
+  person is not already in the middle of work, the conversation asks for those two and nothing
+  else, and only for the one not yet given. The name gives the folder name and `spoken=`; what it
+  is about gives the title, `about=` and the first agenda item's text. From there the steps that
+  were already there apply unchanged (read the catalog, spell the name back, file one
+  `new-project` return).
+- **The setup is not a question.** Where the project lives, its folders, its agenda and its start
+  file are automatic by design. Richard: "It's not something to confirm. It's not something to
+  ask about. It's not something to second guess." The start file says so for every way of
+  starting a project, not only the cold one.
+- The aim is to set expectations so that anyone succeeds however they go about it: from an agenda
+  item, from a brainstorm, or from one sentence.
+- Nothing in the engine changes: a `new-project` return with a title, `about=` and a short body
+  was already accepted (section 25). This is words in the top-level start file only, so a folder
+  gets it when its start file is replaced (`install.py top <folder> --replace-start`).
+
+**Tests:** `tests/test_new_project.py` (the start file names the cold start, the two things to ask
+for, and that the setup is not a question, before the steps).
+
 ## Out of scope for 0.5
 
 Several machines, teams and roles, the container runner, routing a stray return to the right

@@ -84,6 +84,7 @@ turn them on, and the test reports each level on its own.
 | C-22 | Send work and never be told it is done when it is not: the agenda says received, started, ended and checked, or failed, and what was checked | back end | not yet walked (added 2026-11-23) |
 | C-23 | Be told, without asking, that work she sent was never started or failed | back end | not yet walked (added 2026-11-23) |
 | C-24 | Send work that belongs to no project and have it done somewhere | agents | not yet walked (added 2026-11-23) |
+| C-25 | Start a project from nothing: "create a new project", then only a name and what it is about, and no question about the setup | back end | not yet walked (added 2026-11-23, DESIGN-0.5 section 29) |
 
 "W-" numbers are items on the kit's own agenda.
 
