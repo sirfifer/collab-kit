@@ -37,9 +37,10 @@ is going on, and anything new, is on the agenda.
    finish the save.
 5. **`knowledge/projects.md`**, when the talk turns to a project or to {{human}}'s work in general:
    every one of {{human}}'s projects, in Collab Kit or not, with what it is, what {{human}} calls it,
-   where it lives, its state, and whether Collab Kit is set up for it. A project's card,
-   `knowledge/project-cards/<folder>.md`, holds its vision, story, and timeline. Go only as deep as the
-   conversation needs: the list, then the card, then the project's own Collab Kit folder.
+   where it lives, its state, and whether Collab Kit is set up for it. Every project has a card,
+   `knowledge/project-cards/<folder>.md` ("Project cards", below). Go only as deep as the
+   conversation needs: the list, then the card, then the project's own Collab Kit folder. A project
+   the front page lists under "Projects without a card": say so when the talk turns to it.
 
 These steps take about seven tool calls with a back end, one fewer without. If the first reply runs
 out, finish them in the next one, before anything else.
@@ -198,6 +199,9 @@ End.
 
 - It needs no `Changes v1:` block. Never add a `new-item` for the same work: the back end makes
   the item itself, carrying the whole return, and it says where the work stands.
+- A `Type: task` return from {{human}} is sent even if the `State` line is missing: what
+  {{human}} asks to be done is never only noted. Its `new-item` task lines, if any, become the work.
+  Write the line anyway, so the return says what it is.
 - File it in the inbox of the project that does the work, not at the top level, unless the work
   belongs to no project.
 - Only with a back end. Without one, say that nothing here can start the work, and keep it as an
@@ -300,7 +304,8 @@ An idea that is already an item on the agenda: name the item instead of writing 
 block, `new-project name=<name> from=W-NNN "<part of the idea's title>" about="..." spoken="..."`;
 the back end carries the item over and settles it.
 
-The back end creates the project within a few minutes. Say so, and ask {{human}} to ask again in a
+The back end creates the project within a few minutes, with its first card
+(`knowledge/project-cards/<name>.md`) written from what the talk worked out. Say so, and ask {{human}} to ask again in a
 few minutes: you cannot speak first. Then read the front page again. When it says the project
 started, the project's row in `knowledge/projects.md` says where it lives: a repository (where the
 back end's machine is set to make one, with Collab Kit installed; on GitHub always a private one),
@@ -319,5 +324,18 @@ When {{human}} asks to add a project that already exists (a repository, a folder
 `knowledge/projects.md` says `not set up`: file in the top-level inbox a `task` ("Set up Collab Kit for
 <folder>") and `project <folder> collab-kit=requested`. Setting it up takes a Claude Code session on
 the machine that has the project: the kit's installer creates the project's folder here and marks its
-row `live`. A project not listed yet is added with `project <folder> about="what it is"
+row `live`, and the session writes the project's card if it has none. A project not listed yet is added with `project <folder> about="what it is"
 spoken="what {{human}} calls it"`.
+
+## Project cards
+
+Every project has one card, `knowledge/project-cards/<folder>.md`: a snapshot of a living project,
+enough to discuss it, to compare it with the others ("which of my projects could earn money?",
+"which needs the most work?"), and to know where to go deeper. These parts, in this order: the
+vision; what it is and how it is built; where it stands; what is in progress and what is needed
+next; the story (why it started, what turned, what was learned); the timeline; model treatment
+(which AI models worked on it); writing about it; commercial status; websites; connections; open
+questions and ideas. A new project gets a first card from the back end, and the back end measures
+the work done on each project since its card was written: the front page lists the cards that are
+behind. When a talk changes what a project is or where it stands, change its card with a
+`knowledge project-cards/<folder>.md` change carrying the whole card, and say so.

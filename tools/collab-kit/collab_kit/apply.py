@@ -112,6 +112,7 @@ class Planner:
         self.ov = Overlay(unit, top)
         self.handles: dict[str, str] = {}       # @handle -> agenda path
         self.minted: list[str] = []
+        self.work_items: list[str] = []         # items this return made that carry work sent out
         self.push_requests: list[dict] = []
         self.now = now or utcnow()
         self._next = None
@@ -152,9 +153,27 @@ class Planner:
     def plan(self) -> list[Effect]:
         for ch in self.ret.changes:
             getattr(self, "op_" + ch.op.replace("-", "_"))(ch)
-        if self.ret.state == "dispatched":
+        if self.sent() and not self.work_items:
             self.receive_work()
         return self.ov.effects()
+
+    def sent(self) -> bool:
+        """Is this return work sent out (DESIGN-0.5 section 27)? `State: dispatched` says so; `State:
+        staged` waits in the inbox. With no State line, a task the person themself sent is work too:
+        what they ask to be done is sent to be done, never only noted (Richard, 2026-11-22: "a return
+        is something sent back, hard stop"). A record from an agent, or a decision, stays a record."""
+        if self.ret.state:
+            return self.ret.state == "dispatched"
+        from .templates import _HUMAN
+        person = fold(_HUMAN.get("name", ""))
+        return fold(self.ret.type) == "task" and bool(person) and person not in ("the owner", "") \
+            and fold(self.sender).split(" ")[0] == person.split(" ")[0]
+
+    def carried(self) -> str:
+        """What the return says before its changes, quoted: an item it makes carries what was asked,
+        in the words it was asked in, so nothing worked out is lost between the return and the item."""
+        prose = self.ret.prose()
+        return "\n".join(("> " + ln).rstrip() for ln in prose.split("\n")) if prose else ""
 
     def receive_work(self) -> None:
         """A dispatched return is work sent out (DESIGN-0.5 section 27): one item carries all of it,
@@ -176,7 +195,7 @@ class Planner:
             body=body, log=[f"received as work; no agent has started it yet {self.tag()}"],
             extra={"work": "received", "work_return": self.ret.id, "work_at": self.now.isoformat(timespec="seconds")}))
         self.minted.append(wid)
-        self.work_item = wid
+        self.work_items.append(wid)
 
     def op_new_item(self, ch: R.Change):
         a = ch.args
@@ -188,9 +207,17 @@ class Planner:
         num = self.next_number()
         wid = f"W-{num:03d}"
         path = f"{AGENDA}/{wid}-{slug(a['title'], 40)}.md"
+        body, log, extra = ch.body, [f"created {self.tag()}"], None
+        if not (body or "").strip() and self.carried():       # never an item that is only its title
+            body = (f"From return `{self.ret.id}`, quoted: what was asked, in the words it was asked in.\n\n"
+                    f"{self.carried()}")
+        if self.sent() and a.get("kind", "task") == "task" and a.get("status", "open") == "open":
+            extra = {"work": "received", "work_return": self.ret.id, "work_at": self.now.isoformat(timespec="seconds")}
+            log.append("received as work; no agent has started it yet")
+            self.work_items.append(wid)
         text = render_item(wid, a["title"], kind=a.get("kind", "task"), importance=a.get("importance", 3),
                            status=a.get("status", "open"), due=a.get("due", ""), project=a.get("project", ""),
-                           body=ch.body, log=[f"created {self.tag()}"], blocks=a.get("blocks", ""))
+                           body=body, log=log, blocks=a.get("blocks", ""), extra=extra)
         self.ov.write(path, text)
         if ch.ref:
             self.handles[ch.ref] = path
@@ -377,6 +404,12 @@ class Planner:
             self.ov.write(STATUS_FILE, add_status_entry(
                 self.ov.read(STATUS_FILE), self.unit.name, self.sender, f"project {name} started",
                 f"Project {name} started: {one_line(about, 200)}. Its first agenda item, W-001, carries the idea.", self.now))
+        from .templates import CARD_DIR, project_card
+        card = f"{KNOWLEDGE}/{CARD_DIR}/{name}.md"
+        if self.ov.read(card) is None:                 # every project has a card from its first day
+            told = ch.body or (re.sub(r"(?ms)^## Log\s*$.*", "", idea.body.split("\n<!-- ", 1)[0]).strip() if idea else "")
+            self.ov.write(card, project_card(name, about, spoken, told, self.now.strftime("%Y-%m-%d"),
+                                             f"projects/{name}/collab-kit in this folder"))
         row = {"folder": name, "say": spoken, "what": about, "home": NO_REPOSITORY,
                "kit": "live", "status": f"active, started {self.now.strftime('%Y-%m-%d')}"}
         text = self.ov.read(f"{KNOWLEDGE}/projects.md")
@@ -776,7 +809,7 @@ def apply_return(unit: Unit, ret: R.Return, filename: str | None, *, top: Unit |
                "type": one_line(ret.type, 40), "minted": planner.minted,
                "push_requests": planner.push_requests,
                "undo_of": getattr(planner, "undo_target", None),
-               "work_item": getattr(planner, "work_item", None), "nothing_asked": nothing_asked,
+               "work_item": ", ".join(planner.work_items) or None, "nothing_asked": nothing_asked,
                "effects": [{"path": e.path, "unit": e.unit, "before": e.before, "after": e.after,
                             "before_sha": sha_or_none(e.before), "after_sha": sha_or_none(e.after)}
                            for e in effects]}

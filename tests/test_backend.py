@@ -102,7 +102,8 @@ class BackEnd(unittest.TestCase):
         self.assertRegex(pressing, rf"\*\*Up to date as of {utcnow().date().isoformat()} \d\d:\d\d UTC\*\*")   # a time, not a date
         sections = [line for line in pressing.splitlines() if line.startswith("## ")]
         self.assertEqual(sections, ["## Overdue and due in the next two weeks", "## Critical (importance 1)",
-                                    "## Important (importance 2)", "## Inactive projects"], pressing)
+                                    "## Important (importance 2)", "## Projects without a card",
+                                    "## Inactive projects"], pressing)
         self.assertIn("Fix the gate", pressing.split("## Critical")[1].split("## Important")[0])
         # the start file changed in one place only: its setup line now says a back end runs
         from collab_kit.templates import SETUP_TEXT, replace_block

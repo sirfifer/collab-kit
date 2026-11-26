@@ -127,7 +127,8 @@ def inactive_projects(cloud: Store) -> set[str]:
 
 
 def front_page(units, *, today: dt.date, human: str, inactive: set[str], interval: int | None = None,
-               problems=(), unreadable=None, now: dt.datetime | None = None, heartbeat: bool = False) -> str:
+               problems=(), unreadable=None, now: dt.datetime | None = None, heartbeat: bool = False,
+               no_card=(), behind=()) -> str:
     """The page's text. `interval` is the back end's (minutes), or None without a back end; `now` is
     the time of the pass that writes it; `heartbeat` says a minute check keeps 00-HEARTBEAT.md."""
     rows = []
@@ -236,6 +237,15 @@ def front_page(units, *, today: dt.date, human: str, inactive: set[str], interva
         parts.append("\n".join(lately))
     if important:
         parts.append("## Important (importance 2)\n\n" + capped(important) + "\n")
+    if no_card:                                         # DESIGN-0.5 section 30: every project has a card
+        shown = ", ".join(f"`{f}`" for f in list(no_card)[:12]) + (f", and {len(no_card) - 12} more" if len(no_card) > 12 else "")
+        parts.append(f"## Projects without a card\n\n{len(no_card)} project(s) in `knowledge/projects.md` have no card in "
+                     f"`knowledge/project-cards/`: {shown}. Say so when the talk turns to one of them.\n")
+    if behind:                                          # DESIGN-0.5 section 30: a card keeps up with its project
+        parts.append("## Project cards behind their projects\n\nA card is a snapshot of a living project; these "
+                     "changed since theirs was written. Say so when the talk turns to one, and use its agenda "
+                     "too.\n\n" + "\n".join(f"- `{f}`: {one_line(why, 120)}" for f, why in list(behind)[:CAP])
+                     + (f"\n- ... and {len(behind) - CAP} more" if len(behind) > CAP else "") + "\n")
     if inactive:
         counts = {n: sum(1 for r in rows if r[0] == n) for n in inactive}
         parts.append("## Inactive projects\n\n" + "\n".join(f"- {n}: {c} open item(s)" for n, c in sorted(counts.items())) + "\n")

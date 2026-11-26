@@ -43,9 +43,15 @@ Config (TOML, `ck backend run --config FILE`; default <config dir>/backend.toml)
     interval_minutes = 60
     human = "Sam"
     account = "sam@example.com"           # the Google account the folder must belong to (checked every run)
-    local_roots = ["~/dev", "~/projects"]  # folder names there count as taken project names
+    local_roots = ["~/dev", "~/projects"]  # folder names there count as taken project names; a project's
+                                          # repository there is measured for its card (section 30)
     deny = ["secret-codename"]            # never push a change that contains these (regexes)
     lease_settle_seconds = 20             # wait before trusting the lease (a synced folder is eventually consistent)
+
+    [cards]                               # optional (DESIGN-0.5 section 30): when a project card is behind
+    commits = 15                          # commits on any branch since the card was written
+    entries = 8                           # or entries in its Collab Kit agenda's logs since then
+    send = false                          # true: send the refresh out as work (an agent rewrites the cards)
 
     [notify]                              # optional (docs/notifications.md)
     command = ["sh", "-c", "..."]         # run the first time a critical item appears
@@ -86,6 +92,7 @@ from pathlib import Path
 from . import config as C
 from . import kit_version
 from . import repos
+from . import returns as R
 from .apply import SETTLE_SECONDS, Outcome, apply_file, changed_since_listed, heal_duplicates, raise_item
 from .store import FolderStore, RcloneStore, Store, StoreError, SubStore, open_store, run_quiet
 from .templates import SETUP_NONE_MARK, SETUP_TEXT, get_block, replace_block, set_human
@@ -256,6 +263,12 @@ class Pass:
         self.notify_status = notify.get("status") is True    # also each new status line: only when asked
         self.unstarted_after = max(int(b.get("unstarted_minutes", 10)), 1)   # work sent, and no agent took it
         self.unstarted: list[tuple[str, str, str]] = []  # (unit, item, title) said this pass
+        cards = cfg.get("cards") if isinstance(cfg.get("cards"), dict) else {}
+        self.card_commits = max(int(cards.get("commits", 15)), 1)    # work since a card that makes it behind
+        self.card_entries = max(int(cards.get("entries", 8)), 1)
+        self.card_send = cards.get("send") is True        # send each refresh out as work: only when asked
+        self.no_card: list[str] = []
+        self.behind: list[tuple[str, str]] = []           # (folder, what changed since its card) this pass
         self.minute = minute                             # the schedule's minute check keeps agenda/00-HEARTBEAT.md
         self.lost = False
         self.me = f"{socket.gethostname()}:{os.getpid()}"
@@ -639,13 +652,101 @@ class Pass:
         now = utcnow()
         units = self.all_units()
         self.step("work nobody started", self.work_watch, units)
+        self.step("project cards", self.card_watch, units)
         if self.notify_cmd is not None and not self.dry:
             self.step("the push notification", self.notify, units)
         text = front_page(units, today=now.date(), human=self.human, inactive=inactive_projects(self.cloud),
                           interval=self.interval, problems=self.problems, unreadable=self.problem,
-                          now=now, heartbeat=self.minute)
+                          now=now, heartbeat=self.minute, no_card=self.no_card, behind=self.behind)
         if not self.dry and write_front_page(self.cloud, text):
             self.note("the agenda's front page was rebuilt")
+
+    def card_watch(self, units) -> None:
+        """Every project has a card, and the card keeps up with the project (DESIGN-0.5 section 30). A
+        card is a snapshot of a living thing: what the project is, and where it stands, what is in
+        progress and what is needed next. So every full pass measures the work done on each project
+        since its card was last written (the card file's time): commits on any branch of its local
+        repository (a folder of that name in `local_roots`), and entries in its Collab Kit agenda's
+        logs. Past `[cards] commits` (15) or `entries` (8), the card is behind. Projects with no card,
+        and cards that are behind, are listed on the front page on every pass until that changes;
+        with `[cards] send = true`, a refresh is sent out as work, one item at a time."""
+        from .templates import CARD_DIR, card_folders
+        text = self.top.store.read(f"{KNOWLEDGE}/projects.md")
+        if not text:
+            return
+        folders = card_folders(text)
+        cards = {e.name[:-3]: e for e in self.top.store.files(f"{KNOWLEDGE}/{CARD_DIR}") if e.name.endswith(".md")} \
+            if self.top.store.exists(f"{KNOWLEDGE}/{CARD_DIR}") else {}
+        self.no_card = [f for f in folders if f not in cards]
+        agendas = dict(units)
+        for f in folders:
+            card = cards.get(f)
+            if card is None or not card.mtime:
+                continue
+            since = dt.datetime.fromtimestamp(card.mtime, dt.timezone.utc)
+            said = []
+            n = self.commits_since(f, since)
+            if n >= self.card_commits:
+                said.append(f"{n} commits")
+            m = self.entries_since(agendas.get(f), since)
+            if m >= self.card_entries:
+                said.append(f"{m} agenda entries")
+            if said:
+                self.behind.append((f, f"{' and '.join(said)} since {since.strftime('%Y-%m-%d')}"))
+        if self.behind and self.card_send and not self.dry:
+            self.send_card_refresh()
+
+    def commits_since(self, folder: str, since: dt.datetime) -> int:
+        """Commits on any branch of the project's local repository after `since` (0 if none is here).
+        The folder name is the project's, from the first column of projects.md, checked as a name."""
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}", folder):
+            return 0
+        for root in self.local_roots:
+            d = root / folder
+            if (d / ".git").exists():
+                res = run_quiet(["git", "-C", str(d), "rev-list", "--count", "--all", "--no-merges",
+                                 f"--since={since.isoformat(timespec='seconds')}"], capture_output=True, text=True, timeout=30)
+                try:
+                    return int(res.stdout.strip()) if res.returncode == 0 else 0
+                except ValueError:
+                    return 0
+        return 0
+
+    @staticmethod
+    def entries_since(unit, since: dt.datetime) -> int:
+        """Log entries in a project's agenda dated on or after the card's day."""
+        if unit is None:
+            return 0
+        day, n = since.strftime("%Y-%m-%d"), 0
+        try:
+            items = unit.items()
+        except (StoreError, OSError):
+            return 0
+        for it in items:
+            n += sum(1 for d in re.findall(r"^- (\d{4}-\d\d-\d\d):", it.body, re.M) if d >= day)
+        return n
+
+    REFRESH_TITLE = "Bring the project cards that are behind up to date"
+
+    def send_card_refresh(self) -> None:
+        """One open refresh at a time, at the top level, sent as work: it names each card that is
+        behind and what changed, and says what a card is for."""
+        if any(it.is_open and it.title == self.REFRESH_TITLE for it in self.top.items()):
+            return
+        from .apply import apply_return
+        listed = "\n".join(f"- `{f}`: {why}" for f, why in self.behind)
+        text = (f"Project: top\nFrom: the back end\nType: task\nTopic: {self.REFRESH_TITLE}\nState: dispatched\n"
+                f"What was worked out: These projects changed enough since their cards were written that the "
+                f"cards are behind (DESIGN-0.5 section 30):\n{listed}\n"
+                f"For each one, read what changed (its commits, its agenda) and rewrite its card, "
+                f"knowledge/project-cards/<folder>.md, in the parts the top-level start file names: what the "
+                f"project is, and also where it stands now, what is in progress, what is needed next, and "
+                f"what would make it succeed. A card is a snapshot of a living project, for a conversation "
+                f"that compares projects (which could earn money, which needs the most work). Change each "
+                f"card with a knowledge change carrying the whole card.\nEnd.\n")
+        rid = f"{stamp(utcnow())}-backend-card-refresh-{sha(listed)[:6]}"
+        out = apply_return(self.top, R.parse(text, f"{rid}.md"), None, top=self.top)
+        self.note(f"project cards behind: {len(self.behind)}; refresh sent ({out.status} {out.message})")
 
     def work_watch(self, units) -> None:
         """Work that was sent and that no agent has started within `unstarted_minutes` (10), and work

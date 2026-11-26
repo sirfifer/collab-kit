@@ -2,6 +2,25 @@
 
 ## Not yet released
 
+**What a person asks to be done is sent to be done, and every project has a card (DESIGN-0.5 section
+30).** Found the hard way: project cards asked for on 2026-11-15 and 2026-11-22 were never made. Both
+returns were tasks written with `new-item` lines and no `State: dispatched`, so they became items with
+a title and nothing else, which no agent was ever asked to do and no alarm watched.
+
+- A `Type: task` return from the person is work sent out, with or without `State: dispatched`.
+  `State: staged` still holds it. Its `new-item` task lines are the work (`work = "received"`), so no
+  second item is made; with none, one item carries the whole return, as before. Returns from agents
+  and sessions, and decisions and notes, stay records.
+- A `new-item` with no body of its own carries the return's text, quoted: no item is only a title.
+- `new-project` writes the project's first card, `knowledge/project-cards/<name>.md`, from what the
+  talk worked out (template `project-card.md`), and never replaces one already there.
+- The front page lists projects in `knowledge/projects.md` that have no card, on every full pass.
+- Cards keep up with their projects: every full pass measures the commits (in the project's local
+  repository under `local_roots`) and agenda entries since each card was written, and lists the
+  cards that are behind. A new optional `[cards]` table sets the thresholds (`commits = 15`,
+  `entries = 8`) and, with `send = true`, sends the refresh out as work. A card now also says what is
+  in progress and what is needed next.
+
 **Folder names are lowercase (DESIGN-0.5 section 28).** The Collab Kit folder is `collab-kit/` (it was
 `Collab Kit/`), and the checkpoint folder in every unit is `wip/` (it was `WIP/`). The start files,
 the README, the docs and the diagram use the new names.

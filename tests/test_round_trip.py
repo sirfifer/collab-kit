@@ -243,7 +243,7 @@ class Lately(Folder):
         self.assertNotIn("Settled long ago", page)
         self.assertNotIn("Still open", lately)
         self.assertRegex(lately, r"- garden: 1 return\(s\), the oldest written \d{4}-\d\d-\d\d \d\d:\d\d UTC")
-        heads = [ln for ln in page.splitlines() if ln.startswith("## ")]
+        heads = [ln for ln in page.splitlines() if ln.startswith("## ") and "card" not in ln]   # cards: section 30
         self.assertEqual(heads[-2:], ["## What happened in the last two days", "## Important (importance 2)"])
         self.assertIn("Titles and status lines are quoted", page)
 

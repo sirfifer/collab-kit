@@ -139,8 +139,40 @@ class Receipt(Folder):
         self.run_pass()
         self.assertEqual([i.importance for i in self.garden.items()], [2, 3])
 
+    def test_a_task_the_person_sends_is_work_even_without_a_state_line(self):
+        self.send(SENT.replace("State: dispatched\n", ""))
+        p, rc = self.run_pass()
+        self.assertEqual(rc, 0, p.problems)
+        it = self.garden.item("W-001")
+        self.assertEqual((it.title, it.work), ("Work out the drip line for the north beds", "received"))
+        self.assertIn("> The north beds dry out by noon.", it.body)
+
+    def test_new_items_in_a_task_the_person_sends_carry_the_work_and_its_words(self):
+        """What happened to Richard's project cards (2026-11-22): a task sent with new-item lines made
+        items that held a title only, and no agent was ever asked to do them."""
+        self.send(SENT.replace("State: dispatched\n", "").replace(
+            "End.\n", 'Changes v1:\nnew-item @a kind=task title="Lay the drip line"\n'
+                       'new-item @b kind=question title="Which barrel?"\nEnd.\n'))
+        p, rc = self.run_pass()
+        self.assertEqual(rc, 0, p.problems)
+        items = self.garden.items()
+        self.assertEqual([(i.title, i.work) for i in items], [("Lay the drip line", "received"), ("Which barrel?", "")],
+                         "the task carries the work; no second item for the same work")
+        for it in items:
+            self.assertIn("> The north beds dry out by noon.", it.body)
+            self.assertIn('> Verbatim: "Just make it work without me carrying cans."', it.body)
+        self.assertTrue(any("work received as W-001, waiting for an agent" in ln for ln in p.log), p.log)
+
+    def test_a_task_an_agent_files_stays_a_record(self):
+        self.send(SENT.replace("State: dispatched\n", "").replace("From: Sam", "From: Claude Code in garden").replace(
+            "End.\n", 'Changes v1:\nnew-item kind=task title="Lay the drip line"\nEnd.\n'))
+        self.run_pass()
+        it = self.garden.item("W-001")
+        self.assertEqual(it.work, "")
+        self.assertIn("> The north beds dry out by noon.", it.body, "it still carries what was worked out")
+
     def test_a_return_that_asks_for_nothing_is_said_never_silent(self):
-        self.send(SENT.replace("State: dispatched\n", ""), "2026-11-22-2050-note")
+        self.send(SENT.replace("State: dispatched\n", "").replace("Type: task", "Type: decision"), "2026-11-22-2050-note")
         p, rc = self.run_pass()
         self.assertEqual(rc, 0, p.problems)
         self.assertEqual(self.garden.items(), [])
@@ -263,3 +295,56 @@ class Unstarted(Folder):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Cards(Folder):
+    """DESIGN-0.5 section 30: a card is a snapshot of a living project, so the back end measures the
+    work done since each card was written and says which cards are behind."""
+
+    def setUp(self):
+        super().setUp()
+        import subprocess
+        self.repo = self.t / "dev" / "garden"
+        self.repo.mkdir(parents=True)
+        self.git = lambda *a: subprocess.run(["git", "-C", str(self.repo), "-c", "user.name=t", "-c", "user.email=t@t",
+                                              "-c", "commit.gpgsign=false", *a], check=True, capture_output=True)
+        self.git("init", "-q")
+        self.cfg["backend"]["local_roots"] = [str(self.t / "dev")]
+        self.s.write("knowledge/project-cards/garden.md", "# garden\n")
+        old = time.time() - 3 * 86400
+        os.utime(self.cloud / "knowledge/project-cards/garden.md", (old, old))
+
+    def commits(self, n):
+        for i in range(n):
+            self.git("commit", "-q", "--allow-empty", "-m", f"c{i}")
+
+    def test_a_card_with_little_work_since_is_not_behind(self):
+        self.commits(3)
+        p, rc = self.run_pass()
+        self.assertEqual((rc, p.behind, p.no_card), (0, [], []), p.problems)
+        self.assertNotIn("behind their projects", self.page())
+
+    def test_enough_commits_since_the_card_make_it_behind_and_the_page_says_so(self):
+        self.commits(15)
+        p, rc = self.run_pass()
+        self.assertEqual(rc, 0, p.problems)
+        self.assertEqual([f for f, _ in p.behind], ["garden"])
+        self.assertIn("15 commits since", p.behind[0][1])
+        self.assertIn("## Project cards behind their projects", self.page())
+        self.assertEqual(self.top.items(), [], "nothing is sent unless [cards] send is set")
+
+    def test_agenda_work_counts_too(self):
+        for i in range(8):
+            self.change(f'new-item kind=task title="Step {i}"', name=f"c{i}")
+        p, _ = self.run_pass()
+        self.assertIn("8 agenda entries", dict(p.behind)["garden"])
+
+    def test_with_send_set_one_refresh_is_sent_as_work_and_not_again_while_open(self):
+        self.cfg["cards"] = {"send": True}
+        self.commits(20)
+        self.run_pass()
+        self.run_pass()
+        items = self.top.items()
+        self.assertEqual([(i.title, i.work) for i in items], [(BE.Pass.REFRESH_TITLE, "received")])
+        self.assertIn("> - `garden`: 20 commits since", items[0].body)
+        self.assertIn("where it stands now, what is in progress, what is needed next", items[0].body)

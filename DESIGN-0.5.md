@@ -1507,6 +1507,79 @@ and one convention should hold throughout.
 **Tests:** `tests/test_lowercase_names.py` (an old folder still read and renamed; no page sends
 anyone to an old name).
 
+### 30. What a person asks to be done is sent to be done; every project has a card (2026-11-26; agenda W-060, W-063)
+
+(Section 29 is the cold start, on branch `ck/W-061-start-file-cover-starting-a` until it is merged.)
+
+**What went wrong, again.** Richard asked for project cards on 2026-11-15 (return
+`2026-11-15-1413-project-catalog-standard`) and again on 2026-11-22
+(`2026-11-22-2040-project-cards-first-class`). Ten days later there were none, and he had asked by
+voice several times. Every link in the chain did what it was written to do:
+
+1. Both returns were `Type: task` from Richard, written with `new-item` lines, as the start file
+   teaches. Section 27's receipt starts only for a return marked `State: dispatched`. So each was
+   applied as agenda edits: items with a title, and nothing else (the `new-item` lines had no body,
+   and the return's own text was not carried into them).
+2. With no `work` state, nothing watched them: the alarm for work nobody started (section 27) looks
+   only at items that are `received`.
+3. The dispatcher starts only `received` items, and on the Studio it serves one project, collab-kit.
+   The top level is not served, so top-level work could not have started even if it had been sent.
+4. A session copied two of the items into the collab-kit project (W-061, W-063); one of them was sent
+   by hand and worked, the other never was. The top level kept stale copies of both.
+5. The same happened on 2026-11-25 to the new-project standard (top-level W-014): a task, filed with
+   `new-item`, never sent.
+
+**Decided** (Richard, 2026-11-22 and 2026-11-23: "a return is something sent back, hard stop"; every
+return sent is work):
+
+- **A task the person sends is work, with or without a `State` line.** A return of `Type: task` from
+  the person (its `From:` is the person the back end is set up for) is applied as `State: dispatched`.
+  `State: staged` still holds a return in the inbox. A return from an agent or a session, and any
+  decision, status, or note, is a record, as before: agents file items for later all the time, and
+  those must not start themselves.
+- **The work goes into the items the return makes.** When such a return carries `new-item` lines of
+  kind `task`, those items are the work (`work = "received"`): no second item is made for the same
+  work. With none, the back end makes one item, as section 27 says.
+- **An item never holds only its title.** A `new-item` with no body of its own carries the return's
+  text, quoted, in "What's needed", whoever sent it.
+- **Every project has a card,** `knowledge/project-cards/<folder>.md` at the top level, from its
+  first day. The shape (Richard's standard of 2026-11-15) is fixed: the vision, what it is and how it
+  is built, where it stands, the story, the timeline, model treatment, writing, commercial status,
+  websites, connections, open questions. `new-project` writes a first card from what the talk worked
+  out (`engine/collab_kit/templates/project-card.md`) and never replaces one that is there. A
+  conversation changes a card the way it changes any knowledge: a `knowledge
+  project-cards/<folder>.md` change carrying the whole card. Bringing an existing project in
+  includes writing its card.
+- **A project with no card is said.** Every full pass compares the first table of
+  `knowledge/projects.md` with `knowledge/project-cards/`, and the front page lists the projects
+  that have no card ("Projects without a card") until each has one. It is a line on the page, not a
+  problem of the back end's health and not a push.
+- **A card is a snapshot of a living thing, kept current by the back end** (Richard, 2026-11-26).
+  Its first job is to say what the project is; it also says where the project stands, what is in
+  progress, what the next big thing is, and what is needed that has not been done, so a voice
+  conversation can have a truly informed first talk about any project and answer questions across
+  all of them ("which of my projects is most likely to make money?", "which needs the most work?").
+  It is not a static description of what the code does. So a card is refreshed when its project has
+  changed significantly, not on a timer and not every time it is read: "the trick is to monitor how
+  much work was done on a project, the scope of that work, and then decide what needs to be added to
+  the card." Every full pass measures, for each project, the work since its card was written (the
+  card file's time): commits on any branch of its local repository (a folder of that name under
+  `local_roots`), and entries in its Collab Kit agenda's logs. Past `[cards] commits` (15) or
+  `entries` (8), the card is behind: the front page lists it ("Project cards behind their
+  projects"), with what changed. With `[cards] send = true` the back end also sends the refresh out
+  as work, one open item at a time, naming each card and what changed, for an agent to rewrite them;
+  off by default (section 27's rule: starting agents is a setting a person turns on). The measure is
+  deliberately simple and transparent; the agent that does the refresh judges what the change means
+  for the card.
+
+**Still open** (on the agenda): serving the top level in a dispatcher, and what a session may touch
+there (card work writes knowledge in the folder, which a session in a worktree cannot); and the rest
+of W-060 (the grammar redefined as work sent out, the no-back-end case).
+
+**Tests:** `tests/test_work.py` (a person's task is work; its new items carry the work and its words;
+an agent's task stays a record), `tests/test_new_project.py` (a new project's card; a card already
+there is kept; a project without a card is said on every pass).
+
 ## Out of scope for 0.5
 
 Several machines, teams and roles, the container runner, routing a stray return to the right

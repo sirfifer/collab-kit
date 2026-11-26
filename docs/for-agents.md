@@ -253,7 +253,9 @@ runs from the kit's checkout, not from a project's copy.
    repository, and nothing in the kit deletes one.
 
 **Work sent to agents, and a dispatcher (optional).** A return whose header says `State: dispatched`
-is work: the back end makes one item that carries the whole return, with `work = "received"`, and
+is work, and so is a `Type: task` return from the person with no `State` line (DESIGN-0.5 section 30;
+returns from agents stay records): the back end makes one item that carries the whole return, or
+marks the return's own `new-item` tasks, with `work = "received"`, and
 the front page lists it under "Work sent to agents". One that nobody has started after
 `unstarted_minutes` (`[backend]`, default 10), and one that failed, is raised at the top of the
 front page and pushed once. A dispatcher starts that work: `engine/ck dispatch run`, every minute,
@@ -343,3 +345,11 @@ Read `<kit>/CHANGELOG.md` from the installed version up first: a release may nam
 - `wip/`: checkpoint notes; finished ones move to `wip/_done/`.
 - `_versions/`: older versions of files; `_backend/`: the back end's heartbeat and lease.
 - `projects/<name>/collab-kit/`: each project, shaped the same way.
+
+**Project cards.** Every project in the top level's `knowledge/projects.md` has a card,
+`knowledge/project-cards/<folder>.md` (DESIGN-0.5 section 30; the parts are in the top-level start
+file, "Project cards"). `new-project` writes a first one; when you bring an existing project into
+Collab Kit, write its card if it has none, from the repository, as a `knowledge
+project-cards/<folder>.md` change in a top-level return. The front page lists projects that have no
+card, and cards that are behind their projects (the work since the card, measured by the back end;
+`[cards]` in `backend.toml` sets how much, and `send = true` sends the refresh out as work).

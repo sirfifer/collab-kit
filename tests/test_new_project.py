@@ -27,6 +27,7 @@ from collab_kit import apply as A                       # noqa: E402
 from collab_kit import backend as BE                    # noqa: E402
 from collab_kit import config as C                      # noqa: E402
 from collab_kit import repos as RP                      # noqa: E402
+from collab_kit import templates as T                  # noqa: E402
 from collab_kit import returns as R                     # noqa: E402
 from collab_kit.store import FolderStore, SubStore      # noqa: E402
 from collab_kit.templates import set_human, top_start_file  # noqa: E402
@@ -98,6 +99,12 @@ class OneStep(Folder):
         status = self.s.read("knowledge/status.md")                  # no item to settle: the status says it started
         self.assertRegex(status, r"## \d{4}-\d\d-\d\d \d\d:\d\d UTC, Sam: project orchard started")
         self.assertEqual(self.s.read("00-START-HERE.md"), top_start_file(), "start files stay put")
+        card = self.s.read("knowledge/project-cards/orchard.md")       # every project has a card from its first day
+        self.assertIn("# orchard (`orchard`)\n\n> A small orchard behind the house", card)
+        self.assertIn("## Vision\nTwelve trees fit. Apples and pears first.", card)
+        for part in ("## The story", "## Timeline", "## Model treatment", "## Writing", "## Commercial status",
+                     "## Websites"):
+            self.assertIn(part, card)
 
     def test_text_with_its_own_headings_is_kept_as_written(self):
         self.drop("r1.md", "Project: top\nChanges v1:\nnew-project name=orchard \"Plan the orchard\"\n```\n"
@@ -160,6 +167,13 @@ class OneStep(Folder):
         self.assertEqual(out[0].status, "undone", out[0].message)
         self.assertFalse(self.s.exists("projects/orchard/collab-kit/00-START-HERE.md"))
         self.assertNotIn("`orchard`", self.s.read("knowledge/projects.md"))
+        self.assertFalse(self.s.exists("knowledge/project-cards/orchard.md"))
+
+    def test_a_card_already_there_is_kept(self):
+        self.s.write("knowledge/project-cards/orchard.md", "# orchard\n\nWritten by hand.\n")
+        self.drop("r1.md", IDEA)
+        self.apply_all()
+        self.assertEqual(self.s.read("knowledge/project-cards/orchard.md"), "# orchard\n\nWritten by hand.\n")
 
     def test_the_daily_limit_covers_both_forms(self):
         for n in range(A.NEW_PROJECTS_PER_DAY):
@@ -306,6 +320,17 @@ class Repositories(Folder):
         return [i for i in self.top.items() if i.is_open and i.importance == 1]
 
     # ------------------------------------------------------------------------- off, and on
+    def test_a_project_without_a_card_is_said_on_every_pass(self):
+        del self.cfg["new_projects"]
+        p, rc = self.run_pass()
+        self.assertEqual((rc, p.no_card), (0, ["garden"]), p.problems)
+        self.assertIn("## Projects without a card\n\n1 project(s) in `knowledge/projects.md` have no card", self.s.read("agenda/00-PRESSING.md"))
+        for f in T.card_folders(self.s.read("knowledge/projects.md")):
+            self.s.write(f"knowledge/project-cards/{f}.md", f"# {f}\n")
+        p, rc = self.run_pass()
+        self.assertEqual(p.no_card, [])
+        self.assertNotIn("Projects without a card", self.s.read("agenda/00-PRESSING.md"))
+
     def test_with_nothing_set_a_project_is_a_folder_as_before(self):
         del self.cfg["new_projects"]
         self.drop("r1.md", IDEA)

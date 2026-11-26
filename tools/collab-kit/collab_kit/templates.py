@@ -96,3 +96,29 @@ def get_block(text: str, name: str) -> str | None:
         if m.group("name") == name:
             return m.group("body")
     return None
+
+
+CARD_DIR = "project-cards"          # under knowledge/ at the top level: one card per project
+
+
+def project_card(name: str, about: str, spoken: str, worked_out: str, date: str, where: str) -> str:
+    """A new project's first card (DESIGN-0.5 section 30): every project has one from its first day."""
+    return render("project-card.md", name=name, about=about.strip() or name, spoken=spoken.strip() or f"\"{name}\"",
+                  worked_out=worked_out.strip() or about.strip() or name, date=date, where=where)
+
+
+def card_folders(projects_md: str) -> list[str]:
+    """The folders of the first table in knowledge/projects.md (the projects; a later table lists
+    folders that are not projects)."""
+    out, seen_table = [], False
+    for line in projects_md.split("\n"):
+        cells = [c.strip() for c in line.strip().strip("|").split("|")] if line.strip().startswith("|") else None
+        if cells is None:
+            if seen_table and out:
+                break
+            continue
+        seen_table = True
+        m = re.fullmatch(r"`([A-Za-z0-9._-]+)`", cells[0])
+        if m:
+            out.append(m.group(1))
+    return out
