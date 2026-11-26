@@ -18,7 +18,13 @@ SAFE = {
     "COLLAB_KIT_STATE": str(_BASE / "state"),
     "COLLAB_KIT_DATA": str(_BASE / "data"),
     "XDG_CONFIG_HOME": str(_BASE / "xdg-config"),
+    # git reads no machine or user settings: a global `url.….insteadOf` for github.com overrode the
+    # tests' stand-in remote on one machine, and 17 tests tried the real GitHub (found 2026-11-25)
+    "GIT_CONFIG_GLOBAL": str(_BASE / "gitconfig"),
+    "GIT_CONFIG_NOSYSTEM": "1",
 }
+(_BASE / "gitconfig").write_text("[user]\n\tname = Collab Kit tests\n\temail = tests@example.invalid\n"
+                                 "[init]\n\tdefaultBranch = main\n[commit]\n\tgpgsign = false\n", encoding="utf-8")
 
 
 def restore() -> None:

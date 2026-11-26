@@ -45,6 +45,8 @@ the work they asked for was done. Now:
   each session with the project's check: a session is refused any command it was not given, so it
   has to be told which it has. [docs/dispatcher.md](docs/dispatcher.md) has a tested command; the
   bare `--permission-mode acceptEdits` of the first example does not fit a real machine.
+- The tests no longer read the machine's git settings. On a machine whose own settings rewrite
+  GitHub addresses, the stand-in remote was bypassed and 17 tests tried the real GitHub and failed.
 - The start files tell a conversation how to send work, to say only "sent" afterwards, and never to
   say work is done unless the front page says it ended and was checked. Existing folders get the
   wording with `install.py top --replace-start`.
