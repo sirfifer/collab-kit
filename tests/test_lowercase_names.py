@@ -78,7 +78,7 @@ class OldFolders(unittest.TestCase):
 
 # The pages that tell people and agents where things are. History (CHANGELOG entries, applied returns,
 # the snapshot of the kit's own folder) keeps the names it had.
-PAGES = ["README.md", "AGENTS.md", "CLAUDE.md", "DESIGN-0.5.md", "docs", "templates",
+PAGES = ["README.md", "AGENTS.md", "CLAUDE.md", "DESIGN-0.5.md", "CONTRIBUTING.md", ".github", "docs", "templates",
          ".claude/skills", "install.py", "engine/collab_kit"]
 OLD = re.compile(r"\bWIP/|Collab Kit/|My Drive/Collab Kit|folder '?Collab Kit'")
 ALLOWED = re.compile(r"threads in WIP/: 1|has WIP/ where|still named WIP/|unit.s WIP/ to|\{where\}WIP/|WIP/: notes in both|it was `(?:WIP|Collab Kit)/`|named `WIP/`|renames? `WIP/`|`WIP/` to `wip/`|beside a `WIP/`")
@@ -90,7 +90,7 @@ class Pages(unittest.TestCase):
         for rel in PAGES:
             p = KIT / rel
             files = [p] if p.is_file() else [f for f in p.rglob("*") if f.is_file()
-                                              and f.suffix in (".md", ".py", ".svg", ".toml", ".txt")]
+                                              and f.suffix in (".md", ".py", ".svg", ".toml", ".txt", ".yml")]
             for f in files:
                 if "__pycache__" in f.parts:
                     continue

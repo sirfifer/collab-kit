@@ -19,8 +19,8 @@ title: "Assistant test: <assistant>, <passed / failed / partly>"
 
 1. Find the folder and read `00-START-HERE.md`:
 2. List `agenda/` (listed the folder, or searched by name?):
-3. Create `WIP/test-note.md`:
-4. Move it into `WIP/_done/`:
+3. Create `wip/test-note.md`:
+4. Move it into `wip/_done/`:
 
 **The walk**
 

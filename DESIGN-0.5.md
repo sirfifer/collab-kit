@@ -1421,6 +1421,35 @@ this worktree; commit, never push or merge; leave an account on the item; ask wi
 `ck ask --blocks` and stop). Nothing from the folder reaches a command line: the branch is `ck/`,
 the item's number, and a slug of its title.
 
+**The first real run, and what it changed (2026-11-24).** The dispatcher ran one real task on the
+kit's own repository. It started the session in a worktree and the session committed, left an honest
+account and asked a blocking question. Three things were wrong, all from one fact the tests had not
+replayed: the back end applies a return minutes after it is filed (the settle time, then a pass), so
+what the dispatcher reads about an item is old.
+
+- **It judged too early.** The session's account and its question were still in the inbox, so the
+  check said "failed, no account" where the truth was "blocked, with an account". Now an ended
+  session is held until the folder has caught up: the dispatcher's own "started" return is in the
+  ledger, and no return filed while the session ran is still in the inbox. After
+  `CATCH_UP_MINUTES` (15) it is judged anyway, and the result says the folder had not caught up.
+- **It started the same item twice.** A check can take minutes, and the run then chose new work from
+  the view it took at its start, where the item still read `received`. Now a run that judged a
+  session starts nothing (the next minute does), and the dispatcher keeps, with each session, the
+  state and time the item showed when it was started: an item that still shows exactly that is not
+  started again. This holds from its own records, whatever the folder says.
+- **The session did not know what it could run.** It was allowed three exact commands and was never
+  told, so it tried other forms, was refused with nobody to ask, and left the tests unrun. Now
+  `notes` in `[dispatch]` and in a `[[project]]` are told to the session above the task, with the
+  project's `check` command. They come from the machine's config, never from the folder. The
+  preamble's rule 6 says to use those forms exactly and to ask rather than go around a refusal.
+
+Also: the dispatcher's returns are now named like every other return (`2026-11-24-0205-dispatcher-…`),
+so one pass applies them in the order they were filed; the earlier shape sorted after everything
+from `ck`. And the command in the first example (`claude -p --permission-mode acceptEdits`) does not
+fit a real machine: where the machine's own settings allow every shell command the session inherits
+that, and where they do not it cannot commit or leave its account. [docs/dispatcher.md](docs/dispatcher.md)
+has the form that was probed and used.
+
 **Where top-level work happens: the home folder** (Richard, 2026-11-23). A machine has one folder
 that is the back end's side of the whole setup, named My Collab Kit by default and chosen at
 install. `[dispatch] home` names it. Work sent at the top level runs there, and a served project
@@ -1446,7 +1475,8 @@ folder, since its name is close to the cloud folder's.
 - Section 23's limit on spending, and results that are not text (agenda W-029).
 
 **Tests:** `tests/test_work.py` (the receipt, the states, the alarm) and `tests/test_dispatch.py`
-(the dispatcher end to end, with `tests/fake_agent.py` standing in for an agent).
+(the dispatcher end to end, with `tests/fake_agent.py` standing in for an agent; its last tests
+replay the order of the first real run, where returns are applied late).
 
 ### 28. Folder names are lowercase (decided 2026-11-23)
 
