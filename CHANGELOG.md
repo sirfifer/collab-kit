@@ -35,9 +35,16 @@ the work they asked for was done. Now:
   session ends a program checks what it left (how the command ended, its commits, the project's own
   check, the agent's account, an open blocking question) before filing `finished`, `blocked` or
   `failed`. Top-level work, and a project with no repository, run under the machine's home folder
-  (`home`, by default My Collab Kit). It never pushes or merges. Tested with a stand-in agent; not
-  yet run with a real one. Not built yet: merging by a spoken yes, stopping by voice, a schedule
+  (`home`, by default My Collab Kit). It never pushes or merges. Not built yet: merging by a spoken yes, stopping by voice, a schedule
   from the installer, projects whose home is their repository.
+- The dispatcher's first real run (2026-11-24) found three defects, fixed here. An ended session is
+  now checked only after the back end has applied what the session filed (it was judged "failed, no
+  account" while its account sat in the inbox). A run that checked a session starts nothing, and an
+  item that still shows what it showed at its last start is never started again (one item was
+  started twice). And `notes` in `dispatch.toml` (for the machine, and for a project) are told to
+  each session with the project's check: a session is refused any command it was not given, so it
+  has to be told which it has. [docs/dispatcher.md](docs/dispatcher.md) has a tested command; the
+  bare `--permission-mode acceptEdits` of the first example does not fit a real machine.
 - The start files tell a conversation how to send work, to say only "sent" afterwards, and never to
   say work is done unless the front page says it ended and was checked. Existing folders get the
   wording with `install.py top --replace-start`.

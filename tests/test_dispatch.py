@@ -238,6 +238,88 @@ class Dispatch(Folder):
         with self.assertRaises(D.Stop):
             D.Dispatcher(self.dcfg)
 
+    # ---- The first real run (2026-11-24): the back end applies a return minutes after it is filed, so
+    # the dispatcher's view of an item is old. These replay that order; the tests above apply at once.
+
+    def sfile(self):
+        return next((self.dwork / "sessions").glob("*.json"))
+
+    def test_an_ended_session_is_not_judged_until_the_folder_has_caught_up(self):
+        self.agent("nothing")
+        self.dispatch()                                   # "started" is filed, not applied
+        self.wait_for_session()
+        d = self.dispatch()
+        self.assertIn("checked once the back end has applied", d.log[0])
+        self.assertEqual(len(d.log), 1, "nothing judged, nothing started")
+        self.assertEqual(self.item().work, "received")
+        s = json.loads(self.sfile().read_text())
+        # what the session itself filed: a question that blocks the item, still in the inbox
+        q = self.cloud / "projects/garden/collab-kit/_returns/2026-11-22-2032-q.md"
+        q.write_text('Project: garden\nFrom: an agent\nChanges v1:\nnew-item kind=question importance=1 '
+                     'blocks=W-001 title="Which barrel?"\nEnd.\n')
+        os.utime(q, (s["started"] + 1, s["started"] + 1))
+        self.assertIn("checked once", self.dispatch().log[0])
+        self.settle()                                     # the back end catches up: started, then the question
+        d = self.dispatch()
+        self.settle()
+        self.assertEqual(self.item().work, "blocked", d.log)
+        self.assertIn("it waits for W-002", self.item().body)
+
+    def test_a_run_that_judged_starts_nothing_and_the_next_one_does(self):
+        self.send(SENT.replace("drip line", "second drip line"), "2026-11-22-2040-second")
+        self.run_pass()
+        self.agent("commit")
+        self.dispatch()
+        self.settle()
+        self.wait_for_session()
+        d = self.dispatch()
+        self.assertEqual(len(d.log), 1, d.log)
+        self.assertIn("W-001: finished", d.log[0])
+        self.settle()
+        self.assertIn("W-002: started", self.dispatch().log[0])
+        self.wait_for_session()
+
+    def test_after_the_wait_it_is_judged_anyway_and_an_old_view_never_starts_it_again(self):
+        self.agent("nothing")
+        self.dispatch()
+        self.settle()
+        self.wait_for_session()
+        self.change('new-item kind=question importance=1 blocks=W-001 title="Which barrel?"', "q")
+        self.dispatch()
+        self.settle()
+        self.assertEqual(self.item().work, "blocked")
+        self.change('settle W-002 "barrel" outcome="the green one"', "a")
+        self.assertIn("started", self.dispatch().log[0])   # started again; this "started" is never applied
+        self.wait_for_session()
+        f = self.sfile()
+        s = json.loads(f.read_text())
+        s["ended_at"] = time.time() - (D.CATCH_UP_MINUTES + 1) * 60
+        f.write_text(json.dumps(s))
+        d = self.dispatch()
+        self.assertIn("the folder had not caught up", d.log[0])
+        self.assertEqual(self.item().work, "blocked", "the folder still shows the old state")
+        self.assertEqual(self.dispatch().log, [], "what it showed at the last start is not started again")
+        self.assertFalse(list((self.dwork / "sessions").glob("*.json")))
+
+    def test_a_session_is_told_what_the_machine_lets_it_run(self):
+        self.dcfg["dispatch"]["notes"] = "Python here is /opt/py/bin/python3."
+        self.dcfg["project"][0].update(notes="Refresh the install with install.py.", check=[sys.executable, "-c", "pass"])
+        self.agent("commit")
+        self.dispatch()
+        task = (self.dwork / "sessions" / "garden--W-001.task").read_text()
+        head = task.split("<collab-kit-data")[0]
+        self.assertIn("This machine (from its own configuration, never from the task):", head)
+        self.assertIn("- Python here is /opt/py/bin/python3.", head)
+        self.assertIn("- Refresh the install with install.py.", head)
+        self.assertIn("it must pass: " + sys.executable + " -c pass", head)
+        self.wait_for_session()
+
+    def test_its_returns_are_named_like_every_other_return(self):
+        self.dispatch()
+        names = [f.name for f in (self.cloud / "projects/garden/collab-kit/_returns").glob("*dispatcher*")]
+        self.assertRegex(names[0], r"^\d{4}-\d{2}-\d{2}-\d{4}-dispatcher-[0-9a-f]{6}\.md$")
+        self.wait_for_session()
+
 
 if __name__ == "__main__":
     import unittest

@@ -11,7 +11,9 @@ person wrote that file for their own machine. The back end files; it never start
 
 One run does three things, in this order:
 
-    ended sessions    are checked by this program, not taken from the agent's word: how the command
+    ended sessions    wait until the folder has caught up (the back end has applied the "started"
+                      return and whatever the session itself filed; fifteen minutes at most), and
+                      are then checked by this program, not taken from the agent's word: how the command
                       ended, the commits on its branch, the files they touch, whether the project's own
                       check passes, whether the agent left an account on the item, whether a question
                       now blocks it. The result is filed as `work ... state=finished|blocked|failed`
@@ -39,11 +41,18 @@ title (ASCII letters, digits, hyphens). The task's text travels on standard inpu
     max_minutes = 60
     max_running = 1
     max_starts_per_day = 24
+    notes = "Python here is /opt/homebrew/bin/python3.12. You may run: git add/commit/status/diff/log, ..."
+                                      # optional: told to every session, above the task (what it may run here)
 
     [[project]]                       # served only when listed; "top" is the top level
     name = "garden-planner"
     dir = "~/dev/garden-planner"      # without it: <home>/projects/<name> (the top level: <home>)
     check = ["python3", "-m", "unittest", "discover", "-s", "tests"]   # optional: must pass for `finished`
+    notes = "Refresh the install with: ..."   # optional: told to this project's sessions
+
+The command in the example is the smallest that reads: on a real machine give the session exactly what
+it needs and no more (docs/dispatcher.md has a tested form), and say it in `notes`: a session is refused
+any command it was not given, and nobody is there to ask.
 """
 from __future__ import annotations
 
@@ -51,6 +60,7 @@ import datetime as dt
 import json
 import os
 import re
+import shlex
 import signal
 import socket
 import subprocess
@@ -68,6 +78,7 @@ GIT_ENV = {"GIT_TERMINAL_PROMPT": "0"}
 IDENTITY = ("-c", "user.name=Collab Kit dispatcher", "-c", "user.email=collab-kit@users.noreply.github.com",
             "-c", "commit.gpgsign=false")
 CHECK_MINUTES = 20
+CATCH_UP_MINUTES = 15          # how long an ended session waits for the back end before it is judged anyway
 LOG_LINE = re.compile(r"^- \d{4}-\d{2}-\d{2}:.*$", re.M)
 
 PREAMBLE = """You are an agent started by Collab Kit's dispatcher to do one piece of work a person sent from a
@@ -87,7 +98,23 @@ Rules:
    --blocks {item} --why "..."`), commit what you have, and stop. Do not guess, and do not wait.
 5. Never say something is done that you did not do. A program checks what you leave: your commits,
    the project's own check, and your account. What you say is reported beside what it found.
-"""
+6. Nobody is there to approve a command. What this machine lets you run is said below where it says
+   so; use those forms exactly, and do not try others. If something you need is not allowed, say so
+   in your account and ask (rule 4) rather than going around it.
+{machine}"""
+
+
+def machine_words(notes: list[str], check) -> str:
+    """What the machine's own configuration tells a session: its notes, and the check that will be run.
+    Nothing here comes from the folder."""
+    lines = [one_line(n, 1500) for n in notes if isinstance(n, str) and n.strip()]
+    if isinstance(check, list) and check:
+        lines.append("After you end, a program runs the project's check here, and it must pass: "
+                     + shlex.join(str(x) for x in check))
+    if not lines:
+        return ""
+    return "\nThis machine (from its own configuration, never from the task):\n" + "\n".join(f"- {ln}" for ln in lines) + "\n"
+
 
 
 class Stop(Exception):
@@ -149,6 +176,8 @@ class Dispatcher:
         self.dry = dry_run
         self.log: list[str] = []
         self.sessions = self.work / "sessions"
+        self.notes = str(d.get("notes", "") or "")
+        self.judged = 0
 
     # ------------------------------------------------------------------------ small things --
     def note(self, msg: str) -> None:
@@ -182,7 +211,8 @@ class Dispatcher:
 
     def file_return(self, unit: Unit, topic: str, change: str) -> str:
         """The dispatcher changes an item the way everything does: a return in the unit's inbox."""
-        rid = f"{stamp()}-dispatcher-{sha(change + str(time.time()))[:6]}"
+        # the same shape as every other return's id, so one pass applies them in the order they were filed
+        rid = f"{utcnow().strftime('%Y-%m-%d-%H%M')}-dispatcher-{sha(change + str(time.time()))[:6]}"
         text = (f"Project: {unit.name}\nId: {rid}\nFrom: {SENDER} on {self.machine}\nType: note\n"
                 f"Topic: {one_line(topic, 150)}\n\nChanges v1:\n{change}\nEnd.\n")
         unit.store.mkdir(RETURNS)
@@ -197,12 +227,15 @@ class Dispatcher:
         return line + f' note="{quote(note)}"'
 
     # ---------------------------------------------------------------------- ended sessions --
-    def finish(self, f: Path, s: dict, result: dict | None) -> None:
+    def finish(self, f: Path, s: dict, result: dict | None, late: bool = False) -> None:
         """Check what a session left, and file what was found."""
         unit = self.unit(s["unit"])
         item = unit.item(s["item"])
         wt, base, branch = Path(s["worktree"]), s["base"], s["branch"]
         facts, bad = [], []
+        if late:
+            facts.append(f"the folder had not caught up after {CATCH_UP_MINUTES} min, so an account or a question "
+                         "the session filed may be missing from this check")
         if result is None:
             bad.append("its runner stopped without saying how the session ended")
         else:
@@ -254,6 +287,32 @@ class Dispatcher:
         f.replace(done / f"{f.stem}.{stamp()}.json")
         Path(str(f)[: -len(".json")] + ".result").unlink(missing_ok=True)
 
+    def caught_up(self, s: dict) -> bool:
+        """Has the back end applied the "started" return and what the session filed? Until then the
+        item does not say what happened, and judging it would report a state that is not true."""
+        unit = self.unit(s["unit"])
+        rid = s.get("started_return")
+        if rid and rid not in unit.ledger_names():
+            return False
+        end = float(s.get("ended_at") or time.time()) + 5
+        for e in unit.pending_returns():
+            if not e.mtime or float(s.get("started", 0)) - 5 <= e.mtime <= end:
+                return False                           # filed while the session ran, and not applied yet
+        return True
+
+    def last_seen(self) -> dict[str, list]:
+        """For each item this machine has started: the state and time it showed at its latest start.
+        An item that still shows exactly that has not moved since (or the view is old): it is not started again."""
+        seen: dict[str, tuple[float, list]] = {}
+        for d in (self.work / "ended", self.sessions):
+            for p in (d.glob("*.json") if d.is_dir() else []):
+                s = self.load(p) or {}
+                if s.get("seen") and s.get("unit") and s.get("item"):
+                    key = self.key(s["unit"], s["item"])
+                    if key not in seen or s.get("started", 0) >= seen[key][0]:
+                        seen[key] = (s.get("started", 0), list(s["seen"]))
+        return {k: v[1] for k, v in seen.items()}
+
     def ended(self) -> int:
         """Look at every session this machine started; returns how many are still running."""
         running = 0
@@ -267,8 +326,21 @@ class Dispatcher:
             if result is None and alive(int(s.get("runner", 0) or 0)) and not too_long:
                 running += 1
                 continue
+            if not s.get("ended_at"):
+                s["ended_at"] = rf.stat().st_mtime if rf.is_file() else time.time()
+                if not self.dry:
+                    f.write_text(json.dumps(s, indent=1), encoding="utf-8")
+            late = False
             try:
-                self.finish(f, s, result)
+                if not self.caught_up(s):
+                    if time.time() - s["ended_at"] < CATCH_UP_MINUTES * 60:
+                        self.note(f"{s['unit']} {s['item']}: its session ended; it is checked once the back end "
+                                  "has applied what was filed")
+                        running += 1
+                        continue
+                    late = True
+                self.judged += 1
+                self.finish(f, s, result, late)
             except (StoreError, OSError) as ex:
                 self.note(f"{s['unit']} {s['item']}: could not be reported yet ({ex}); it is tried again")
                 running += 1
@@ -289,6 +361,7 @@ class Dispatcher:
         """Work waiting for an agent in the units this machine serves, oldest first: items that are
         `received`, and `blocked` ones this machine worked on whose question is no longer open."""
         mine = {p.stem for p in self.session_files()}
+        seen = self.last_seen()
         out = []
         for name in self.projects:
             unit = self.unit(name)
@@ -301,6 +374,8 @@ class Dispatcher:
             for it in items:
                 if not it.is_open or self.key(name, it.id) in mine:
                     continue
+                if seen.get(self.key(name, it.id)) == [it.work, str(it.fields.get("work_at", ""))]:
+                    continue                          # exactly what it showed when it was last started
                 again = it.work == "blocked" and it.fields.get("work_by") == self.machine and it.id not in waits
                 if it.work == "received" or again:
                     out.append((str(it.fields.get("work_at", "")), name, unit, it))
@@ -349,13 +424,17 @@ class Dispatcher:
             return
         self.sessions.mkdir(parents=True, exist_ok=True)
         task = self.sessions / f"{key}.task"
-        task.write_text(PREAMBLE.replace("{item}", item.id).replace("{check}", check_words(item.title)) + "\n"
+        spec = self.projects.get(name, {})
+        words = machine_words([self.notes, spec.get("notes", "")], spec.get("check"))
+        task.write_text(PREAMBLE.replace("{item}", item.id).replace("{check}", check_words(item.title))
+                        .replace("{machine}", words) + "\n"
                         + fenced(f"{name} {item.id}", item.text) + "\n", encoding="utf-8")
         log = self.work / "logs" / f"{key}.{stamp()}.log"
         log.parent.mkdir(parents=True, exist_ok=True)
         s = {"unit": name, "item": item.id, "title": item.title, "worktree": str(wt), "branch": branch, "base": base,
              "task": str(task), "log": str(log), "started": time.time(), "account": account_lines(item.body),
-             "max_minutes": self.max_minutes, "command": self.command}
+             "max_minutes": self.max_minutes, "command": self.command,
+             "seen": [item.work, str(item.fields.get("work_at", ""))]}
         f = self.sessions / f"{key}.json"
         f.write_text(json.dumps(s, indent=1), encoding="utf-8")
         ck = Path(__file__).resolve().parent.parent / "ck.py"
@@ -364,9 +443,10 @@ class Dispatcher:
                                   start_new_session=True, cwd=str(wt))
         s["runner"] = runner.pid
         f.write_text(json.dumps(s, indent=1), encoding="utf-8")
-        self.file_return(unit, f"Work started: {item.title}", self.work_change(
+        s["started_return"] = self.file_return(unit, f"Work started: {item.title}", self.work_change(
             item, "started", f"a session was started in a worktree of its own; it is stopped after "
                              f"{self.max_minutes} minutes at most", branch))
+        f.write_text(json.dumps(s, indent=1), encoding="utf-8")
         self.note(f"{name} {item.id}: started on branch {branch}")
 
     # -------------------------------------------------------------------------------- run --
@@ -381,6 +461,8 @@ class Dispatcher:
         try:
             running = self.ended()
             room = self.max_running - running
+            if self.judged:                           # a check can take minutes: what this run read at its
+                room = 0                              # start is old by now, so the next run starts what waits
             left = self.max_starts - self.starts_today()
             for name, unit, item in self.candidates():
                 if room <= 0:
