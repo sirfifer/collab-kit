@@ -177,7 +177,7 @@ All of these are returns too. One inbox, one grammar, one set of scripts, whoeve
 
 **What starts an agent session is a person, or a dispatcher you set up.** You can open a session
 yourself, at a desk or from the phone. Or a conversation sends the work: a return marked
-`State: dispatched` becomes an agenda item that carries all of it and says where it stands, and a
+`State: dispatched` (any task you ask for is one, even without the line) becomes an agenda item that carries all of it and says where it stands, and a
 dispatcher on your own machine (optional, and off until you configure it) starts a session for it in
 a branch of its own. When the session ends, a program checks what it left (its commits, your
 project's own tests, the agent's account) before the agenda says it finished, and nothing is settled

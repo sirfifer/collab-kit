@@ -333,11 +333,22 @@ class Cards(Folder):
         self.assertIn("## Project cards behind their projects", self.page())
         self.assertEqual(self.top.items(), [], "nothing is sent unless [cards] send is set")
 
-    def test_agenda_work_counts_too(self):
+    def test_agenda_work_after_the_card_counts_too(self):
         for i in range(8):
             self.change(f'new-item kind=task title="Step {i}"', name=f"c{i}")
         p, _ = self.run_pass()
         self.assertIn("8 agenda entries", dict(p.behind)["garden"])
+        os.utime(self.cloud / "knowledge/project-cards/garden.md")     # written today: today's work is in it
+        p, _ = self.run_pass()
+        self.assertEqual(p.behind, [])
+
+    def test_upstream_commits_in_a_clone_are_not_work_on_the_project(self):
+        self.commits(1)
+        self.commits(20)
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        self.git("reset", "-q", "--hard", "HEAD~20")
+        p, _ = self.run_pass()
+        self.assertEqual(p.behind, [], "only the local branches count")
 
     def test_with_send_set_one_refresh_is_sent_as_work_and_not_again_while_open(self):
         self.cfg["cards"] = {"send": True}

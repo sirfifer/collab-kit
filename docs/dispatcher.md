@@ -1,6 +1,6 @@
 # Setting up a dispatcher
 
-A dispatcher starts the work you send from a conversation (a return marked `State: dispatched`), on a
+A dispatcher starts the work you send from a conversation (a return marked `State: dispatched`, or any task the person sends), on a
 machine of yours, and checks what each session left before the agenda says anything about it. It is
 optional and off until you set it up. The design is in [DESIGN-0.5.md](../DESIGN-0.5.md), section 27;
 every setting is described at the top of [dispatch.py](../engine/collab_kit/dispatch.py).

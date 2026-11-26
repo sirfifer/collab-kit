@@ -1354,8 +1354,9 @@ line (so no line of it can pass for a part of the item). The back end copies; it
 `Importance:` line (1 to 5) sets the item's importance; anything else leaves it at 3. Change lines in
 the same return are applied as before, and every return written to grammar v1 reads as it did.
 `State: staged` keeps a complete return in its inbox, unapplied, until the line says `dispatched`.
+(Since section 30, a `Type: task` return from the person is work with or without the line.)
 
-**A return that asks for nothing is said.** A return with no changes and no `State: dispatched`
+**A return that asks for nothing is said.** A return with no changes that is not work (section 30)
 used to be filed with no trace. Now the unit's status file gets an entry from the back end: it was
 received, it asks for no change and no work, and where its text is. It shows on the front page with
 the other status lines.
@@ -1563,8 +1564,10 @@ return sent is work):
   changed significantly, not on a timer and not every time it is read: "the trick is to monitor how
   much work was done on a project, the scope of that work, and then decide what needs to be added to
   the card." Every full pass measures, for each project, the work since its card was written (the
-  card file's time): commits on any branch of its local repository (a folder of that name under
-  `local_roots`), and entries in its Collab Kit agenda's logs. Past `[cards] commits` (15) or
+  card file's time): commits on the local branches of its repository (a folder of that name under
+  `local_roots`; a fork's upstream activity does not count), and entries in its Collab Kit agenda's
+  logs after the card's day. The measure sees only repositories on the back end's machine: work kept
+  only on another machine (an unpushed branch on the MacBook) is not seen until it reaches this one. Past `[cards] commits` (15) or
   `entries` (8), the card is behind: the front page lists it ("Project cards behind their
   projects"), with what changed. With `[cards] send = true` the back end also sends the refresh out
   as work, one open item at a time, naming each card and what changed, for an agent to rewrite them;

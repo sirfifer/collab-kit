@@ -666,7 +666,7 @@ class Pass:
         card is a snapshot of a living thing: what the project is, and where it stands, what is in
         progress and what is needed next. So every full pass measures the work done on each project
         since its card was last written (the card file's time): commits on any branch of its local
-        repository (a folder of that name in `local_roots`), and entries in its Collab Kit agenda's
+        repository (local branches of a folder of that name in `local_roots`), and entries in its Collab Kit agenda's
         logs. Past `[cards] commits` (15) or `entries` (8), the card is behind. Projects with no card,
         and cards that are behind, are listed on the front page on every pass until that changes;
         with `[cards] send = true`, a refresh is sent out as work, one item at a time."""
@@ -697,14 +697,16 @@ class Pass:
             self.send_card_refresh()
 
     def commits_since(self, folder: str, since: dt.datetime) -> int:
-        """Commits on any branch of the project's local repository after `since` (0 if none is here).
+        """Commits on the local branches of the project's repository after `since` (0 if none is here).
+        Local branches only: a fork's or a clone's upstream activity (remote-tracking refs) is not work
+        on the project.
         The folder name is the project's, from the first column of projects.md, checked as a name."""
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}", folder):
             return 0
         for root in self.local_roots:
             d = root / folder
             if (d / ".git").exists():
-                res = run_quiet(["git", "-C", str(d), "rev-list", "--count", "--all", "--no-merges",
+                res = run_quiet(["git", "-C", str(d), "rev-list", "--count", "--branches", "--no-merges",
                                  f"--since={since.isoformat(timespec='seconds')}"], capture_output=True, text=True, timeout=30)
                 try:
                     return int(res.stdout.strip()) if res.returncode == 0 else 0
@@ -714,7 +716,7 @@ class Pass:
 
     @staticmethod
     def entries_since(unit, since: dt.datetime) -> int:
-        """Log entries in a project's agenda dated on or after the card's day."""
+        """Log entries in a project's agenda dated after the card's day (that day's work is in the card)."""
         if unit is None:
             return 0
         day, n = since.strftime("%Y-%m-%d"), 0
@@ -723,7 +725,7 @@ class Pass:
         except (StoreError, OSError):
             return 0
         for it in items:
-            n += sum(1 for d in re.findall(r"^- (\d{4}-\d\d-\d\d):", it.body, re.M) if d >= day)
+            n += sum(1 for d in re.findall(r"^- (\d{4}-\d\d-\d\d):", it.body, re.M) if d > day)
         return n
 
     REFRESH_TITLE = "Bring the project cards that are behind up to date"
