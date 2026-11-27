@@ -27,6 +27,7 @@ from collab_kit import apply as A                       # noqa: E402
 from collab_kit import backend as BE                    # noqa: E402
 from collab_kit import config as C                      # noqa: E402
 from collab_kit import repos as RP                      # noqa: E402
+from collab_kit import cards as K                      # noqa: E402
 from collab_kit import templates as T                  # noqa: E402
 from collab_kit import returns as R                     # noqa: E402
 from collab_kit.store import FolderStore, SubStore      # noqa: E402
@@ -325,7 +326,7 @@ class Repositories(Folder):
         p, rc = self.run_pass()
         self.assertEqual((rc, p.no_card), (0, ["garden"]), p.problems)
         self.assertIn("## Projects without a card\n\n1 project(s) in `knowledge/projects.md` have no card", self.s.read("agenda/00-PRESSING.md"))
-        for f in T.card_folders(self.s.read("knowledge/projects.md")):
+        for f, _card, _row in K.catalog(self.s.read("knowledge/projects.md")):
             self.s.write(f"knowledge/project-cards/{f}.md", f"# {f}\n")
         p, rc = self.run_pass()
         self.assertEqual(p.no_card, [])

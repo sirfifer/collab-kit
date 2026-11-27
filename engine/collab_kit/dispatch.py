@@ -50,6 +50,11 @@ title (ASCII letters, digits, hyphens). The task's text travels on standard inpu
     check = ["python3", "-m", "unittest", "discover", "-s", "tests"]   # optional: must pass for `finished`
     notes = "Refresh the install with: ..."   # optional: told to this project's sessions
 
+    [cards]                           # optional: project cards rewritten (cards.py, DESIGN-0.5 section 31);
+    command = ["claude", "-p", "--tools", ""]   # top-level card items only, never a session
+    local_roots = ["~/dev", "~/projects"]
+    owners = ["garden-owner"]
+
 The command in the example is the smallest that reads: on a real machine give the session exactly what
 it needs and no more (docs/dispatcher.md has a tested form), and say it in `notes`: a session is refused
 any command it was not given, and nobody is there to ask.
@@ -68,6 +73,7 @@ import sys
 import time
 from pathlib import Path
 
+from . import cards as K
 from . import config as C
 from .store import RcloneStore, StoreError, SubStore, open_store, run_quiet
 from .text import check_project_name, fenced, one_line, sha, slug, stamp, utcnow
@@ -178,6 +184,12 @@ class Dispatcher:
         self.sessions = self.work / "sessions"
         self.notes = str(d.get("notes", "") or "")
         self.judged = 0
+        self.cards = None                              # [cards]: project cards rewritten (cards.py, section 31)
+        if isinstance(cfg.get("cards"), dict):
+            try:
+                self.cards = K.CardJob(cfg["cards"], C.expand)
+            except (ValueError, TypeError) as ex:
+                raise Stop(str(ex))
 
     # ------------------------------------------------------------------------ small things --
     def note(self, msg: str) -> None:
@@ -229,6 +241,8 @@ class Dispatcher:
     # ---------------------------------------------------------------------- ended sessions --
     def finish(self, f: Path, s: dict, result: dict | None, late: bool = False) -> None:
         """Check what a session left, and file what was found."""
+        if s.get("kind") == "card":
+            return self.finish_card(f, s, result, late)
         unit = self.unit(s["unit"])
         item = unit.item(s["item"])
         wt, base, branch = Path(s["worktree"]), s["base"], s["branch"]
@@ -363,7 +377,8 @@ class Dispatcher:
         mine = {p.stem for p in self.session_files()}
         seen = self.last_seen()
         out = []
-        for name in self.projects:
+        names = list(self.projects) + (["top"] if self.cards and "top" not in self.projects else [])
+        for name in names:
             unit = self.unit(name)
             try:
                 items = unit.items()
@@ -374,6 +389,9 @@ class Dispatcher:
             for it in items:
                 if not it.is_open or self.key(name, it.id) in mine:
                     continue
+                card = name == "top" and K.card_of(it.title) is not None
+                if (card and not self.cards) or (not card and name not in self.projects):
+                    continue                          # card work is never a session; it waits for [cards]
                 if seen.get(self.key(name, it.id)) == [it.work, str(it.fields.get("work_at", ""))]:
                     continue                          # exactly what it showed when it was last started
                 again = it.work == "blocked" and it.fields.get("work_by") == self.machine and it.id not in waits
@@ -415,6 +433,8 @@ class Dispatcher:
         if self.dry:
             self.note(f"{name} {item.id}: would be started ({one_line(item.title, 80)})")
             return
+        if name == "top" and K.card_of(item.title) is not None:
+            return self.start_card(unit, item)
         try:
             wt, branch, base = self.prepare(name, item)
         except (RuntimeError, OSError, subprocess.TimeoutExpired) as ex:
@@ -448,6 +468,55 @@ class Dispatcher:
                              f"{self.max_minutes} minutes at most", branch))
         f.write_text(json.dumps(s, indent=1), encoding="utf-8")
         self.note(f"{name} {item.id}: started on branch {branch}")
+
+    # --------------------------------------------------------------------------- card work --
+    def start_card(self, unit: Unit, item) -> None:
+        """A card item (cards.py): the command reads the card, the project's commits and agenda on
+        standard input and prints the card; it runs under the same runner as a session, in an empty folder."""
+        key = self.key("top", item.id)
+        try:
+            text, facts = self.cards.task(self, item)
+        except (ValueError, StoreError, OSError) as ex:
+            why = f"it could not be started on {self.machine}: {one_line(str(ex), 300)}"
+            self.note(f"top {item.id}: failed: {why}")
+            self.file_return(unit, f"Work failed: {item.title}", self.work_change(item, "failed", why))
+            return
+        self.sessions.mkdir(parents=True, exist_ok=True)
+        task = self.sessions / f"{key}.task"
+        task.write_text(text, encoding="utf-8")
+        room = self.work / "cards" / key
+        room.mkdir(parents=True, exist_ok=True)
+        log = self.work / "logs" / f"{key}.{stamp()}.log"
+        log.parent.mkdir(parents=True, exist_ok=True)
+        s = {"kind": "card", "unit": "top", "item": item.id, "title": item.title, "worktree": str(room),
+             "task": str(task), "log": str(log), "out": str(log.with_suffix(".card.md")), "started": time.time(),
+             "max_minutes": self.cards.max_minutes, "command": self.cards.command,
+             "seen": [item.work, str(item.fields.get("work_at", ""))], **facts}
+        f = self.sessions / f"{key}.json"
+        f.write_text(json.dumps(s, indent=1), encoding="utf-8")
+        ck = Path(__file__).resolve().parent.parent / "ck.py"
+        runner = subprocess.Popen([sys.executable, str(ck), "dispatch", "session", str(f)],
+                                  stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                  start_new_session=True, cwd=str(room))
+        s["runner"] = runner.pid
+        s["started_return"] = self.file_return(unit, f"Work started: {item.title}", self.work_change(
+            item, "started", f"the card of {facts['folder']} is being rewritten; stopped after "
+                             f"{self.cards.max_minutes} minutes at most"))
+        f.write_text(json.dumps(s, indent=1), encoding="utf-8")
+        self.note(f"top {item.id}: card work started ({facts['folder']})")
+
+    def finish_card(self, f: Path, s: dict, result: dict | None, late: bool) -> None:
+        """One return carries the card, the work state, and the item settled (Richard, 2026-11-26)."""
+        state, said, changes = K.finish(self, s, result, late)
+        self.note(f"top {s['item']}: card {state}: {said}")
+        if self.dry:
+            return
+        if changes:
+            self.file_return(self.unit("top"), f"Card {state}: {s.get('folder', s['item'])}", "\n".join(changes))
+        done = self.work / "ended"
+        done.mkdir(parents=True, exist_ok=True)
+        f.replace(done / f"{f.stem}.{stamp()}.json")
+        Path(str(f)[: -len(".json")] + ".result").unlink(missing_ok=True)
 
     # -------------------------------------------------------------------------------- run --
     def run(self) -> int:
@@ -490,9 +559,11 @@ def session(path: str) -> int:
     result = {"exit": None, "timed_out": False}
     try:
         env = {**os.environ, "COLLAB_KIT_WORK_UNIT": s["unit"], "COLLAB_KIT_WORK_ITEM": s["item"]}
-        with open(s["task"], "rb") as task, open(s["log"], "ab") as log:
-            proc = subprocess.Popen(s["command"], cwd=s["worktree"], stdin=task, stdout=log, stderr=subprocess.STDOUT,
-                                    env=env, start_new_session=True)
+        with open(s["task"], "rb") as task, open(s["log"], "ab") as log, \
+                open(s.get("out") or os.devnull, "wb") as out_file:
+            own = s.get("out") is not None                # card work: what it prints is the card, kept apart
+            proc = subprocess.Popen(s["command"], cwd=s["worktree"], stdin=task, stdout=out_file if own else log,
+                                    stderr=log if own else subprocess.STDOUT, env=env, start_new_session=True)
             try:
                 result["exit"] = proc.wait(timeout=int(s.get("max_minutes", 60)) * 60)
             except subprocess.TimeoutExpired:

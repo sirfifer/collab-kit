@@ -79,3 +79,37 @@ The work is on a branch on that machine (`ck/W-031-...`), never merged or pushed
 question it waits for; settling the question starts it again. `failed` says what was found. A result
 that says "the folder had not caught up" was judged before the back end had applied what the session
 filed: read the item again a few minutes later.
+
+## Project cards
+
+A `[cards]` table in `dispatch.toml` has the dispatcher keep the top level's project cards current
+(DESIGN-0.5 section 31). It does only the card work the back end sends (with `[cards] send = true` in
+`backend.toml`): top-level items titled "Refresh the project card for <folder>" or "Write the project
+card for <folder>". Nothing else at the top level is started, and card work is never given to a
+session.
+
+    [cards]
+    command = ["/Users/sam/.local/bin/claude", "-p", "--tools", "", "--strict-mcp-config",
+               "--setting-sources", "project"]
+    local_roots = ["~/dev", "~/projects"]   # where the projects' repositories are on this machine
+    owners = ["sam-example"]                # origin's branches count when origin belongs to one of these
+    max_minutes = 10
+
+For each item it reads the card, the project's row in `knowledge/projects.md`, the commits since the
+card (local branches, and origin's as last fetched when origin is one of `owners`), the project's
+agenda entries since, its README for a first card, and the shape of a card. All of it goes to the
+command on standard input, inside data fences; the command runs in an empty folder and prints the
+card. `--tools ""` gives it no tools at all (tested 2026-11-26: asked to run a command, it can only
+say it has none), so nothing a commit message or an agenda entry says can make it act.
+
+The card that comes back is checked: it begins with its title line, keeps every section the card had,
+is not much shorter, holds no data fence, and the card was not changed by anyone meanwhile. Then one
+return carries the new card, `work ... state=finished` with what was checked, and the item settled
+(Richard, 2026-11-26: card upkeep runs hands-free). The card it replaces is in
+`knowledge/project-cards/_versions/`. A card that fails a check is not filed; the item is `failed` and
+says why, and the back end raises it and pushes it. Routine card work (started, finished) is never
+pushed. Tried on 2026-11-26 with a real card of about 13,000 characters: the rewrite kept every
+section, changed what the one new commit had changed, and passed the checks.
+
+To try it: `ck dispatch run --dry-run` names the card work it would start; then send one by setting
+`send = true` and read the card and the item yourself.

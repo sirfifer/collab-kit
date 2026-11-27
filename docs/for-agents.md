@@ -352,4 +352,7 @@ file, "Project cards"). `new-project` writes a first one; when you bring an exis
 Collab Kit, write its card if it has none, from the repository, as a `knowledge
 project-cards/<folder>.md` change in a top-level return. The front page lists projects that have no
 card, and cards that are behind their projects (the work since the card, measured by the back end;
-`[cards]` in `backend.toml` sets how much, and `send = true` sends the refresh out as work).
+`[cards]` in `backend.toml` sets how much, and `send = true` sends each card out as work). A
+dispatcher with `[cards]` in `dispatch.toml` rewrites them (DESIGN-0.5 section 31,
+[dispatcher.md](dispatcher.md#project-cards)); an item "Refresh the project card for ..." is that
+work, not yours to start in a session.

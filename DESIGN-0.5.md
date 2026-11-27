@@ -1570,18 +1570,72 @@ return sent is work):
   only on another machine (an unpushed branch on the MacBook) is not seen until it reaches this one. Past `[cards] commits` (15) or
   `entries` (8), the card is behind: the front page lists it ("Project cards behind their
   projects"), with what changed. With `[cards] send = true` the back end also sends the refresh out
-  as work, one open item at a time, naming each card and what changed, for an agent to rewrite them;
+  as work, for an agent to rewrite the cards (section 31: an item per card, done by the dispatcher);
   off by default (section 27's rule: starting agents is a setting a person turns on). The measure is
   deliberately simple and transparent; the agent that does the refresh judges what the change means
   for the card.
 
-**Still open** (on the agenda): serving the top level in a dispatcher, and what a session may touch
-there (card work writes knowledge in the folder, which a session in a worktree cannot); and the rest
-of W-060 (the grammar redefined as work sent out, the no-back-end case).
+**Still open** (on the agenda): serving the top level in a dispatcher for work other than cards (card
+work is done since section 31), and what a session may touch there; and the rest of W-060 (the
+grammar redefined as work sent out, the no-back-end case).
 
 **Tests:** `tests/test_work.py` (a person's task is work; its new items carry the work and its words;
 an agent's task stays a record), `tests/test_new_project.py` (a new project's card; a card already
 there is kept; a project without a card is said on every pass).
+
+### 31. Project cards are rewritten when their projects move on (2026-11-26; agenda W-005)
+
+**What was missing.** Section 30 measured which cards were behind and listed them, and with `send`
+filed one item naming them all. Nothing did that work: the Studio's dispatcher served only
+collab-kit, a session in a worktree cannot write the folder's knowledge, and an open item that only
+the person could close would have stopped every later refresh. The measure also read only local
+branches, and on the Studio those lag: its clones are fetched every day by other tooling, but their
+branches are not moved (one project showed its last commit two months earlier locally than on
+origin). The 61 cards in the folder on 2026-11-26 were written by hand, by one session.
+
+**Decided** (Richard, 2026-11-26: "build it"; the item closes itself):
+
+- **An item per card.** With `[cards] send = true` the back end sends each card that is behind, and
+  each project without a card, as its own work, titled "Refresh the project card for <folder>" or
+  "Write the project card for <folder>" (a plain title: one line, no quotes), with what changed. At
+  most `[cards] open` (3) are open at once; a card with an open item gets no second one.
+- **The dispatcher does card work, and only card work, at the top level,** with a `[cards]` table in
+  `dispatch.toml`. It never gives card work to a session, and serving the top level for anything else
+  is still a `[[project]] name = "top"` entry. Its own module, `cards.py`; the dispatcher only calls it.
+- **Text in, a card out.** The command reads, on standard input and inside data fences, the card, the
+  project's catalog row, its commit subjects and agenda entries since the card, its README (for a
+  first card), and the shape of a card. It runs in an empty folder and prints the card. The tested
+  command is `claude -p --tools ""`: no tools at all, so nothing in that data can make it act. It runs
+  under the same runner as a session (the time limit, `[cards] max_minutes` (10), the kill, the log;
+  what it prints is kept apart from what it logs).
+- **Checked before it is filed.** The card begins with its title line, keeps every `## ` section the
+  card had (a first card: every section of the shape), is not less than 60% of the old card's length,
+  holds no data fence and not both kinds of code fence, and the card was not changed by anyone while
+  it was rewritten. A card that fails is not filed: the item is `failed`, says why, and is raised.
+- **One return, and the item settles itself.** The card, `work ... state=finished` with what was
+  checked, and `settle` travel in one return, so they are applied together. Card upkeep is the one
+  kind of work that settles without the person's judgment (Richard, 2026-11-26), because it must run
+  hands-free across dozens of projects and nothing is lost: the card it replaces is kept in
+  `knowledge/project-cards/_versions/`, and the item's log says what changed.
+- **Routine is quiet, failure is not.** Card work that is started or done is not pushed to the phone,
+  and card work waiting for a dispatcher is said on the front page only after `[cards]
+  unstarted_hours` (24). A failed card is pushed and raised, and it waits for the person, but it does
+  not hold one of the open places: one card that keeps failing never stops the others.
+- **Work pushed elsewhere counts.** Commits on origin's branches, as this machine last fetched them,
+  count when origin belongs to one of `[cards] owners` (backend.toml and dispatch.toml), leaving out
+  dependabot and renovate branches. A clone of a
+  third-party repository counts only its local branches, as before. The kit never fetches: it reads
+  what is there, and on the Studio the clones are already fetched daily.
+- **A row can name its card.** Two folders whose names differ only in case (`Garden` and `garden`)
+  cannot both have a card on a Mac (the file system ignores case), so one has a card under another
+  name (`Garden-notes`). A row says so in its own words: "its card is `name`", and the measure and the
+  job use that name. A repository is found by its exact name for the same reason: `Garden` never
+  finds the repository `garden`.
+
+**Tests:** `tests/test_cards.py` (sent, rewritten, checked, settled, the old card kept; the data
+fenced and the folder empty; a card that loses sections or a failing command is not filed; card work
+is never a session), `tests/test_work.py` (an item per card and the cap; origin counted only for the
+person's own repositories; a row naming its card).
 
 ## Out of scope for 0.5
 

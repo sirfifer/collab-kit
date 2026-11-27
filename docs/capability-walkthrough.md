@@ -86,6 +86,7 @@ turn them on, and the test reports each level on its own.
 | C-24 | Send work that belongs to no project and have it done somewhere | agents | not yet walked (added 2026-11-23) |
 | C-26 | Ask by voice for a task to be done, the way she always has (with or without the word "send"), and have it become work an agent starts, never only an item | back end | not yet walked (added 2026-11-26) |
 | C-27 | Ask about any project and hear its vision, story and state from its card; be told when a project has none | folder | not yet walked (added 2026-11-26) |
+| C-28 | Ask where a project stands weeks later and hear what changed since, from a card the back end kept current without being asked | back end and dispatcher | not yet walked (added 2026-11-26) |
 
 "W-" numbers are items on the kit's own agenda.
 

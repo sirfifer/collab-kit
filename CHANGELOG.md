@@ -21,6 +21,29 @@ a title and nothing else, which no agent was ever asked to do and no alarm watch
   `entries = 8`) and, with `send = true`, sends the refresh out as work. A card now also says what is
   in progress and what is needed next.
 
+**Project cards are rewritten when their projects move on (DESIGN-0.5 section 31).** Until now a card
+that was behind was only listed: nothing did the work, because the dispatcher served no top-level
+work and a session in a worktree cannot write the folder's knowledge.
+
+- With `[cards] send = true` in `backend.toml`, each card that is behind, and each project without a
+  card, is its own item at the top level ("Refresh the project card for garden", "Write the project
+  card for orchard"), at most `[cards] open` (3) open at a time.
+- A dispatcher with a `[cards]` table in `dispatch.toml` does that work: it gathers the card, the
+  project's catalog row, its commits and its agenda entries since the card, runs the configured
+  command with all of it on standard input (meant to have no tools: text in, the card out), checks
+  the card that comes back (its title line, every section kept, not much shorter, no data fence), and
+  files one return with the card, the work state, and the item settled. The card it replaces is kept
+  in `_versions/`. A card that fails the checks is not filed, and the item says why.
+- Commits are counted on origin's branches too (as this machine last fetched them) when origin
+  belongs to one of `[cards] owners`: work pushed from another machine counts even where this clone's
+  own branch is behind. A third-party clone still counts only its local branches. The kit never fetches.
+- A catalog row can name a card filed under another name: "its card is `name`" (two folders whose
+  names differ only in case cannot both have a card on a Mac), and a repository is found by its
+  exact name.
+- Routine card work is quiet: started or finished card work is not pushed, and card work waiting for a
+  dispatcher is said on the page only after `[cards] unstarted_hours` (24). A failed card is pushed and
+  raised, waits for the person, and does not hold one of the open places.
+
 **Folder names are lowercase (DESIGN-0.5 section 28).** The Collab Kit folder is `collab-kit/` (it was
 `Collab Kit/`), and the checkpoint folder in every unit is `wip/` (it was `WIP/`). The start files,
 the README, the docs and the diagram use the new names.

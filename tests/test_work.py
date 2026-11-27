@@ -347,15 +347,53 @@ class Cards(Folder):
         self.commits(20)
         self.git("update-ref", "refs/remotes/origin/main", "HEAD")
         self.git("reset", "-q", "--hard", "HEAD~20")
+        self.git("remote", "add", "origin", "https://github.com/someone-else/garden.git")
+        self.cfg["cards"] = {"owners": ["sam-example"]}
         p, _ = self.run_pass()
-        self.assertEqual(p.behind, [], "only the local branches count")
+        self.assertEqual(p.behind, [], "origin is someone else's: only the local branches count")
 
-    def test_with_send_set_one_refresh_is_sent_as_work_and_not_again_while_open(self):
+    def test_pushed_work_counts_when_origin_is_the_persons_own(self):
+        """Work pushed from another machine and fetched here, with this clone's own branch behind."""
+        self.commits(1)
+        self.commits(20)
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        self.git("reset", "-q", "--hard", "HEAD~20")
+        self.git("remote", "add", "origin", "git@github.com:Sam-Example/garden.git")
+        p, _ = self.run_pass()
+        self.assertEqual(p.behind, [], "without [cards] owners, origin is not counted")
+        self.cfg["cards"] = {"owners": ["sam-example"]}
+        p, _ = self.run_pass()
+        self.assertIn("21 commits since", dict(p.behind)["garden"])
+
+    def add_row(self, row: str) -> None:
+        self.s.write("knowledge/projects.md", self.s.read("knowledge/projects.md") + row + "\n")
+
+    def test_a_row_can_name_its_card(self):
+        self.add_row("| `Garden` | | Notes. Its card is `garden` (the names clash on a Mac). | cloud |")
+        p, _ = self.run_pass()
+        self.assertEqual(p.no_card, [])
+        self.add_row("| `orchard` | | Fruit trees. | cloud |")
+        p, _ = self.run_pass()
+        self.assertEqual(p.no_card, ["orchard"])
+
+    def test_with_send_set_each_card_is_sent_as_its_own_work_and_not_again_while_open(self):
         self.cfg["cards"] = {"send": True}
         self.commits(20)
+        self.add_row("| `orchard` | | Fruit trees. | cloud |")
         self.run_pass()
         self.run_pass()
         items = self.top.items()
-        self.assertEqual([(i.title, i.work) for i in items], [(BE.Pass.REFRESH_TITLE, "received")])
-        self.assertIn("> - `garden`: 20 commits since", items[0].body)
-        self.assertIn("where it stands now, what is in progress, what is needed next", items[0].body)
+        self.assertEqual(sorted((i.title, i.work) for i in items),
+                         [("Refresh the project card for garden", "received"),
+                          ("Write the project card for orchard", "received")])
+        self.assertIn("20 commits since", [i for i in items if "garden" in i.title][0].body)
+
+    def test_card_work_open_at_once_is_capped(self):
+        self.cfg["cards"] = {"send": True, "open": 1}
+        self.commits(20)
+        self.add_row("| `orchard` | | Fruit trees. | cloud |")
+        self.run_pass()
+        self.assertEqual(len(self.top.items()), 1)
+        p, _ = self.run_pass()
+        self.assertEqual(len(self.top.items()), 1)
+        self.assertIn("card work waits", " ".join(p.log))

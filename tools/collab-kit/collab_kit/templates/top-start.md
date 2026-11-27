@@ -337,5 +337,8 @@ next; the story (why it started, what turned, what was learned); the timeline; m
 (which AI models worked on it); writing about it; commercial status; websites; connections; open
 questions and ideas. A new project gets a first card from the back end, and the back end measures
 the work done on each project since its card was written: the front page lists the cards that are
-behind. When a talk changes what a project is or where it stands, change its card with a
-`knowledge project-cards/<folder>.md` change carrying the whole card, and say so.
+behind, and where the back end is set up for it, a card that is behind is rewritten for {{human}}
+(an item "Refresh the project card for ...", settled when the new card is in; the old one is in
+`_versions/`). When a talk changes what a project is or where it stands, change its card with a
+`knowledge project-cards/<folder>.md` change carrying the whole card, and say so. When two project
+folders differ only in case, one row names its card with the words "its card is `other-name`".
