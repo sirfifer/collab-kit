@@ -130,23 +130,23 @@ def maya(base: Path) -> Persona:
     res = m.install("setup", "--yes", "--human", "Maya")
     if not p.check("install.py setup finds her Drive and finishes", res.returncode == 0, out(res)):
         return p
-    folder = drive / "Collab Kit"
+    folder = drive / "collab-kit"
     p.check("it tells her the Google account the Claude app must use", "maya@example.com" in res.stdout, out(res))
     p.check("it ends with the exact line to paste into the Claude app",
-            "first open 00-START-HERE.md in my Google Drive folder 'Collab Kit'" in res.stdout, out(res))
+            "first open 00-START-HERE.md in my Google Drive folder 'collab-kit'" in res.stdout, out(res))
     start = folder / "00-START-HERE.md"
     p.check("the folder has its start file, written for her", start.is_file() and
             "You are working with Maya" in start.read_text(encoding="utf-8"))
     # Every path the start file tells a conversation to open must exist on day one.
-    for rel in ("agenda/00-PRESSING.md", "knowledge/projects.md", "knowledge/status.md", "_returns", "WIP", "agenda"):
+    for rel in ("agenda/00-PRESSING.md", "knowledge/projects.md", "knowledge/status.md", "_returns", "wip", "agenda"):
         p.check(f"the start file's `{rel}` exists", (folder / rel).exists())
     texts = {f: f.read_text(encoding="utf-8") for f in folder.rglob("*.md")}
     p.check("every file is plain Markdown with nothing left unfilled",
             all("{{" not in t for t in texts.values()), ", ".join(str(f) for f, t in texts.items() if "{{" in t))
     p.check("no back end yet: the start file tells the conversation to apply its own changes",
             "No back end runs for this folder" in start.read_text(encoding="utf-8"))
-    wip = [f.name for f in (folder / "WIP").iterdir() if f.name.lower() != "readme.md"]
-    p.check("no leftover notes in WIP/ that a conversation would report as an unfinished thread", not wip, str(wip))
+    wip = [f.name for f in (folder / "wip").iterdir() if f.name.lower() != "readme.md"]
+    p.check("no leftover notes in wip/ that a conversation would report as an unfinished thread", not wip, str(wip))
     p.check("the front page says nothing is pressing yet",
             "Nothing is due" in (folder / "agenda" / "00-PRESSING.md").read_text(encoding="utf-8"))
     p.check("nothing was written outside her home and her Drive folder",
@@ -170,7 +170,7 @@ def priya(base: Path) -> Persona:
                     "--about", "Plans the beds and the watering", "--spoken", "the garden")
     if not p.check("install.py setup with her repository finishes", res.returncode == 0, out(res)):
         return p
-    folder = drive / "Collab Kit"
+    folder = drive / "collab-kit"
     unit = folder / "projects" / "garden-planner" / "collab-kit"
     p.check("the project's folder is made in Drive", (unit / "00-START-HERE.md").is_file())
     catalog = (folder / "knowledge" / "projects.md").read_text(encoding="utf-8")
@@ -219,7 +219,7 @@ def richard(base: Path) -> Persona:
                          "--about", "Catalogs recordings from the old hard disk recorders", "--spoken", "the vault")
     if not p.check("the laptop's setup finishes", res.returncode == 0, out(res)):
         return p
-    folder = drive / "Collab Kit"
+    folder = drive / "collab-kit"
     # rclone on the always-on machine: a remote "gdrive" whose root is the Collab Kit folder
     fake_root = base / "rclone-remotes"
     (fake_root / "gdrive").parent.mkdir(parents=True, exist_ok=True)

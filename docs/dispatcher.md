@@ -89,7 +89,7 @@ card for <folder>". Nothing else at the top level is started, and card work is n
 session.
 
     [cards]
-    command = ["/Users/sam/.local/bin/claude", "-p", "--tools", "", "--strict-mcp-config",
+    command = ["/full/path/to/claude", "-p", "--tools", "", "--strict-mcp-config",
                "--setting-sources", "project"]
     local_roots = ["~/dev", "~/projects"]   # where the projects' repositories are on this machine
     owners = ["sam-example"]                # origin's branches count when origin belongs to one of these
