@@ -2,6 +2,11 @@
 
 ## Not yet released
 
+**Fixed: the back end's clone on Windows.** A pass over a repository-homed project failed with
+"core.symlinks has multiple values" when git had already written that option into the clone (git on
+Windows does, when no system configuration sets it). The back end now replaces every value. Found
+on CI after the first push of the test isolation of 2026-11-25; `tests/test_backend.py` covers it.
+
 **One project, one place (DESIGN-0.5 section 32).** A read of the author's own folder on 2026-11-29
 found 15 of the 30 returns applied at the top level, and 9 of its 14 items, were about one project,
 nearly all of them work on Collab Kit itself. Work filed there is seen by no one working on the

@@ -356,7 +356,10 @@ class Pass:
                                  capture_output=True, text=True, timeout=600, env={**os.environ, **GIT_ENV})
             if res.returncode != 0:
                 raise Problem(f"cannot clone {spec['name']}: {res.stderr.strip()[:200]}")
-        git(d, "config", "core.symlinks", "false")      # a link in the repository never reaches outside it
+        # A link in the repository never reaches outside it. --replace-all: the clone's own config can
+        # already hold the option more than once (git on Windows writes it at clone time, beside the
+        # one `-c` wrote), and a plain set refuses to change an option that has two values.
+        git(d, "config", "--replace-all", "core.symlinks", "false")
         git(d, "fetch", "-q", "origin")
         if git(d, "branch", "--show-current").strip() != branch:
             git(d, "checkout", "-q", branch)

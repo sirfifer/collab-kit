@@ -178,6 +178,21 @@ class BackEnd(unittest.TestCase):
         log = sh("git", "log", "--format=%s", "-1", cwd=check)
         self.assertIn("collab-kit: applied return r1", log)
 
+    def test_a_clone_whose_config_already_holds_the_link_option_twice_still_syncs(self):
+        """Git on Windows writes core.symlinks into a new clone itself, beside the one the back end's
+        `-c` wrote; a plain `git config` then refuses ("has multiple values"). Seen on CI, 2026-11-29."""
+        self.drop("projects/site/collab-kit/_returns/r1.md", "Project: site\nChanges v1:\nstatus \"one\"\nEnd.\n")
+        p, rc = self.run_pass()
+        self.assertEqual(rc, 0, p.problems)
+        clone = Path(self.cfg["backend"]["work"]) / "site"
+        sh("git", "config", "--add", "core.symlinks", "true", cwd=clone)
+        sh("git", "config", "--add", "core.symlinks", "false", cwd=clone)
+        self.drop("projects/site/collab-kit/_returns/r2.md", "Project: site\nChanges v1:\nstatus \"two\"\nEnd.\n")
+        p, rc = self.run_pass()
+        self.assertEqual(rc, 0, p.problems)
+        self.assertEqual(sh("git", "config", "--get-all", "core.symlinks", cwd=clone).split(), ["false"])
+        self.assertIn("two", self.s.read("projects/site/collab-kit/knowledge/status.md"))
+
     def test_cloud_edit_of_a_mirror_is_saved(self):
         self.drop("projects/site/collab-kit/_returns/r1.md", "Project: site\nChanges v1:\nstatus \"one\"\nEnd.\n")
         self.run_pass()
