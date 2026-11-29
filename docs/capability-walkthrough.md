@@ -88,6 +88,8 @@ turn them on, and the test reports each level on its own.
 | C-26 | Ask by voice for a task to be done, the way she always has (with or without the word "send"), and have it become work an agent starts, never only an item | back end | not yet walked (added 2026-11-26) |
 | C-27 | Ask about any project and hear its vision, story and state from its card; be told when a project has none | folder | not yet walked (added 2026-11-26) |
 | C-28 | Ask where a project stands weeks later and hear what changed since, from a card the back end kept current without being asked | back end and dispatcher | not yet walked (added 2026-11-26) |
+| C-29 | Say something about one project while talking at the top level (or about the kit itself) and have it land in that project, not at the top level; hear it when an item is in the wrong place | folder | not yet walked (added 2026-11-29, DESIGN-0.5 section 32) |
+| C-30 | Start talking about work on a project that has no folder and be asked first: set it up, or is something wrong? Nothing about it is filed at the top level meanwhile | folder | not yet walked (added 2026-11-29, DESIGN-0.5 section 32) |
 
 "W-" numbers are items on the kit's own agenda.
 

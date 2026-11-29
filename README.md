@@ -315,8 +315,10 @@ collab-kit/
       collab-kit/   same, per project
 ```
 
-The top level is for what belongs to no single project. Every project is laid out the same way, so
-one set of rules covers all of it. Every file, who writes it and who reads it, is in
+The top level is for what belongs to no single project. Anything about exactly one project goes to
+that project, always; if the project has no folder yet, the conversation or the agent stops and
+asks you first. Every project is laid out the same way, so one set of rules covers all of it.
+Every file, who writes it and who reads it, is in
 [docs/folder-structure.md](docs/folder-structure.md). There is one real project to browse, this one
 as it stood on 2026-11-19, with private details removed:
 [examples/the-kit-itself](examples/the-kit-itself/README.md).

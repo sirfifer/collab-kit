@@ -2,6 +2,26 @@
 
 ## Not yet released
 
+**One project, one place (DESIGN-0.5 section 32).** A read of the author's own folder on 2026-11-29
+found 15 of the 30 returns applied at the top level, and 9 of its 14 items, were about one project,
+nearly all of them work on Collab Kit itself. Work filed there is seen by no one working on the
+project and started by no dispatcher. The start file said where a thing goes in three places, in
+three wordings, and nothing said what to do about a project that has no folder.
+
+- The top-level start file has one section, "Where a thing goes", and the others point to it: about
+  exactly one project with a folder, that project, always (the kit itself included, when it is one
+  of the person's projects); about one project with no folder, stop and ask before anything is
+  written; about several or none, the top level. The project start file, the inbox README and the
+  Collab Kit section of `CLAUDE.md` and `AGENTS.md` (a new rule 7, "This project only") say the same.
+- The front page lists open top-level items that name a project which has a folder ("At the top
+  level, but about one project"), so the next conversation moves them. It only reports: the back end
+  still applies a top-level return as written.
+- A session's brief says first, in capitals, when the Collab Kit folder can be read and has no folder
+  for the project, and tells the agent to stop and ask. Until now that read the same as an
+  unreachable folder. `ck items` and `ck show` say which of the two it is.
+- A folder gets the new start-file text with `install.py top <folder> --replace-start`; a project
+  gets the rest with an upgrade.
+
 **What a person asks to be done is sent to be done, and every project has a card (DESIGN-0.5 section
 30).** Found the hard way: project cards asked for on 2026-11-15 and 2026-11-22 were never made. Both
 returns were tasks written with `new-item` lines and no `State: dispatched`, so they became items with

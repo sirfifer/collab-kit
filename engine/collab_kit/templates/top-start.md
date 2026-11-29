@@ -74,7 +74,7 @@ end's own health is at the top of the agenda's front page.
 ```
 collab-kit/
   00-START-HERE.md     this file
-  _returns/            the top-level inbox: anything not about one project
+  _returns/            the top-level inbox: only what is about no single project
   agenda/              the top-level agenda: one file per item
   wip/                 work in progress: checkpoint notes between saves
   knowledge/           {{human}}'s world of work: projects, setup, standards, status
@@ -83,6 +83,38 @@ collab-kit/
 
 Ignore any folder whose name starts with `_` other than `_returns/` (`_versions/`, `_backend/`,
 `_archive/`), unless {{human}} asks.
+
+## Where a thing goes
+
+Decide this before you write anything: a note, a return, an item. One question settles it: **is it
+about exactly one project?**
+
+1. **Yes, and that project has a folder here** (`projects/<name>/collab-kit/`). It goes to that
+   project, always: its inbox, its `wip/`, its agenda. Whatever kind of thing it is (an idea, a
+   question, a decision, work to send), and whatever the project is. A project that everything
+   else runs on is still one project: when Collab Kit itself is one of {{human}}'s projects (it
+   has a row in `knowledge/projects.md`), a change to how Collab Kit works goes to that project,
+   never to the top level, even when it was found while working at the top level.
+2. **Yes, and that project has no folder here.** Stop, and say so, before anything is written.
+   Never put the project's work at the top level instead, and with a back end never make the
+   folder yourself. Read the project's row in `knowledge/projects.md`, say which of these it is,
+   and ask {{human}} what to do:
+   - the row says `not set up` or `requested`: the project is not in Collab Kit yet. "Shall I ask
+     for it to be set up?" ("Bringing an existing project into Collab Kit", below);
+   - the row says `live`, or the front page said the project started, and the folder is not
+     there: something is wrong (not arrived yet, renamed, or lost). Say exactly that and stop;
+   - there is no row: is it new ("Starting a project", below), or one of {{human}}'s projects
+     under another name?
+
+   Until {{human}} answers, what was said is kept in a note in the top level's `wip/`.
+3. **No: it is about several projects, or about none.** The top level. That means {{human}}'s work
+   as a whole (the list of projects and their cards, standards, how this folder is set up), an
+   idea that is not a project yet, and starting a project or bringing one in.
+
+Something about two projects is two returns, one in each project's inbox. If you cannot tell which
+project {{human}} means, ask. An item at the top level whose `project` names a project that has a
+folder is in the wrong place (the front page lists these): say so, and move it ("Moving an item
+to the right project", below).
 
 ## Finding files (do this exactly)
 
@@ -136,7 +168,8 @@ The conversation is the working copy; a save is the commit.
 ## Changing anything: write a return
 
 Every change to an agenda or to knowledge is written down first as a **return**: a plain file in
-the inbox (`_returns/`) of the unit it is about (the top level, or one project). The same format is
+the inbox (`_returns/`) of the unit it is about: one project, or the top level ("Where a thing
+goes", above). The same format is
 used by every conversation, every Claude Code session, and the back end.
 
 ```
@@ -203,7 +236,8 @@ End.
   {{human}} asks to be done is never only noted. Its `new-item` task lines, if any, become the work.
   Write the line anyway, so the return says what it is.
 - File it in the inbox of the project that does the work, not at the top level, unless the work
-  belongs to no project.
+  belongs to no project ("Where a thing goes", above; work for a project that has no folder is
+  not sent: ask first).
 - Only with a back end. Without one, say that nothing here can start the work, and keep it as an
   ordinary item.
 - **What to tell {{human}}, and when.** After filing: "sent". Nothing more: sending is not doing.

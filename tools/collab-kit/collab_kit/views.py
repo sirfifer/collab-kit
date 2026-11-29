@@ -246,6 +246,17 @@ def front_page(units, *, today: dt.date, human: str, inactive: set[str], interva
                      "changed since theirs was written. Say so when the talk turns to one, and use its agenda "
                      "too.\n\n" + "\n".join(f"- `{f}`: {one_line(why, 120)}" for f, why in list(behind)[:CAP])
                      + (f"\n- ... and {len(behind) - CAP} more" if len(behind) > CAP else "") + "\n")
+    homes = {n.casefold(): n for n, u in units if not getattr(u, "top", False)}     # projects that have a folder
+    stray = [(it, homes[str(it.fields.get("project", "")).strip().casefold()]) for n, it in rows
+             if n == "top" and str(it.fields.get("project", "")).strip().casefold() in homes]
+    if stray:                                           # DESIGN-0.5 section 32: one project, one place
+        parts.append("## At the top level, but about one project\n\nThe top level holds only what is about no single "
+                     "project. Each of these names a project that has its own folder, where no one working on that "
+                     "project sees it: say so, and move it there (the start file, \"Moving an item to the right "
+                     "project\").\n\n"
+                     + "\n".join(f"- **{one_line(it.title, 100)}** (top level {it.id}): belongs to `{proj}`"
+                                 for it, proj in stray[:CAP])
+                     + (f"\n- ... and {len(stray) - CAP} more" if len(stray) > CAP else "") + "\n")
     if inactive:
         counts = {n: sum(1 for r in rows if r[0] == n) for n in inactive}
         parts.append("## Inactive projects\n\n" + "\n".join(f"- {n}: {c} open item(s)" for n, c in sorted(counts.items())) + "\n")

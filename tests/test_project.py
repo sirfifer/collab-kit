@@ -208,6 +208,25 @@ class ProjectSide(unittest.TestCase):
         self.assertIn("never a checkout", r.stdout)
         self.assertEqual(list((self.repo / "collab-kit/agenda").glob("W-*.md")), [])
 
+    def test_a_project_with_no_folder_is_said_first(self):
+        """The folder can be read and has nothing for this project: the brief says so and says to
+        ask, which an unreachable folder (the test below) must not."""
+        import shutil
+        self.install()
+        self.assertNotIn("HAS NO FOLDER", self.hook("SessionStart", sid="n1").stdout)
+        shutil.rmtree(self.cloud / "projects" / "garden")
+        out = self.hook("SessionStart", sid="n2").stdout
+        self.assertIn("THIS PROJECT HAS NO FOLDER IN THE COLLAB KIT FOLDER (projects/garden/collab-kit is not there)", out)
+        self.assertIn("tell Sam before doing any work", out)
+        self.assertIn("reachable, but it has no folder for this project", out)
+        r = self.ck("items", check=False)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("has no folder for this project", r.stderr + r.stdout)
+        os.environ["COLLAB_KIT_CONFIG"] = self.env["COLLAB_KIT_CONFIG"] = str(Path(self.tmp.name) / "none.toml")
+        out = self.hook("SessionStart", sid="n3").stdout
+        self.assertNotIn("HAS NO FOLDER", out)
+        self.assertIn("not reachable", out)
+
     def test_unreachable_cloud_keeps_the_return_in_the_repo(self):
         self.install()
         os.environ["COLLAB_KIT_CONFIG"] = self.env["COLLAB_KIT_CONFIG"] = str(Path(self.tmp.name) / "none.toml")

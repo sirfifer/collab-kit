@@ -18,7 +18,9 @@ Project: **collab-kit**. Richard calls it "collab kit", "the kit". This system i
 - `knowledge/`: what the project knows (read these to answer questions). If it has `01-INDEX.md`,
   start there: it lists every concept, answer, and document section by name. `knowledge/status.md`
   says what is running in the background. Knowledge may be older than the agenda.
-- `_returns/`: this project's inbox. Returns here say `Project: collab-kit`.
+- `_returns/`: this project's inbox. Returns here say `Project: collab-kit`. Only what is about this
+  project goes here; anything about another project, or about none, goes to its own place (the
+  top-level start file, "Where a thing goes").
 
 This file is the way into the project and changes only when its setup does; what is going on is on
 the agenda. Everything else (how you work here, finding files, voice, writing safely, wip notes and save

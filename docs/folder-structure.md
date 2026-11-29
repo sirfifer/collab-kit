@@ -63,6 +63,19 @@ Any folder may also hold `_versions/`: the earlier versions of files in it.
 
 A project's inbox can change only that project, and its own row in the catalog [12, 19].
 
+**One question decides where a thing goes: is it about exactly one project?** [32]
+
+| | It goes |
+|---|---|
+| Yes, and the project has a folder | to that project: its inbox, its `wip/`, its agenda. Always, whatever kind of thing it is, and whatever the project is: when Collab Kit itself is one of your projects, a change to how it works goes there, not to the top level |
+| Yes, and the project has no folder | nowhere yet. The conversation, or the agent, stops and asks you: set it up, or is something wrong (a project the catalog calls `live` with no folder)? Its work is never put at the top level instead |
+| No: several projects, or none | to the top level: your work as a whole (the catalog, the cards, standards, the setup), an idea that is not a project yet, starting a project or bringing one in |
+
+Three things hold that rule in place. The back end refuses, in a project's inbox, an item that names
+another project, and sets aside a return addressed to another unit. The front page lists, under "At
+the top level, but about one project", every open top-level item that names a project with a folder,
+so the next conversation moves it. And a session's brief says first when its project has no folder.
+
 ## An agenda item
 
 One file, `W-NNN-short-slug.md`. The number is given by the scripts when the return is applied, and is
@@ -116,6 +129,7 @@ Still waiting in an inbox (not applied yet):
 - dissertation: 1 return(s), the oldest written 2026-12-01 09:22 UTC
 
 ## Important (importance 2)
+## At the top level, but about one project
 ## Inactive projects
 ```
 

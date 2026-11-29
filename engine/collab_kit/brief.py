@@ -139,6 +139,12 @@ def build(project: Project, *, limit: int = 5, compact: bool = False, cwd: str |
                     f"it as its own commit with the collab-kit-upgrade skill, unless an unmerged branch already does; "
                     f"then tell {who}.")
     route = project.route()[0]
+    if project.folder_missing():                      # reachable, and no folder for this project: never normal
+        head.append(f"THIS PROJECT HAS NO FOLDER IN THE COLLAB KIT FOLDER ({project.unit_rel} is not there): stop and "
+                    f"tell {who} before doing any work here, and ask which it is: a project still to be set up "
+                    f"(`ck doctor` gives the command that creates the folder), or one that was renamed or moved. "
+                    f"Do not create the folder, or file this project's work anywhere else, on your own. Returns "
+                    f"filed meanwhile wait in this checkout's collab-kit/_returns/.")
     if be.get("stopped"):                              # a back end ran here once and has not run since
         head.append(f"THE BACK END HAS STOPPED ({be['say']}): tell {who} first.")
     elif be.get("quiet"):                              # its minute check has been silent for over ten minutes

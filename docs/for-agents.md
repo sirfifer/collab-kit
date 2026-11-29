@@ -21,7 +21,12 @@ installing first: [how it works](how-it-works.md) and [the folder and the method
    keys, macOS permission prompts, and pushes to GitHub. Do everything else first, then give them one
    script or one short list for their part, saying what it will ask and how to check the result.
 5. **Every install or upgrade in a repository is its own commit**, separate from other work.
-6. **Dry run first.** `install.py top`, `machine`, `project` and `migrate-04` take `--dry-run`
+6. **One project, one place.** A project's folder holds only what is about that project; the top
+   level holds only what is about no single project. `ck` files to the project it runs in. What
+   belongs to another project, or to none, is never filed there: tell the person, or `ck ask` one
+   question that says where it belongs. A session whose brief says "THIS PROJECT HAS NO FOLDER IN
+   THE COLLAB KIT FOLDER" stops and asks the person before any work (see Repair).
+7. **Dry run first.** `install.py top`, `machine`, `project` and `migrate-04` take `--dry-run`
    (`backend`: leave out `--apply`) and print what they would write.
 
 ## The parts, and where each one lives
@@ -321,7 +326,8 @@ Read `<kit>/CHANGELOG.md` from the installed version up first: a release may nam
 | `ck doctor`: a hook is MISSING in this checkout | `.claude/settings.json` lost the kit's hooks | `install.py project <repo>` |
 | `ck doctor`: a hook is MISSING in the main checkout | a worktree whose install is not merged yet | merge the install into the main branch |
 | `ck doctor`: the Collab Kit folder is NOT reachable | the cloud drive is not running or signed in, or the config is wrong | start the drive; or `install.py machine --cloud-root "<folder>"` |
-| `ck doctor`: this project's folder there is missing | a cloud-homed project installed before 0.5.3, or the folder was offline | `install.py project <repo> --about "..."` |
+| `ck doctor`: this project's folder there is missing; the brief says "THIS PROJECT HAS NO FOLDER IN THE COLLAB KIT FOLDER" | the folder can be read and has no `projects/<name>/collab-kit/`: the project was never set up there, or it was renamed or moved | ask the person which it is, before any work. Never set up: `install.py project <repo> --about "..."`. Renamed or moved: the person says where; never make a second folder |
+| The front page has "At the top level, but about one project" | an item was filed at the top level and names a project that has its own folder | a conversation moves it: a `new-item` in that project's inbox, and `settle` the top-level item with "moved to <project> W-NNN" |
 | `ck` refuses a return ("not filed: ...") | a change line is wrong (a failed title check, an unknown item, a bad date) | fix the line and file again (skill `collab-kit-return`) |
 | A return lands in `_returns/failed/`, with an agenda item | it could not be applied as written | read the item; file a corrected return; never edit applied files |
 | A return lands in `_returns/strays/` | it named another project, or was not a return (a Google Doc, another file) | file it again in the right inbox, as a plain `.md` return |

@@ -50,7 +50,9 @@ collab-kit/                    the system's folder, wherever the person keeps it
       ...                      the project itself, if it lives here (documents, music, data, anything)
 ```
 
-- **The top level is the system.** Its channels sit at the top, beside `projects/`.
+- **The top level is the system.** Its channels sit at the top, beside `projects/`. (It is the
+  person's work as a whole, not the place for work on Collab Kit: when the kit is one of the
+  person's projects, that work goes to its project. Section 32.)
 - **A project folder is the project.** `collab-kit/` is how it is collaborated on; everything beside
   it is the project itself. A project with its own repository usually has only `collab-kit/` here,
   a copy of the repository's `collab-kit/` folder. A project without one keeps all of itself here.
@@ -1660,6 +1662,73 @@ origin). The 61 cards in the folder on 2026-11-26 were written by hand, by one s
 fenced and the folder empty; a card that loses sections or a failing command is not filed; card work
 is never a session), `tests/test_work.py` (an item per card and the cap; origin counted only for the
 person's own repositories; a row naming its card).
+
+### 32. One project, one place (2026-11-29)
+
+**What was found.** Richard, 2026-11-29: agenda items and returns come up at the top level that
+belong in a project, and "there should be no ambiguity to an agent". A read of his own folder that
+day: of the 30 returns applied at the top level, 15 were about one project, and of its 14 agenda
+items, 9. Every one of them was about the same project: Collab Kit itself. Eleven of the fifteen
+came from conversations, four from one Claude Code session that carried on a thread begun at the
+top. The back end applied each as written. The cost is the one section 27 names: an item at the top
+level is seen by no agent working in the project, and no dispatcher serves the top level.
+
+**Why it happened.** Four things, each small:
+
+1. Section 2 says "the top level is the system". A person who also builds the system reads work
+   on the system as top-level work. The two are different: the top level is the person's work as a
+   whole; a change to how Collab Kit works is work on one project.
+2. The start file said where a thing goes three times, differently: "anything not about one
+   project" (the layout), "the unit it is about" (returns), "the project that does the work" (work
+   sent out, the only one added after 2026-11-23, and it covered only dispatched returns).
+3. An agenda item has a `project` field, "a project folder name, if it is about one". In a
+   project's inbox a `new-item` naming another project is refused; at the top level any name is
+   accepted, so the field made a misplaced item look placed.
+4. Nothing said what to do when the project has no folder. The only words were for a person who
+   asks to bring a project in.
+
+**Decided: one question, asked before anything is written. Is it about exactly one project?**
+
+| | It goes |
+|---|---|
+| Yes, and the project has a folder (`projects/<name>/collab-kit/`) | to that project, always: its inbox, its `wip/`, its agenda. Whatever kind of thing it is, and whatever the project is, the kit included when it is one of the person's projects |
+| Yes, and the project has no folder | nowhere yet: stop and ask the person. Its row says `not set up` or `requested`: set it up? It says `live`, or the front page said it started: something is wrong, say so. No row: new, or known under another name? What was said waits in the top level's `wip/`; nothing about it is filed at the top level, and with a back end the folder is never made by hand |
+| No: several projects, or none | to the top level: the person's work as a whole (the catalog, the cards, standards, the setup), an idea that is not a project yet, starting a project, bringing one in |
+
+Something about two projects is two returns. `project` on a top-level item stays, for an idea or a
+comparison that mentions a project; it never makes the top level that project's place.
+
+**Built:**
+
+- **The words, once.** The top-level start file has the section "Where a thing goes"; the layout,
+  the return format and "Sending work to an agent" point to it. The project start file and the
+  inbox README say what the folder is for. The Collab Kit section of `CLAUDE.md` and `AGENTS.md` has
+  a rule 7, "This project only": what belongs elsewhere is never filed here; tell the person or ask.
+- **The front page reports.** `views.front_page` lists, under "At the top level, but about one
+  project", every open top-level item whose `project` names a unit that has a folder (case ignored),
+  with the project it belongs to. The conversation moves it with the move that already exists (a
+  `new-item` in the project's inbox, `settle` the old one). It leaves the list when it is settled.
+- **A missing folder is said first.** `Project.folder_missing()`: the Collab Kit folder can be
+  read, the project's home is the folder, and `projects/<name>/collab-kit/` is not there. The brief
+  then opens with "THIS PROJECT HAS NO FOLDER IN THE COLLAB KIT FOLDER", tells the agent to stop and
+  ask, and says returns wait in the checkout. `ck items`, `ck show` and the hook say which of the
+  two it is; an unreachable folder reads as before (returns wait and are delivered).
+
+**Not built, and why (Richard decides; agenda).** The back end still applies a top-level
+`new-item project=<a project with a folder>` as written. Two ways to close that: refuse it (the
+return goes to `failed/` with an item saying where to file it: safe, and one more thing to do by
+voice), or make the item in the project's agenda instead (nothing to do by voice, but a top-level
+return then writes into a project, which widens what a top-level ledger may touch: section 19 and
+agenda W-045). The report on the front page was built first because it needs neither.
+
+Also not built: a session in a repository that has no Collab Kit at all is told nothing, even when
+the catalog says the project is `live` or `requested` (the kit's hooks only know installed
+repositories).
+
+**Tests:** `tests/test_backend.py` (the front page lists a top-level item that names a project
+with a folder, not one that names none or a project without a folder, and drops it when settled),
+`tests/test_project.py` (the brief and `ck` say a missing folder, and say an unreachable one as
+before).
 
 ## Out of scope for 0.5
 

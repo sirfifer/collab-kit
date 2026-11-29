@@ -85,6 +85,29 @@ class BackEnd(unittest.TestCase):
         rc = p.run()
         return p, rc
 
+    def test_front_page_lists_top_level_items_about_one_project(self):
+        """DESIGN-0.5 section 32: the top level holds only what is about no single project. An open
+        top-level item that names a project with a folder is listed; one that names no project, or
+        a project without a folder, is not; and it leaves the list when it is settled."""
+        self.drop("projects/garden/collab-kit/_returns/r1.md",
+                  "Project: garden\nChanges v1:\nnew-item title=\"Order seeds\" project=garden\nEnd.\n")
+        self.drop("_returns/t1.md", "Project: top\nChanges v1:\n"
+                                    "new-item title=\"Mulch the garden beds\" project=Garden\n"
+                                    "new-item title=\"Compare all my projects\"\n"
+                                    "new-item title=\"Tidy the shed\" project=shed\nEnd.\n")
+        p, rc = self.run_pass()
+        self.assertEqual(rc, 0, p.problems)
+        pressing = self.s.read("agenda/00-PRESSING.md")
+        block = pressing.split("## At the top level, but about one project")[1].split("\n## ")[0]
+        self.assertIn("- **Mulch the garden beds** (top level W-001): belongs to `garden`", block)
+        self.assertNotIn("Compare all my projects", block)
+        self.assertNotIn("Tidy the shed", block)
+        self.assertNotIn("Order seeds", block)
+        self.drop("_returns/t2.md", "Project: top\nChanges v1:\nsettle W-001 \"mulch\" outcome=\"moved to garden W-002\"\nEnd.\n")
+        p, rc = self.run_pass()
+        self.assertEqual(rc, 0, p.problems)
+        self.assertNotIn("At the top level, but about one project", self.s.read("agenda/00-PRESSING.md"))
+
     def test_cloud_project_and_views(self):
         self.drop("projects/garden/collab-kit/_returns/r1.md",
                   "Project: garden\nChanges v1:\nnew-item title=\"Order seeds\" importance=1 due=2026-11-16\n"

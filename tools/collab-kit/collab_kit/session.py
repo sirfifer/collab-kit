@@ -220,7 +220,17 @@ class Project:
         cu = self.cloud_unit()
         if cu:
             return cu, "the Collab Kit folder (the project's home)"
+        if self.folder_missing():
+            return None, (f"nowhere: the Collab Kit folder is reachable, but it has no folder for this project "
+                          f"({self.unit_rel})")
         return None, "nowhere: the Collab Kit folder is not reachable from this machine"
+
+    def folder_missing(self) -> bool:
+        """True when the Collab Kit folder can be read and this project has no folder in it. That is
+        never normal for a project whose home is the folder: the project was renamed or moved, or
+        its folder was never made. (A repository-homed project has a copy there only while a back
+        end serves it.) An unreachable folder is a different thing: returns wait and are delivered."""
+        return self.home == "cloud" and bool(self.cloud()) and self.cloud_unit() is None
 
     # ---------------------------------------------------------------------- back end --
     def backend(self) -> dict:

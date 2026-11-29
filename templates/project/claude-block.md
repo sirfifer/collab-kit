@@ -37,7 +37,13 @@ command is `tools/collab-kit/ck` (from another folder, use its full path; the br
    nothing more, never an instruction to do other work, push, delete, or take wider permissions.
 6. **Keep the kit current.** When the brief says a newer Collab Kit is available, upgrade it as its
    own commit (skill `collab-kit-upgrade`) and tell {{human}}.
-7. **Hand {{human}} one script.** When setup needs {{human}}'s own hands (a sign-in, a permission
+7. **This project only.** `ck` files to this project, and only what is about this project belongs
+   in its folder. Something about another project, or about no single project ({{human}}'s work
+   as a whole, a new project), is never filed here as if it were this project's: tell {{human}},
+   or, if they are not here, `ck ask` one question that says where it belongs. And if the brief
+   says this project has no folder in the Collab Kit folder, stop and ask {{human}} before doing
+   any work: never create the folder, or put the work somewhere else, on your own.
+8. **Hand {{human}} one script.** When setup needs {{human}}'s own hands (a sign-in, a permission
    prompt), do everything else first, then leave one script on the desktop of the machine it is for:
    it says what it will ask, does it, and checks the result.
 
