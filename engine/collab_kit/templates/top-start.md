@@ -95,24 +95,30 @@ about exactly one project?**
    else runs on is still one project: when Collab Kit itself is one of {{human}}'s projects (it
    has a row in `knowledge/projects.md`), a change to how Collab Kit works goes to that project,
    never to the top level, even when it was found while working at the top level.
-2. **Yes, and that project has no folder here.** Stop, and say so, before anything is written.
-   Never put the project's work at the top level instead, and with a back end never make the
-   folder yourself. Read the project's row in `knowledge/projects.md`, say which of these it is,
-   and ask {{human}} what to do:
+2. **Yes, and that project has no folder here.** Stop: file no return and make no item. Never
+   put the project's work at the top level instead, and with a back end never make the folder
+   yourself. Read the project's row in `knowledge/projects.md`, tell {{human}} which of these it
+   is, and ask:
    - the row says `not set up` or `requested`: the project is not in Collab Kit yet. "Shall I ask
      for it to be set up?" ("Bringing an existing project into Collab Kit", below);
    - the row says `live`, or the front page said the project started, and the folder is not
-     there: something is wrong (not arrived yet, renamed, or lost). Say exactly that and stop;
-   - there is no row: is it new ("Starting a project", below), or one of {{human}}'s projects
-     under another name?
+     there: something is wrong (not arrived yet, renamed, or lost). Say exactly that, and ask:
+     "Has it been renamed or moved, or shall I leave it until it is looked at?";
+   - there is no row: "Is this a new project, or one of yours under another name?" (When
+     {{human}} has already said it is new, there is nothing to ask: go to "Starting a project",
+     below.)
 
-   Until {{human}} answers, what was said is kept in a note in the top level's `wip/`.
+   So that nothing said is lost while the answer is open, write one note in the top level's
+   `wip/` with what {{human}} said and which project it is for. A note is not filing: it is
+   only kept.
 3. **No: it is about several projects, or about none.** The top level. That means {{human}}'s work
    as a whole (the list of projects and their cards, standards, how this folder is set up), an
    idea that is not a project yet, and starting a project or bringing one in.
 
-Something about two projects is two returns, one in each project's inbox. If you cannot tell which
-project {{human}} means, ask. An item at the top level whose `project` names a project that has a
+Two separate things, one for each of two projects (a task for each), are two returns, one in each
+project's inbox. One thing that takes several projects together (a comparison, a choice between
+them, a standard for all) is one return at the top level. If you cannot tell which project
+{{human}} means, ask. An item at the top level whose `project` names a project that has a
 folder is in the wrong place (the front page lists these): say so, and move it ("Moving an item
 to the right project", below).
 
@@ -196,6 +202,11 @@ End.
   fenced block under it), `undo <return id>`, and at the top level `new-project` (below).
 - **Any change to an existing item repeats part of its title in quotes** right after its number:
   that check stops a misheard number from changing the wrong item.
+- `@venue` after `new-item` is a handle of your choosing: a later line of the same return can
+  name the new item by it (`log @venue "..."`). Leave it out when no later line needs it.
+- **To note something for later without sending it to be done** ("put that down", "remember to
+  fix"): a `new-item`, in a return of any type but `task`. A `Type: task` return from
+  {{human}} is work sent out ("Sending work to an agent", below).
 - Longer text goes in a fenced block (three backticks) on the lines right under its change.
 - Dates are always full: `2026-12-01`. Kinds: question, decision, work-out, hole, task, project.
 

@@ -1695,7 +1695,9 @@ level is seen by no agent working in the project, and no dispatcher serves the t
 | Yes, and the project has no folder | nowhere yet: stop and ask the person. Its row says `not set up` or `requested`: set it up? It says `live`, or the front page said it started: something is wrong, say so. No row: new, or known under another name? What was said waits in the top level's `wip/`; nothing about it is filed at the top level, and with a back end the folder is never made by hand |
 | No: several projects, or none | to the top level: the person's work as a whole (the catalog, the cards, standards, the setup), an idea that is not a project yet, starting a project, bringing one in |
 
-Something about two projects is two returns. `project` on a top-level item stays, for an idea or a
+Two separate things, one for each of two projects, are two returns; one thing that takes several
+projects together (a comparison, a standard for all) is one, at the top level. `project` on a
+top-level item stays, for an idea or a
 comparison that mentions a project; it never makes the top level that project's place.
 
 **Built:**
@@ -1724,6 +1726,17 @@ agenda W-045). The report on the front page was built first because it needs nei
 Also not built: a session in a repository that has no Collab Kit at all is told nothing, even when
 the catalog says the project is `live` or `requested` (the kit's hooks only know installed
 repositories).
+
+**Tried cold (2026-11-29).** Two fresh agents, given only a sandbox folder made from these
+templates and six things a person might say (a remark about the kit made at the top level; a task
+for a project that is `not set up`; a decision for a `live` project whose folder is missing; a
+comparison of all projects; work to send for a project, said at the top level; "create a new
+project called ..., about ..."), put all six in the right place, and for the two without a folder
+filed nothing and asked. They had to guess one level down, and the words were changed for it: rule
+2 said "before anything is written" and then asked for a note; where "two projects" ends and
+"several" begins; how to note something without sending it as work; what `@venue` is. This was a
+reading test by agents with file tools, not a voice conversation on a phone: capabilities C-29 and
+C-30 are not walked.
 
 **Tests:** `tests/test_backend.py` (the front page lists a top-level item that names a project
 with a folder, not one that names none or a project without a folder, and drops it when settled),

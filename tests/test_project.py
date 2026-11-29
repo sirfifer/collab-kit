@@ -222,6 +222,14 @@ class ProjectSide(unittest.TestCase):
         r = self.ck("items", check=False)
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("has no folder for this project", r.stderr + r.stdout)
+        # a return filed meanwhile waits in the checkout, and nothing makes the folder by itself
+        self.ck("ask", "Where did the folder go?")
+        self.assertEqual(len(list((self.repo / "collab-kit/_returns").glob("2*.md"))), 1)
+        out = self.hook("SessionStart", sid="n2b").stdout
+        self.assertIn("THIS PROJECT HAS NO FOLDER IN THE COLLAB KIT FOLDER", out)
+        self.assertNotIn("Delivered", out)
+        self.assertFalse((self.cloud / "projects" / "garden").exists())
+        self.assertEqual(len(list((self.repo / "collab-kit/_returns").glob("2*.md"))), 1)
         os.environ["COLLAB_KIT_CONFIG"] = self.env["COLLAB_KIT_CONFIG"] = str(Path(self.tmp.name) / "none.toml")
         out = self.hook("SessionStart", sid="n3").stdout
         self.assertNotIn("HAS NO FOLDER", out)
