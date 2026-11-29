@@ -124,7 +124,8 @@ when the person starts sessions in a parent folder of many repositories: it edit
    a phone can see it.
 6. **A project started by voice:** a conversation starts it ("Starting a project" in the folder's
    start file); with a back end, by one `new-project` return in the top-level inbox, which can
-   carry the whole brainstorm. It is a folder in the Collab Kit folder, and there is no installer
+   carry the whole brainstorm. Started cold ("create a new project", nothing said before), the
+   conversation asks for a name and what the project is about, and nothing about the setup. It is a folder in the Collab Kit folder, and there is no installer
    step. Where the back end's machine has `[new_projects]` set ("A back end", below), the back end
    also makes it a git repository with the kit installed, and on GitHub a private one: again no
    installer step, since the back end runs the installer itself. Never create such a repository by

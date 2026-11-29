@@ -219,7 +219,8 @@ page describes the main branch, and [CHANGELOG.md](CHANGELOG.md) says what is no
 - Several projects in one folder: "switch to the other project" in the middle of a talk.
 - A back end on macOS that checks for new returns every minute.
 - Starting a new project by voice, in one step, even from a talk that began with no project in
-  mind: you say "make this a project".
+  mind: you say "make this a project". Or from nothing: you say "create a new project", and are
+  asked for a name and what it is about, nothing more.
 - Hearing what finished, at the start of a talk and at each change of project.
 - A notification on your phone when something critical appears. If you want, also when an agent
   reports.

@@ -44,6 +44,13 @@ work and a session in a worktree cannot write the folder's knowledge.
   dispatcher is said on the page only after `[cards] unstarted_hours` (24). A failed card is pushed and
   raised, waits for the person, and does not hold one of the open places.
 
+**Starting a project cold (DESIGN-0.5 section 29).** "Create a new project", said with no talk before
+it, now has its own words in the top-level start file: the conversation asks for a name and what
+the project is about, nothing else, and goes on with the steps that were already there. The setup
+(where the project lives, its folders, its agenda, its start file) is automatic: the start file
+tells the conversation not to ask about it or have it confirmed. No change to the engine or the
+grammar. A folder gets the new text with `install.py top <folder> --replace-start`.
+
 **Folder names are lowercase (DESIGN-0.5 section 28).** The Collab Kit folder is `collab-kit/` (it was
 `Collab Kit/`), and the checkpoint folder in every unit is `wip/` (it was `WIP/`). The start files,
 the README, the docs and the diagram use the new names.

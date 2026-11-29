@@ -27,8 +27,16 @@ SAFE = {
                                  "[init]\n\tdefaultBranch = main\n[commit]\n\tgpgsign = false\n", encoding="utf-8")
 
 
+# The machine's own rclone and rclone config: a dispatched session inherits them from the dispatcher
+# (dispatch.run sets both), and a test read the Studio's real rclone.conf (found 2026-11-26)
+UNSET = ("COLLAB_KIT_RCLONE", "COLLAB_KIT_RCLONE_CONFIG")
+for _name in UNSET:
+    os.environ.pop(_name, None)
+
+
 def restore() -> None:
     os.environ.update(SAFE)
+    os.environ.pop("COLLAB_KIT_RCLONE_CONFIG", None)
 
 
 restore()
