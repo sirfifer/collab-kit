@@ -10,6 +10,10 @@ Machine:  $COLLAB_KIT_CONFIG, else  ~/.config/collab-kit/config.toml  ($XDG_CONF
                                                     # a folder, or "rclone:gdrive:collab-kit"
     [kit]
     source = "~/src/collab-kit"                     # the newest kit, for "is this project behind?"
+    [safety]                                        # optional, for a machine with no back end (safety.py): report
+    machine = "laptop"                              # what this machine holds that is on no other disk, under this
+    roots = ["~/dev"]                               # name, for the project repositories in these folders
+    fetch = false                                   # true: `git fetch` each repository's remote first
 
 Project:  <repo>/tools/collab-kit/project.toml  (committed; written by install.py)
 

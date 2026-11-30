@@ -57,6 +57,15 @@ Config (TOML, `ck backend run --config FILE`; default <config dir>/backend.toml)
     open = 3                              # card items open at once (a failed one does not hold a place)
     unstarted_hours = 24                  # card work nobody started is said on the page after this; never pushed
 
+    [safety]                              # optional (DESIGN-0.5 section 33; safety.py): work that is not pushed, not
+    machine = "studio"                    # merged, or on this machine only. The table turns it on. This machine's name
+    roots = ["~/dev"]                     # in reports (default: the host name); where its repositories are (default:
+    every_minutes = 30                    # local_roots); how often the check runs, on a full pass
+    fetch = false                         # true: `git fetch` each repository's remote first (the one network call)
+    item_after_hours = 24                 # work on this disk only, seen this long: one agenda item in its project
+    critical_after_hours = 72             # seen this long: that item becomes importance 1, once
+    remind_hours = 24                     # with [notify]: a reminder this often while the item is open (0: none)
+
     [notify]                              # optional (docs/notifications.md)
     command = ["sh", "-c", "..."]         # run the first time a critical item appears
     status = false                        # true: also for each new status line (finished work)
@@ -98,11 +107,13 @@ from . import config as C
 from . import kit_version
 from . import repos
 from . import returns as R
-from .apply import SETTLE_SECONDS, Outcome, apply_file, changed_since_listed, heal_duplicates, raise_item
+from . import safety as S
+from .apply import (SETTLE_SECONDS, Outcome, apply_file, apply_return, changed_since_listed, heal_duplicates,
+                    raise_item)
 from .store import FolderStore, RcloneStore, Store, StoreError, SubStore, open_store, run_quiet
 from .templates import SETUP_NONE_MARK, SETUP_TEXT, get_block, replace_block, set_human
-from .views import (HEARTBEAT_PAGE, PRESSING, STALE_MINUTES, cloud_units, front_page, heartbeat_text,  # noqa: F401
-                    inactive_projects, status_entries, write_front_page)
+from .views import (HEARTBEAT_PAGE, PRESSING, STALE_MINUTES, closed_on, cloud_units, front_page,  # noqa: F401
+                    heartbeat_text, inactive_projects, status_entries, write_front_page)
 from .text import one_line, sha, stamp, utcnow
 from .unit import AGENDA, APPLIED, FAILED, KNOWLEDGE, RETURNS, START, STRAYS, VERSIONS, Unit, write_versioned
 
@@ -113,6 +124,7 @@ HEARTBEAT = "_backend/heartbeat.json"
 ACCEPTS = ["blocks", "new-project-idea", "work"]
 WORK_DUE = "work-due"                                 # in the work folder: when work nobody started is next overdue
 MIRROR_STATE = "_backend/mirror"
+SAFETY_ITEMS = "safety-items.json"                    # in the work folder: when each "not safe" item was raised
 TEXT_SUFFIXES = {".md", ".txt", ".csv", ".json", ".html", ".toml", ".tsv", ".svg", ".yml", ".yaml"}
 GIT_ENV = {"GIT_TERMINAL_PROMPT": "0", "GIT_SSH_COMMAND": "ssh -o BatchMode=yes"}
 
@@ -277,6 +289,24 @@ class Pass:
         self.card_owners = {str(o).lower() for o in cards.get("owners", []) if isinstance(o, str)}
         self.no_card: list[str] = []
         self.behind: list[tuple[str, str]] = []           # (folder, what changed since its card) this pass
+        safety = cfg.get("safety") if isinstance(cfg.get("safety"), dict) else None
+        self.safety = safety is not None                  # the check, its item, its reminders: only when asked
+        safety = safety or {}
+
+        def hours(key: str, default: float) -> float:
+            v = safety.get(key, default)
+            return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0 else float(default)
+        self.safety_machine = S.machine_name(safety.get("machine") if isinstance(safety.get("machine"), str) else None)
+        self.safety_roots = [Path(C.expand(p)) for p in safety.get("roots", []) if isinstance(p, str)] \
+            if isinstance(safety.get("roots"), list) and safety.get("roots") else self.local_roots
+        self.safety_every = max(hours("every_minutes", S.EVERY_MINUTES), 5)
+        self.safety_fetch = safety.get("fetch") is True
+        self.item_after = hours("item_after_hours", S.ITEM_AFTER_HOURS)
+        self.critical_after = hours("critical_after_hours", S.CRITICAL_AFTER_HOURS)
+        self.remind = hours("remind_hours", S.REMIND_HOURS)
+        self.unsafe_text = ""                             # the front page's "Work that is not safe yet"
+        self.unsafe_push: list[tuple[str, str, str, str, str]] = []   # (key, unit, item, where, what) to remind of
+        self.unsafe_asked: dict[tuple[str, str], str] = {}   # (project, machine) -> the item raised in this pass
         self.minute = minute                             # the schedule's minute check keeps agenda/00-HEARTBEAT.md
         self.lost = False
         self.me = f"{socket.gethostname()}:{os.getpid()}"
@@ -664,11 +694,13 @@ class Pass:
         units = self.all_units()
         self.step("work nobody started", self.work_watch, units)
         self.step("project cards", self.card_watch, units)
+        self.step("work that is not safe yet", self.safety_watch, units)
         if self.notify_cmd is not None and not self.dry:
             self.step("the push notification", self.notify, units)
         text = front_page(units, today=now.date(), human=self.human, inactive=inactive_projects(self.cloud),
                           interval=self.interval, problems=self.problems, unreadable=self.problem,
-                          now=now, heartbeat=self.minute, no_card=self.no_card, behind=self.behind)
+                          now=now, heartbeat=self.minute, no_card=self.no_card, behind=self.behind,
+                          unsafe=self.unsafe_text)
         if not self.dry and write_front_page(self.cloud, text):
             self.note("the agenda's front page was rebuilt")
 
@@ -686,7 +718,6 @@ class Pass:
         """Card work, sent the way any work is (a dispatched return, applied here): one item per card,
         named so the dispatcher knows it, with what changed. A card that already has an open item gets
         no second one."""
-        from .apply import apply_return
         items = [it for it in self.top.items() if it.is_open and K.card_of(it.title)]
         open_cards = {K.card_of(it.title)[1] for it in items}      # a card with an open item gets no second one
         room = self.card_open - sum(1 for it in items if it.work != "failed")   # a failed one waits for the person
@@ -709,6 +740,148 @@ class Pass:
             room, sent = room - 1, sent + 1
         if sent == 0 and todo and room <= 0:
             self.note(f"card work waits: {len(open_cards)} card item(s) are still open")
+
+    # ---- work that is not safe yet (DESIGN-0.5 section 33)
+    def safety_watch(self, units) -> None:
+        """Work that is not pushed, not merged, or on one machine only (safety.py). With a `[safety]`
+        table: check this machine's repositories, at most every `every_minutes`, and write its report;
+        then, from every machine's report, keep one agenda item for each project and machine that holds
+        work on that disk only (raised after a day, critical after three, settled when it is safe).
+        With or without the table, the front page says what the reports in the folder say. Nothing
+        here pushes, merges or deletes."""
+        now = utcnow()
+        on = self.safety and not self.dry
+        if on and not self.safety_machine:
+            self.problem("[safety] machine is not a name this machine can report under (lowercase letters, digits, "
+                         "hyphens): set it in backend.toml")
+            on = False
+        if on:
+            self.safety_check(now)
+        reports, bad = S.read_reports(self.top.store)
+        if not reports and not bad:
+            return
+        items, asked, agent = {}, {}, {}
+        for name, unit in units:
+            try:
+                items[name] = unit.items()
+            except (StoreError, OSError, ValueError):
+                continue
+            for it in items[name]:
+                if it.work:
+                    agent[(name, it.id)] = it.work
+        if on:
+            self.safety_items(dict(units), items, reports, now)
+        for name, its in items.items():
+            for it in its:
+                who = S.item_of(it.title)
+                if who and it.is_open and S.RAISE_MARK in it.body:
+                    asked.setdefault(who, f"{'top level' if name == 'top' else name} {it.id}")
+        asked.update(self.unsafe_asked)                  # raised in this pass
+        self.unsafe_text = S.page_section(reports, bad, now=now, human=self.human, asked=asked, agent=agent)
+
+    def safety_check(self, now) -> None:
+        """This machine's own check, when it is due: a pass made sooner shows what the last one found."""
+        state = self.work / S.STATE
+        last = S.parse_time(S.load_state(state).get("last_run"))
+        if last and (now - last).total_seconds() < self.safety_every * 60 - 30:
+            return
+        names = [f for f, _c, _r in K.catalog(self.top.store.read(f"{KNOWLEDGE}/projects.md") or "")]
+        rep = S.run_check(self.safety_roots, names, state, self.safety_machine, now=now, fetch=self.safety_fetch)
+        path, text = f"{S.REPORT_DIR}/{self.safety_machine}.json", S.report_text(rep)
+        if self.top.store.read(path) != text:            # generated: in place, never versioned
+            self.top.store.mkdir(S.REPORT_DIR)
+            self.top.store.write(path, text)
+        held = sum(1 for rec in rep["projects"].values() if S.alone(rec["findings"]))
+        self.note(f"checked {len(rep['projects']) + len(rep['clean'])} repositories on {self.safety_machine}: "
+                  f"{held} hold work that is on this machine only")
+
+    def safety_items(self, by: dict, items: dict, reports: list, now) -> None:
+        """One item for a project and a machine, in that project's agenda (the top level's when the
+        project has no folder): raised once, its importance raised once, settled when the machine's
+        report says the work is safe. Only items this back end raised are touched."""
+        book = self.work / SAFETY_ITEMS                  # title -> when it was raised
+        raised_at = S.load_state(book)
+        before, raised = dict(raised_at), 0
+        for rep in reports:
+            m = rep["machine"]
+            quiet = S.hours_since(rep["checked"], now) > S.QUIET_HOURS
+            for f in sorted(set(rep["projects"]) | set(rep["clean"])):
+                mine = S.alone(rep["projects"].get(f, {}).get("findings", []))
+                name = f if f in by and f != "top" else "top"
+                title = S.item_title(f, m)
+                own = [it for it in items.get(name, []) if it.title == title and S.RAISE_MARK in it.body]
+                current = next((it for it in own if it.is_open), None)
+                key = f"{name}|{title}"
+                tag = sha(f + min((x["seen"] for x in mine), default=""))[:6]
+                if current is not None:
+                    check = f'"{S.item_title(f, m).split(":")[0]}"'
+                    if not mine:
+                        self.safety_file(name, by[name], f"{now:%Y-%m-%d}-{S.SAFE_MARK}-{m}-{sha(f)[:6]}", "note",
+                                         f"The work in {f} on {m} is safe",
+                                         f'settle {current.id} {check} outcome="the check on {m} of '
+                                         f'{S.when_words(rep["checked"], now)} found nothing in {f} that is on that '
+                                         f'machine only"')
+                        raised_at.pop(key, None)
+                        continue
+                    seen_for = max(S.hours_since(x["seen"], now) for x in mine)
+                    if seen_for >= self.critical_after and current.importance > 1 and S.RISE_MARK not in current.body:
+                        self.safety_file(name, by[name], f"{now:%Y-%m-%d}-{S.RISE_MARK}-{m}-{sha(f)[:6]}", "note",
+                                         f"The work in {f} on {m} is still not safe",
+                                         f"set {current.id} {check} importance=1")
+                    if self.remind and not quiet:
+                        made = re.search(r"^- (\d{4}-\d\d-\d\d):", current.body, re.M)   # its first log line
+                        since = raised_at.get(key) or (f"{made.group(1)}T12:00:00+00:00" if made else "")
+                        self.safety_remind(name, current.id, int(S.hours_since(since, now) // self.remind),
+                                           f"{f} on {m}: {S.describe(mine)}")
+                    continue
+                if not mine or raised >= S.RAISE_PER_PASS:
+                    continue
+                closed = max((it for it in own if not it.is_open), key=lambda it: (closed_on(it), it.num), default=None)
+                # "leave it" sticks: after the person closed the item with the work still there, only
+                # something first seen after that day counts. An item the check settled closed on nothing.
+                after = closed_on(closed) if closed is not None and S.SAFE_MARK not in closed.body else ""
+                fresh = [x for x in mine if S.day(x["seen"]) > after]
+                if not fresh or max(S.hours_since(x["seen"], now) for x in fresh) < self.item_after:
+                    continue
+                if S.parse_time(raised_at.get(key)) and S.hours_since(raised_at.get(key), now) < 24:
+                    continue                             # raised, and not seen yet (a repository-homed project)
+                found = rep["projects"][f]["findings"]
+                ch = R.render_change("new-item", None, None, None, S.item_body(f, m, found, self.human),
+                                     kind="decision", importance="2", title=title, project=f if name == "top" else "")
+                out = self.safety_file(name, by[name], f"{now:%Y-%m-%d}-{S.RAISE_MARK}-{m}-{tag}", "decision", title, ch)
+                raised_at[key] = S.iso(now)
+                raised += 1
+                self.note(f"{name}: raised \"{title}\"")
+                if out is not None and out.minted:
+                    self.unsafe_asked[(f, m)] = f"{'top level' if name == 'top' else name} {out.minted[0]}"
+                    if self.remind:
+                        self.safety_remind(name, out.minted[0], 0, f"{f} on {m}: {S.describe(mine)}")
+        if raised_at != before:
+            try:
+                S.save_state(book, raised_at)
+            except OSError:
+                pass
+
+    def safety_remind(self, name: str, wid: str, n: int, what: str) -> None:
+        """The item's reminder for its n-th `remind_hours` since it was raised: a new thing to notify
+        each time, sent once (notify)."""
+        self.unsafe_push.append((f"unsafe:{name}:{wid}:{n}", name, wid, "top level" if name == "top" else name, what))
+
+    def safety_file(self, name: str, unit: Unit, rid: str, rtype: str, topic: str, change: str) -> Outcome | None:
+        """A return of the back end's own, with an id made from the day, the machine and the act, so a
+        retried pass files the same one and it is applied once. A repository-homed project gets it in
+        its inbox in the folder, like every other change there (the next pass applies and pushes it)."""
+        text = R.render_return(name, rid, "the back end", rtype, topic, [change])
+        if name in self.repos:
+            cu = Unit(SubStore(self.cloud, f"projects/{name}/collab-kit"), name, home="repo")
+            if not any(cu.store.exists(f"{d}/{rid}.md") for d in (RETURNS, APPLIED, FAILED)):
+                cu.store.mkdir(RETURNS)
+                cu.store.write(f"{RETURNS}/{rid}.md", text)
+            return None
+        out = apply_return(unit, R.parse(text, f"{rid}.md"), None, top=self.top)
+        if out.status == "failed":
+            self.problem(f"{name}: the back end's own return {rid} was refused: {out.message}")
+        return out
 
     def work_watch(self, units) -> None:
         """Work that was sent and that no agent has started within `unstarted_minutes` (10), and work
@@ -761,7 +934,10 @@ class Pass:
         push it is, so a phone can tell them apart: `critical`, `blocked` (a critical item that names
         the item it blocks), or `status`. The engine sets it; it is never text from a file. Each is
         sent once; what a pass could not send (a cap, a failure) is sent by a later one; at most five
-        a pass and twenty an hour, critical items first. docs/notifications.md has examples."""
+        a pass and twenty an hour, critical items first. One thing is said again: an open item about
+        work that is not safe yet (section 33) is a new thing every `remind_hours`, kind `unsafe`, so
+        it is sent once each time, inside the same caps, after critical items and before status lines.
+        docs/notifications.md has examples."""
         if not self.notify_cmd:
             raise ValueError("[notify] command must be a list of strings, e.g. [\"sh\", \"-c\", \"...\"]")
         state = self.work / "notified.json"
@@ -774,10 +950,11 @@ class Pass:
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             seen, times, had_status = None, [], False    # first run: remember what is there, send nothing
         now = {}                                         # key -> (title, message, reference, kind)
+        reminded = {(name, wid) for _key, name, wid, _where, _what in self.unsafe_push}
         for name, unit in units:
             where = "top level" if name == "top" else name
             for it in unit.items():
-                if it.is_open and it.importance <= 1:
+                if it.is_open and it.importance <= 1 and (name, it.id) not in reminded:   # its reminder says it
                     kind = "blocked" if it.blocks else "critical"
                     now[f"{name}:{it.id}"] = (f"Collab Kit: {kind} in {where}", it.title, f"{where} {it.id}", kind)
                 routine = name == "top" and K.card_of(it.title) is not None and it.work != "failed"
@@ -802,6 +979,8 @@ class Pass:
             where = "top level" if name == "top" else name
             now[f"work:{name}:{wid}:unstarted"] = (f"Collab Kit: nobody started work in {where}", title,
                                                    f"{where} {wid}", "unstarted")
+        for key, name, wid, where, what in self.unsafe_push:   # work on one machine only: again each remind_hours
+            now[key] = (f"Collab Kit: work not safe yet in {where}", what, f"{where} {wid}", "unsafe")
         clock = time.time()
         if seen is None:
             seen = {k: clock for k in now}
@@ -811,7 +990,8 @@ class Pass:
                 seen.update({k: clock for k in now if k.startswith("status:")})
         times = [x for x in times if x > time.time() - 3600]
         try:
-            for key in sorted(set(now) - set(seen), key=lambda k: (k.startswith("status:"), k))[: self.NOTIFY_PER_PASS]:
+            order = lambda k: (2 if k.startswith("status:") else 1 if k.startswith("unsafe:") else 0, k)   # noqa: E731
+            for key in sorted(set(now) - set(seen), key=order)[: self.NOTIFY_PER_PASS]:
                 if len(times) >= self.NOTIFY_PER_HOUR:
                     self.note("push: the hourly limit is reached; the rest wait for a later pass")
                     break

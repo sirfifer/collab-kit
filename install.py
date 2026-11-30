@@ -502,9 +502,12 @@ def cmd_machine(a):
     inst = _v05()
     plan = inst.install_machine(cloud_root=a.cloud_root, human=a.human, kit_source=a.kit_source,
                                 user_hooks=a.user_hooks, python=a.python, dry=a.dry_run,
-                                rclone=a.rclone, rclone_config=a.rclone_config)
+                                rclone=a.rclone, rclone_config=a.rclone_config, safety_name=a.safety_name,
+                                safety_roots=a.safety_root, safety_fetch=True if a.safety_fetch else None)
     print(f"machine{' (dry run)' if a.dry_run else ''}:")
     plan.show()
+    if plan.refused:
+        return 2
     if not a.dry_run:
         print("next: put the kit into a repository with install.py project <repo> --about \"...\" --spoken \"...\"; "
               "a back end: docs/setup.md")
@@ -610,6 +613,10 @@ def main(argv=None):
     m.add_argument("--python", default="python3")
     m.add_argument("--rclone", help="with an rclone cloud root: the pinned rclone binary (if not on PATH)")
     m.add_argument("--rclone-config", help="with an rclone cloud root: its own rclone config file")
+    m.add_argument("--safety-name", help="report the work this machine holds that is on no other disk, under this "
+                                         "name (lowercase letters, digits, hyphens); needs --safety-root")
+    m.add_argument("--safety-root", action="append", help="a folder that holds project repositories (repeatable)")
+    m.add_argument("--safety-fetch", action="store_true", help="the report may run `git fetch` in each repository")
     m.add_argument("--dry-run", action="store_true")
     m.set_defaults(fn=cmd_machine)
     t = sub.add_parser("top", help="0.5: create the top level of a Collab Kit folder, or bring its start file current "

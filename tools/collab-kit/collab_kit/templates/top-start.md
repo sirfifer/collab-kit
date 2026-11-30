@@ -305,6 +305,18 @@ project = ""             # a project folder name, if it is about one
   where it came from), and `settle` the old item with outcome "moved to <project> W-NNN".
 - **Pushes to GitHub** happen only with {{human}}'s yes in a conversation: record it in that
   project's inbox as `push-request repo=<name> approval="<{{human}}'s words>"`.
+- **Work that is not safe yet.** Where a machine is set up to report it, the front page has a
+  block with that name: work that is on one machine and in no remote (commits that are not
+  pushed, branches, changes left uncommitted), by project and machine. Say it when the talk turns
+  to one of those projects, and when {{human}} asks what is not pushed or not merged. Work that
+  stays that way for a day is also an item in its project, "Work in <project> that is only on
+  <machine>: push, merge, or drop" (critical after three days). Ask {{human}} which, and record
+  the answer on that item, in their words: a `log` in that project's inbox (and a yes to a push
+  as a `push-request` too, above). Do not settle it: the back end settles it when the work is
+  safe. If {{human}} says to leave the work where it is, settle the item with their words; it is
+  not raised again for that work. **Nothing pushes, merges or deletes because {{human}} said yes:
+  never say that it was done, or that it will be.** Say that the answer is recorded for whoever
+  works on that machine next.
 
 ## Starting a project
 

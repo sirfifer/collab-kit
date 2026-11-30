@@ -238,6 +238,13 @@ page describes the main branch, and [CHANGELOG.md](CHANGELOG.md) says what is no
   back end's machine (tested against a stand-in for GitHub, not yet with a real account).
 - A notification from outside when the back end stops, if you set one up (written and tested; the
   author has not turned it on yet).
+- Being told about work that is not safe yet, if you turn it on: commits that are not pushed,
+  branches that are on one machine and in no remote, changes left uncommitted. The agenda's front
+  page lists them by project and machine, a session's brief says what its checkout lacks or holds
+  alone, and work that stays that way for a day becomes one agenda item, with a reminder a day,
+  until it is safe. It only reports: nothing is pushed, merged or deleted. New on 2026-11-29: tested
+  with throwaway repositories, not yet turned on for a real machine
+  ([DESIGN-0.5.md](DESIGN-0.5.md), section 33).
 
 **Not yet**
 

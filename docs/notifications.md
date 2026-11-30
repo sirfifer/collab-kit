@@ -16,6 +16,17 @@ command = ["sh", "-c", "<one command; see below>"]
 status = false     # true: also one push for each new status line
 ```
 
+**The one thing that is said again.** Everything else is pushed once. With `[safety]` set in
+`backend.toml` (DESIGN-0.5 section 33), work that stays on one machine and in no remote for a day
+gets an agenda item, "Work in `<project>` that is only on `<machine>`: push, merge, or drop". That
+item is pushed when it is raised and again every `remind_hours` (24) while it is open, with
+`COLLAB_KIT_KIND=unsafe`, the title `Collab Kit: work not safe yet in <project>` and, as the message,
+what was found. The reminders stop when the back end settles the item (the work is safe), when you
+settle or drop it yourself, when the machine has not reported for 36 hours, or with
+`remind_hours = 0`. They count towards the same limits as every other push (five a pass, twenty an
+hour), after critical items and before status lines. The day the item becomes critical its reminder
+is the critical push: one push, not two.
+
 **Status lines, when you want to hear that work finished.** Agents report where things stand with
 `ck status` ("the ablation finished: 3 of 4 runs beat the baseline"). With `status = true`, each new
 status line in any project sends one push, through the same command and under the same limits,
@@ -31,7 +42,7 @@ The command gets four environment variables, and nothing on its command line:
 | `COLLAB_KIT_TITLE` | `Collab Kit: critical in newsletter` (a question that blocks work: `Collab Kit: blocked in newsletter`; a status line: `Collab Kit: status in newsletter`) |
 | `COLLAB_KIT_MESSAGE` | the item's title, or the status line's heading (outside text: it may be anything a return wrote) |
 | `COLLAB_KIT_ITEM` | `newsletter W-012` (a status line: `newsletter status 2026-12-01 09:15 UTC`) |
-| `COLLAB_KIT_KIND` | which kind of push this is: `critical`, `blocked`, or `status`; and for work sent to an agent, `unstarted` (nobody took it in time), `started`, `finished`, `failed` (`blocked` here too) |
+| `COLLAB_KIT_KIND` | which kind of push this is: `critical`, `blocked`, or `status`; for work sent to an agent, `unstarted` (nobody took it in time), `started`, `finished`, `failed` (`blocked` here too); and `unsafe`, a reminder about work that is on one machine only (below) |
 
 `COLLAB_KIT_KIND` lets a phone tell the pushes apart. It is one of a few fixed words, set by the back
 end and never taken from a file. The three below, and for work sent to an agent `unstarted`, `started`,

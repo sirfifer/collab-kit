@@ -23,6 +23,7 @@ collab-kit/                        in your cloud drive
     project-cards/<folder>.md      a project's vision, story, timeline
     status.md                      what work outside conversations did
     repositories.md                every name already taken (generated)
+    work-not-safe/<machine>.json   what one machine holds that is not pushed (generated; optional)
   _returns/                        the top-level inbox
     2026-12-01-0915-conference.md       a return, waiting
     applied/                       applied returns, each with its ledger

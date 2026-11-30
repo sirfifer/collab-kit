@@ -6,8 +6,11 @@ its knowledge). Keeping that folder current is part of every task here, not a se
 command is `tools/collab-kit/ck` (from another folder, use its full path; the brief shows it).
 
 1. **Start from the brief.** A hook shows the Collab Kit brief at session start: what waits in the
-   inbox, what is due, critical, or in progress, recent status, other unmerged work. If you did not get one,
-   run `tools/collab-kit/ck brief`. Before you plan, look for anything your task overlaps and read
+   inbox, what is due, critical, or in progress, recent status, other unmerged work, and what this
+   checkout lacks or holds alone. If you did not get one, run `tools/collab-kit/ck brief`. If it
+   says this checkout is behind its remote, pull before you start, or say why not; if it says work
+   here, or on another machine, is not pushed, tell {{human}} before building on anything that
+   should have been based on it (`ck safety` lists it; a push needs {{human}}'s go-ahead). Before you plan, look for anything your task overlaps and read
    it first (`ck show W-012`, `ck show <return>`), so nothing decided or under way is redone or
    contradicted. If your task contradicts a settled item, ask {{human}} before going on.
 2. **Questions and decisions go to {{human}}.** If {{human}} is in this session, ask. If not, or if

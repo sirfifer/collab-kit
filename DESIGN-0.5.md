@@ -1650,8 +1650,9 @@ origin). The 61 cards in the folder on 2026-11-26 were written by hand, by one s
 - **Work pushed elsewhere counts.** Commits on origin's branches, as this machine last fetched them,
   count when origin belongs to one of `[cards] owners` (backend.toml and dispatch.toml), leaving out
   dependabot and renovate branches. A clone of a
-  third-party repository counts only its local branches, as before. The kit never fetches: it reads
-  what is there, and on the Studio the clones are already fetched daily.
+  third-party repository counts only its local branches, as before. The card measure never fetches:
+  it reads what is there, and on the Studio the clones are already fetched daily. (The one place the
+  kit fetches is the check of section 33, and only where a person sets `fetch = true`.)
 - **A row can name its card.** Two folders whose names differ only in case (`Garden` and `garden`)
   cannot both have a card on a Mac (the file system ignores case), so one has a card under another
   name (`Garden-notes`). A row says so in its own words: "its card is `name`", and the measure and the
@@ -1742,6 +1743,194 @@ C-30 are not walked.
 with a folder, not one that names none or a project without a folder, and drops it when settled),
 `tests/test_project.py` (the brief and `ck` say a missing folder, and say an unreachable one as
 before).
+
+### 33. Work that is not safe yet (2026-11-29; agenda W-077, parts 1 to 3)
+
+**What was found.** Richard, 2026-11-29: finished work is lost from view. A session the dispatcher
+finishes leaves its commits on a local branch in a worktree on the back end's machine; nothing
+merges it, pushes it or watches it afterwards, and later work starts somewhere else that is not
+based on it. "Needing permission is fine", but the need must be said in several places (an agenda
+item, a push to the phone), and whoever is working, on the laptop too, must be told about work that
+is not pushed. A survey of his two machines that day found, with nothing in the kit saying so: three
+projects' main branches not pushed (31, 3 and 11 commits), one diverged from its remote, one
+repository with no remote, a clone on the back end's machine 187 commits behind, 15 working branches
+on the laptop (109 commits) on no other disk, and a dispatcher session's five commits that had sat
+on a local branch for four days. Every piece did what it was written to do: the dispatcher never
+pushes or merges (section 27), the card measure reads only the back end's machine (section 30), the
+brief lists the unmerged branches of the last two weeks in the one checkout it is in, and a
+notification is sent once.
+
+**Decided: three things, and they only report.** The kit finds such work on each machine, says it
+in one place, and says it again until it is safe. Nothing here merges, pushes, deletes or rewrites
+anything in a project's repository: doing those on a spoken yes is agenda W-015 and is not part of
+this. It is off until a person turns it on for their own machines (CLAUDE.md, rule 9).
+
+**1. The check** (`engine/collab_kit/safety.py`). For each project of the catalog (the first table
+of `knowledge/projects.md`) it looks at the repository of that name under the machine's roots, found
+the way the card measure finds it (`cards.find_repo`, section 31), and notes:
+
+| Kind | What it means | On this disk only? |
+|---|---|---|
+| `no-remote` | the repository has no remote at all | yes |
+| `unpushed` | the main branch has commits its remote does not have | yes, unless another branch of the remote has them |
+| `diverged` | the main branch and its remote each have commits the other lacks | the same |
+| `behind` | the main branch lacks commits its remote has: pull before work starts there | no |
+| `branch` | another branch has commits that are in no remote and not in main | yes |
+| `unmerged` | another branch is on a remote, and its work is not in main | no |
+| `uncommitted` | tracked files changed and left uncommitted for more than a day, in the checkout or any of its worktrees | yes |
+
+"Main" is the local `main`, `master` or `trunk`; its remote is its upstream, else the branch of
+that name on `origin`. A commit counts as on a remote when any remote branch this machine knows of
+holds it (`git rev-list <branch> --not --remotes`), so a commit pushed on any branch is never said
+to be on one disk. A branch named `ck/W-...` is marked as a dispatcher session's, with its item.
+Every finding carries two times: `since`, the work's own date (the oldest commit concerned, or the
+last change to an uncommitted file), and `seen`, when this machine's check first found it.
+
+- **Read only.** The check runs `git` to read, with the settings that make git run other programs
+  turned off for its calls (the file-system monitor, external diff and text conversion, the `ext`
+  transport) and without taking the locks a live session's `git status` shares
+  (`GIT_OPTIONAL_LOCKS=0`). It writes no object: the tests count the files of a repository's `.git`
+  before and after.
+- **Fetching is a setting.** By default the check reads what is there, as the card measure does, and
+  says how long ago the repository was last fetched. With `fetch = true` it first runs
+  `git fetch --quiet --no-tags --no-recurse-submodules <remote>` in each repository, the one
+  network call it makes: at most 20 seconds each and 90 seconds a run, no prompt, never pruning. A
+  repository that cannot be fetched is said on the page, and its other findings stand as read. A
+  fetch moves the repository's remote-tracking branches and nothing else.
+- **Work that reached main by another route is not said** (the first design question). A branch is
+  left out when its work is already in the local main or in main's remote, judged three ways, all
+  read only: by ancestry; every one of its commits has a commit of equal patch there (`git cherry`:
+  a rebase merge, a cherry-pick); or the branch taken as one change (the diff from where it left
+  main) equals one commit made there since, by patch id (a squash merge, also after main has moved
+  on over the same lines). `git merge-tree` and `git commit-tree` would answer more cases, and both
+  write objects into the repository, so neither is used. What this misses is a squash whose patch
+  differs from the branch's (the remote resolved a neighbouring change): that branch is said, and
+  the person's "leave it" sticks (below).
+- **Scratch and real work** (the second question). No branch is scratch by its name. A `wt/` branch
+  is scratch once its work is in main, and then the check says nothing about it: clearing merged
+  branches away is not its job. While it holds a commit that is in no remote, it is real work
+  whatever it is called. A branch with no commit of its own is never said.
+- **Bounded.** At most 60 branches (the most recently committed first) and 40 worktrees of a
+  repository are looked at, and a run stops starting repositories after 150 seconds: the ones it did
+  not reach keep what the last run found, with that run's time, and are looked at first next time.
+
+**2. Where a machine's findings are kept** (the fourth question). One file for each machine, at the
+top level: `knowledge/work-not-safe/<machine>.json`, holding the time of the check, each project with
+its findings, and the projects found with nothing. It is the top level's because a machine's report
+is about several projects (section 32). The machine's name is a setting (`machine`), lowercase
+letters, digits and hyphens: a host name can change with the network, and one laptop must not become
+several machines.
+
+- **On the back end's machine** it is a step of the full pass, with a `[safety]` table in
+  `backend.toml`, at most every `every_minutes` (30): a pass made sooner shows what the last check
+  found. On a quiet folder that is once a sweep (60 minutes), and the kit makes no extra pass for
+  it. The back end is the one writer, so it writes its own file in place.
+- **On a machine with no back end** (a laptop) the same check is the command `ck safety report`,
+  with a `[safety]` table in that machine's `config.toml` (`machine`, `roots`, `fetch`). Its
+  findings reach the folder through the one writer: a return to the top level's inbox carrying the
+  file as a `knowledge` change, filed only when the findings changed or the last one is 12 hours
+  old (each return costs a pass, a ledger and a kept version). Where no back end has ever run it is
+  applied at once, as `ck` does at level 1. When the folder cannot be reached the findings stay on
+  the machine and are filed by a later run.
+- **What runs it on a laptop.** The kit's own session hooks: when the table is there, the
+  session-start and end-of-turn hooks start `ck safety report` in the background, at most every 30
+  minutes, and wait for nothing. Work on a laptop is made while sessions run on it, and a hook reads
+  the folder with the rights the session already has; a scheduled job on a Mac may not read a Drive
+  for desktop folder without a grant (`schedule.py`). The kit installs no scheduled job for this. A
+  person who wants one schedules the same command themselves.
+- **A machine that has gone quiet.** Its file stays, and so do its findings and items: the work is
+  still on that machine as far as anyone knows. The page says when each machine last reported, and
+  after 36 hours says so in words ("has not reported since ...; what it holds may have changed").
+  Reminders about that machine's work stop until it reports again (the one push an item gets when
+  it becomes critical still goes out); its items stay open and are raised in every conversation.
+- **A report is folder text.** Any conversation can write a return, so a report from another machine
+  is data: it is parsed strictly (names by pattern, kinds from the list, counts as numbers, times as
+  times, branch names reduced to a safe set of characters), nothing from it reaches a command line,
+  and all it can cause is a line on the page and the one fixed-form item below, raised or settled.
+
+**3. One place says it.** The front page gets "Work that is not safe yet", after "Work sent to
+agents": one line for each project and machine that holds work on that disk only, the oldest first
+(by `since`), at most eight lines; then, each in one sentence, the checkouts that are behind their
+remote, the count of branches pushed and not merged, when each machine last reported, and anything
+that could not be checked. Without a back end the page is rebuilt from the same files.
+
+The session brief says what this checkout lacks or holds alone (the fifth question: what is cheap at
+session start). It never fetches and never looks at every branch: it asks git four things about the
+checkout it is in (is there a remote; main ahead of and behind its remote, as last fetched; the
+commits of the current branch that are in no remote), and reads the machines' files from the folder
+it has already opened. So it can say "main here is 8 commits behind `origin/main`, as last fetched 3
+hours ago: pull before you start", "14 commits on main here are not pushed", and "`studio` holds a
+branch of this project that is on no remote". Behind is said in the brief's own words, above the
+fence; everything that names a branch is inside it. `ck safety` in a project runs the whole check
+for that one repository, now, and prints it with what the other machines reported.
+
+**4. It is said until it is done.** With `[safety]` in `backend.toml`, every full pass compares the
+machines' files with the agendas:
+
+- **One item for a project and a machine.** Fifteen branches of one project on one laptop are one
+  question, not fifteen. When something on that disk only has been seen for `item_after_hours` (24),
+  the back end raises one item of kind `decision`, importance 2, titled "Work in `<project>` that is
+  only on `<machine>`: push, merge, or drop", saying what was found. At most five are raised in a
+  pass. The clock is `seen`, not the work's own date: on the day the check is turned on, old work is
+  on the page at once and becomes an item a day later, not a flood of critical items in one pass.
+- **Where it lives** (section 32). It is about one project, so it goes to that project's agenda. A
+  project with no folder in the Collab Kit folder gets it at the top level, with its `project`
+  field naming the project: there is nowhere else, and no item is filed as if it were another
+  project's. For a project whose home is its repository it travels as a return in that project's
+  inbox, like every other change there.
+- **Its importance rises once.** When the oldest thing has been seen for `critical_after_hours`
+  (72), the back end sets the item to importance 1, one time. If the person lowers it afterwards it
+  stays where they put it.
+- **A reminder a day.** With `[notify]` set, the item is pushed when it is raised and again every
+  `remind_hours` (24) while it is open, with `COLLAB_KIT_KIND=unsafe` (with `remind_hours = 0` it
+  gets only the one push every critical item gets). `notify` still sends each
+  thing once: a reminder is a new thing each day, so it inherits the caps (five a pass, twenty an
+  hour) and the retry. Reminders go after critical items and before status lines, and the day an
+  item becomes critical its reminder stands for the critical push: one push, not two.
+- **It settles itself.** When the machine's file says the project holds nothing on that disk only,
+  the back end settles the item, saying when the check found it safe. It settles only items it
+  raised itself (the title's form, and its own return in the item's log).
+- **"Leave it" sticks.** If the person settles or drops the item while the work is still there (a
+  repository that is meant to have no remote, a branch they want kept as it is), no new item is
+  raised for what was already there: only something first seen after that day counts towards a new
+  one. A thing that became safe and is unsafe again is new. The page keeps saying all of it.
+- **Never two items for the same thing.** An open item with that title is the item; a retried pass
+  files the same return (its id is made from the day, the machine and the act), which is applied
+  once; and nothing is raised for a title raised in the last day and not yet seen (a
+  repository-homed project's item appears a pass later).
+
+**Thresholds** (the third question). Settings, in `[safety]` of `backend.toml`: `every_minutes`
+(30), `fetch` (false), `item_after_hours` (24), `critical_after_hours` (72), `remind_hours` (24; 0
+sends no reminders), `machine`, and `roots` (default: `local_roots`). Fixed, because nobody has
+needed them changed: a day for uncommitted changes, 36 hours for a quiet machine, 12 hours between a
+laptop's unchanged reports, and the bounds above.
+
+**What the item does not promise.** It asks; it does not act. The person's answer is logged on the
+item by the conversation, and whoever works on that machine next carries it out, with the person's
+go-ahead for a push as before. The start files say so: no wording suggests that a spoken yes pushes
+anything.
+
+**Not built, and why.**
+
+- Acting on the answer: the tests, a fast-forward merge and the push on a spoken yes, and pushing a
+  finished agent branch by itself (W-077 part 4, agenda W-015). It needs the git identity of
+  dispatcher sessions settled first (agenda W-075).
+- A second way to reach the phone (W-077 part 5). The `[notify]` command can already run two.
+- A scheduled job for a laptop from the installer. The hooks need no new permission; a job on a Mac
+  that reads a Drive for desktop folder needs a grant only the person can give.
+- Proving from the back end's machine that a laptop's work became safe (seeing its commits on the
+  remote). A laptop's item settles when the laptop reports again.
+- Repositories that are not in the catalog, and commits on no branch (a detached worktree).
+- The laptop's hooks were tested with a stand-in process, and the fetch against a local remote: not
+  tried live on a second machine, and capability C-31 is not walked.
+
+**Tests:** `tests/test_safety.py`, with throwaway repositories and bare remotes in temporary
+folders: each kind of finding; a branch merged by squash, by rebase and by cherry-pick is not said,
+and one more commit on top is; the check leaves a repository's `.git` as it was; a fetch that fails
+is said and stops nothing; a laptop's report travels as a return and is applied; a forged report is
+reduced to what the pattern allows; the page and the brief; the item raised once and after a day,
+its importance rising once, the daily reminder within the caps, the item settling itself, "leave
+it" sticking, and a project without a folder.
 
 ## Out of scope for 0.5
 

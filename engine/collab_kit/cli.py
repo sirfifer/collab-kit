@@ -19,6 +19,11 @@ In a project (from anywhere inside the repository, or by its full path from any 
     ck inbox                           returns waiting to be applied
     ck knowledge [path] [--from-file F]
                                        list the knowledge folder, read one file, or replace it
+    ck safety [--fetch]                what this repository holds that is not pushed, not merged, or on this
+                                       machine only, and what other machines reported for it (reads; no change)
+    ck safety report [--fetch] [--dry-run]
+                                       a machine with no back end: check every project repository under the
+                                       machine's [safety] roots and file the findings to the Collab Kit folder
     ck version                         the kit's version here
     ck doctor                          every check, and the command that fixes each failure (exit 1 if any)
     ck apply                           where no back end runs (level 1): apply this project's waiting returns
@@ -360,6 +365,36 @@ def cmd_knowledge(a):
     print(fenced(f"{p.name} knowledge", "\n".join(walk("")) or "(empty)"))
 
 
+def cmd_safety(a):
+    """Work that is not safe yet (DESIGN-0.5 section 33). In a project: check its repository now and
+    print what was found, with what other machines reported for it. `report`: the whole machine, filed
+    to the Collab Kit folder. It only reads: nothing is pushed, merged or deleted."""
+    from . import safety as S
+    from .text import fenced, utcnow
+    if a.action == "report":
+        return S.report(fetch=True if a.fetch else None, dry=a.dry_run)
+    p = _project()
+    now = utcnow()
+    rec = S.check_repo(p.root, now=now, fetch=a.fetch)
+    out = S.lines(rec) or ["nothing: its work is on a remote and in the main branch"]
+    if rec["fetched"]:
+        out.append(f"(its remote as last fetched {S.ago(rec['fetched'], now)}"
+                   + ("" if a.fetch else "; `ck safety --fetch` fetches first") + ")")
+    mine = S.local_machine(p.machine)
+    try:
+        reports = S.read_reports(p.cloud())[0] if p.cloud() else []
+    except Exception:                                # noqa: BLE001 (the folder is slow or gone: this checkout still counts)
+        reports = []
+    for rep in reports:
+        other = rep["projects"].get(p.name)
+        if other and rep["machine"] != mine:
+            out.append(f"{rep['machine']}, as of {S.when_words(rep['checked'], now)}:")
+            out += ["  " + ln for ln in S.lines(other)]
+    print(f"Work in {p.name} that is not safe yet (this repository, checked now; nothing was changed):")
+    print(fenced(f"{p.name} work not safe yet", "\n".join(out)))
+    return 0
+
+
 def cmd_version(a):
     print(f"Collab Kit {kit_version()}")
 
@@ -430,6 +465,17 @@ def cmd_doctor(a):
             fixes.append(f"the back end's heartbeat is stale ({be['quiet_minutes']} minutes; it checks every minute): it is "
                          "down or cannot reach the folder. Look at its machine (its log, `launchctl list | grep collab`, "
                          "rclone's sign-in) or tell the person; returns wait, and get no item numbers, until it runs")
+        from . import safety as S
+        sf = S.laptop_settings(m)
+        if S.backend_reports_here():
+            print("Work not safe yet: the back end on this machine checks and reports ([safety] in backend.toml)")
+        elif sf:
+            last = S.load_state(C.state_dir() / S.STATE).get("last_run") or "never"
+            print(f"Work not safe yet: this machine reports as '{sf['machine']}' (session hooks run `ck safety report`, "
+                  f"at most every {sf['every']} minutes; last run {str(last)[:16].replace('T', ' ')})")
+        else:
+            print("Work not safe yet: this machine does not report (no [safety] table in its config; "
+                  "`ck safety` still checks this repository)")
         k = p.kit_status()
         print(f"Kit: {k['here']} here; newest known {k['newest'] or 'unknown'}"
               f"{' (UPGRADE AVAILABLE: ' + k['source'] + ')' if k['behind'] else ''}")
@@ -604,6 +650,15 @@ def main(argv=None) -> int:
     s.set_defaults(fn=cmd_show)
     sub.add_parser("inbox").set_defaults(fn=cmd_inbox)
     sub.add_parser("version").set_defaults(fn=cmd_version)
+    s = sub.add_parser("safety", help="work that is not pushed, not merged, or on this machine only (reads only)",
+                       description="With no action: check this project's repository now and print what was found. "
+                                   "`report`: check every project repository under this machine's [safety] roots "
+                                   "and file the findings to the Collab Kit folder (a machine with no back end). "
+                                   "Nothing is pushed, merged or deleted.")
+    s.add_argument("action", nargs="?", choices=["report"])
+    s.add_argument("--fetch", action="store_true", help="`git fetch` each repository's remote first")
+    s.add_argument("--dry-run", action="store_true", help="with report: check, and file nothing")
+    s.set_defaults(fn=cmd_safety)
     sub.add_parser("doctor").set_defaults(fn=cmd_doctor)
     s = sub.add_parser("hook")
     s.add_argument("event", choices=["session-start", "stop", "touch"])

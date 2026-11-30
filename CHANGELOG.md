@@ -2,6 +2,40 @@
 
 ## Not yet released
 
+**Work that is not safe yet (DESIGN-0.5 section 33).** A survey of the author's two machines on
+2026-11-29 found three projects' main branches not pushed, one diverged from its remote, one
+repository with no remote, a clone 187 commits behind, 15 working branches on a laptop that were on
+no other disk, and a dispatcher session's commits that had sat on a local branch for four days.
+Nothing in the kit said any of it. Now the kit finds such work, says it in one place, and says it
+again until it is safe. It only reports: nothing is pushed, merged, deleted or rewritten. Off until
+a person turns it on for their own machines.
+
+- **The check** (`engine/collab_kit/safety.py`). For each project's repository on a machine:
+  commits on the main branch that its remote lacks, main behind or diverged, branches whose commits
+  are in no remote, branches on a remote and not merged, tracked changes left uncommitted for a day
+  (in every worktree), and no remote at all. A branch whose work reached main by a squash, a rebase
+  or a cherry-pick is not said (judged by patch, never by writing an object). `git fetch` is a
+  setting (`fetch = true`), bounded in time, and a repository that cannot be fetched is said.
+- **On the back end's machine**, a `[safety]` table in `backend.toml` makes it a step of the full
+  pass, at most every 30 minutes. **On a machine with no back end**, a `[safety]` table in its
+  `config.toml` (`install.py machine --safety-name <name> --safety-root <folder>`) makes the session
+  hooks run `ck safety report` in the background; the findings reach the folder as a return. Each
+  machine's report is `knowledge/work-not-safe/<machine>.json` at the top level.
+- **One place says it.** The front page has "Work that is not safe yet", by project and machine,
+  the oldest first, at most eight lines, with when each machine last reported. A session's brief
+  says when its checkout's main is behind its remote ("pull before you start"), what here is not
+  pushed, and what another machine holds for the project. `ck safety` checks one repository in full.
+- **It is said until it is done.** Work on one disk only, seen for a day, gets one agenda item for
+  its project and machine ("push, merge, or drop"), in that project's agenda; after three days the
+  item becomes critical, once; with `[notify]` it is pushed when raised and once a day while open
+  (`COLLAB_KIT_KIND=unsafe`), inside the existing limits; the back end settles it when the work is
+  safe. If you settle or drop it yourself, it is not raised again for the same work.
+- The start file tells a conversation to say the block, ask, and record the answer on the item, and
+  never to say a push happened because of a spoken yes: acting on the answer (agenda W-015) is not
+  built. A folder gets the text with `install.py top <folder> --replace-start`; a project gets the
+  new line of its `CLAUDE.md` section with an upgrade.
+- Not tried on a second real machine yet; capability C-31 is not walked.
+
 **Fixed: the back end's clone on Windows.** A pass over a repository-homed project failed with
 "core.symlinks has multiple values" when git had already written that option into the clone (git on
 Windows does, when no system configuration sets it). The back end now replaces every value. Found

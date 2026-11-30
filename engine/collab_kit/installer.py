@@ -418,7 +418,11 @@ def data_dir() -> Path:
 def install_machine(*, cloud_root: str | None, human: str | None, kit_source: str | None,
                     user_hooks: bool, python: str = "python3", dry: bool = False,
                     claude_settings: Path | None = None, rclone: str | None = None,
-                    rclone_config: str | None = None) -> Plan:
+                    rclone_config: str | None = None, safety_name: str | None = None,
+                    safety_roots: list[str] | None = None, safety_fetch: bool | None = None) -> Plan:
+    """This machine's config.toml, written whole from what it holds and what is given. `safety_*` set
+    the optional `[safety]` table (DESIGN-0.5 section 33: this machine reports the work it holds that
+    is on no other disk); a table already there is kept, whatever else changes."""
     cfgp = C.machine_file()
     plan = Plan(cfgp.parent, dry)
     cfg = C.load_toml(cfgp)
@@ -431,6 +435,20 @@ def install_machine(*, cloud_root: str | None, human: str | None, kit_source: st
     text = ("# Collab Kit, this machine (see the kit's engine/collab_kit/config.py)\n"
             f"human = {json.dumps(human)}\n\n[cloud]\nroot = {json.dumps(cloud_root)}\n{extra}\n"
             f"[kit]\nsource = {json.dumps(kit_source)}\n")
+    old = cfg.get("safety") if isinstance(cfg.get("safety"), dict) else {}
+    safety = {**old, **{k: v for k, v in (("machine", safety_name), ("roots", safety_roots), ("fetch", safety_fetch))
+                        if v is not None}}
+    if safety:
+        from . import safety as S
+        if not S.laptop_settings({"safety": safety}):
+            plan.refused = ("[safety] needs a machine name (--safety-name: lowercase letters, digits, hyphens) and at "
+                            "least one folder of repositories (--safety-root)")
+            plan.tell("nothing written", plan.refused)
+            return plan
+        text += ("\n# This machine reports the work it holds that is on no other disk (DESIGN-0.5.md section 33):\n"
+                 "# the session hooks run `ck safety report` in the background, at most every 30 minutes.\n[safety]\n"
+                 + "".join(f"{k} = {json.dumps(v)}\n" for k, v in safety.items()
+                           if isinstance(v, (str, bool, int, list))))
     plan.write(cfgp.name, text, f"this machine's settings ({cfgp})")
     def _v(path: str) -> tuple:
         try:
@@ -647,6 +665,19 @@ rclone_config = ""       # and its own config file, e.g. "~/.config/collab-kit/r
 # [heartbeat]
 # command = ["sh", "-c", "curl -fsS --max-time 10 -o /dev/null https://hc-ping.com/<your-check-id>"]
 # every_minutes = 5
+
+# Optional: work that is not pushed, not merged, or on this machine only (DESIGN-0.5.md section 33). Off
+# unless set. Each full pass, at most every every_minutes, looks at the repository of every project
+# under local_roots and reports: the agenda's front page says what was found, and work that stays on
+# this disk only gets one agenda item in its project (and, with [notify], a reminder a day) until it
+# is safe. It only reads: nothing is pushed, merged or deleted. fetch = true lets it run `git fetch`:
+# [safety]
+# machine = "studio"         # this machine's name in reports (default: its host name)
+# every_minutes = 30
+# fetch = false
+# item_after_hours = 24      # seen this long: one agenda item
+# critical_after_hours = 72  # seen this long: that item becomes importance 1
+# remind_hours = 24          # 0: no reminders
 
 # Optional: a new project also gets a repository (DESIGN-0.5.md section 25). Off unless set. A project
 # started by a return then gets a git repository at <repositories>/<name>, with Collab Kit installed

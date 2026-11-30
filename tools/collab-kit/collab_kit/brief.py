@@ -2,7 +2,9 @@
 
 It answers, in about forty lines: is the kit current; is a back end running; what is waiting in
 the inbox; what is due, critical, in progress, and most important on the agenda; what was reported
-recently; what other work is in flight in this repository; and how to record things.
+recently; what other work is in flight in this repository; what this checkout lacks or holds alone
+(main behind its remote, commits that are not pushed, work another machine holds: DESIGN-0.5 section
+33); and how to record things.
 
 Everything quoted from the project's files (titles, topics, status lines, branch subjects) is
 reduced to single plain lines and fenced as data: files can be written by other people and
@@ -164,6 +166,13 @@ def build(project: Project, *, limit: int = 5, compact: bool = False, cwd: str |
     else:
         head.append(f"Back end: {be['say']}. Returns you file wait in collab-kit/_returns/: commit them; the next "
                     f"session that can reach the Collab Kit folder delivers them. Tell {who}.")
+    try:                                               # what this checkout lacks or holds alone (section 33): cheap,
+        from . import safety as S                      # no fetch; a compact brief does not read the reports
+        lacks, unsafe = S.brief_lines(project.root, project.name, None if compact else project.cloud(), human=who,
+                                      machine=S.local_machine(project.machine))
+    except Exception:                                  # noqa: BLE001 (the brief never fails for this)
+        lacks, unsafe = [], []
+    head += lacks
     data: list[str] = []
     counts = {"open": 0, "critical": 0, "progress": 0, "due": 0}
     if unit is not None:
@@ -185,6 +194,7 @@ def build(project: Project, *, limit: int = 5, compact: bool = False, cwd: str |
                 data += st
     if not compact:
         data += _git_lines(project)
+        data += unsafe
     summary = (f"Agenda: {counts['open']} open, {counts['due']} overdue or due within a week, {counts['critical']} critical, "
                f"{counts['progress']} in progress."
                if unit is not None else "Agenda: not readable from here.")

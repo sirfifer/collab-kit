@@ -15,6 +15,7 @@ tools/collab-kit/ck brief       # the same brief the session-start hook shows
 tools/collab-kit/ck items       # every open agenda item, most pressing first
 tools/collab-kit/ck show W-012  # one item in full: its context and log
 tools/collab-kit/ck inbox       # returns not yet applied
+tools/collab-kit/ck safety      # what this repository holds that is not pushed, not merged, or on this machine only
 ```
 
 Look for overlap with your task: an item in progress on the same thing, a decision already made, a

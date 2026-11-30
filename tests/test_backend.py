@@ -586,9 +586,13 @@ class BackEnd(unittest.TestCase):
         import tomllib
         from collab_kit.installer import BACKEND_TEMPLATE
         text = BACKEND_TEMPLATE.format(cloud='"x"', work='"y"', human='"Sam"')
-        on = ("# [notify]", "# [heartbeat]", "# command =", "# status =", "# every_minutes =")
+        on = ("# [notify]", "# [heartbeat]", "# command =", "# status =", "# every_minutes =",
+              "# [safety]", "# machine =", "# fetch =", "# item_after_hours =", "# critical_after_hours =", "# remind_hours =")
         lines = [ln[2:] if ln.startswith(on) else ln for ln in text.splitlines()]
         cfg = tomllib.loads("\n".join(lines))
+        self.assertEqual((cfg["safety"]["machine"], cfg["safety"]["every_minutes"], cfg["safety"]["remind_hours"]),
+                         ("studio", 30, 24))
+        self.assertIs(cfg["safety"]["fetch"], False)                     # the one network call: only when asked
         cmd = cfg["notify"]["command"]
         self.assertIn("--data-raw", cmd[-1])
         self.assertNotIn(" -d ", cmd[-1])

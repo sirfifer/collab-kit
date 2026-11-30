@@ -159,7 +159,8 @@ The back end is a scheduled job that runs the kit's scripts [9, 20, 22]:
 
 In a project's repository, the kit installs a hook, so every agent session starts with a brief
 [18]: what waits in the inbox, what is due, critical, or in progress, recent status, other unmerged
-work. The agent checks its task against that before planning. As it works:
+work, and what this checkout lacks or holds alone (main behind its remote, commits that are not
+pushed, work another machine holds). The agent checks its task against that before planning. As it works:
 
 - `ck status "..."` records where things stand, for the next conversation to hear.
 - `ck ask "..."` puts a question or a decision on your agenda, filed as normal. When the agent

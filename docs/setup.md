@@ -103,7 +103,8 @@ as well. The design of the build is in [DESIGN.md](../DESIGN.md); a finished sam
 Any session in that repository works with Collab Kit without being asked:
 
 - **A brief at the start of a session:** what waits in the inbox, what is in progress, due, and most
-  important on the agenda, recent status, other unmerged work, and whether a newer kit exists.
+  important on the agenda, recent status, other unmerged work, what this checkout lacks or holds
+  alone (main behind its remote, commits that are not pushed), and whether a newer kit exists.
 - **A Collab Kit section in `CLAUDE.md` and `AGENTS.md`:** check for overlap before planning;
   questions and decisions go to the person, or onto the agenda, as critical when the work cannot go
   on without the answer; record where things stand; change the agenda only through the kit's
@@ -150,6 +151,9 @@ through [rclone](rclone-intake.md), a separate program that talks to Google Driv
 rclone: it sees a file the moment a phone writes it, and macOS does not ask for permission to read
 the Drive folder. On a Mac that also has the synced folder, `watch = "<that folder>"` in
 `backend.toml` starts a pass the moment a file lands.
+
+Optional, and off until you add it: being told about work that is not pushed, not merged, or on one
+machine only (a `[safety]` table; [for-agents.md](for-agents.md), "Work that is not safe yet").
 
 Optional, and off until you add them ([notifications.md](notifications.md)): a notification on your
 phone when something critical appears, and a check from outside the machine that tells you when the

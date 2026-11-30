@@ -13,6 +13,10 @@
       For sessions started in a parent folder (e.g. ~/dev), where a project's own hooks never run:
       the first time the session touches a file inside a Collab Kit project, a short brief.
 
+On a machine set up to report its work that is not safe yet (a `[safety]` table in its config,
+DESIGN-0.5 section 33), session-start and stop also start `ck safety report` in the background, at
+most every 30 minutes, and wait for nothing (safety.kick).
+
 Hooks never fail loudly and never hang a session: the brief has a deadline (a cached one is shown
 if the folder is slow), and any error becomes one short line.
 """
@@ -233,3 +237,10 @@ def main(event: str) -> int:
         if event == "session-start":
             print(f"(Collab Kit: the session brief could not be built: {type(e).__name__}: {str(e)[:200]})")
         return 0
+    finally:
+        if event in ("session-start", "stop"):      # this machine's report, in the background, when it is due
+            try:
+                from .safety import kick
+                kick()
+            except BaseException:                   # noqa: BLE001
+                pass

@@ -143,7 +143,7 @@ From anywhere inside the repository, `tools/collab-kit/ck` (from another folder,
 
 | Command | What it does |
 |---|---|
-| `ck brief` | what the session-start hook shows: the inbox, what is critical, due, in progress, answers that arrived for items that waited, recent status, other unmerged work, whether a newer kit exists |
+| `ck brief` | what the session-start hook shows: the inbox, what is critical, due, in progress, answers that arrived for items that waited, recent status, other unmerged work, what this checkout lacks or holds alone (main behind its remote, commits not pushed, work another machine holds), whether a newer kit exists |
 | `ck ask "..." [--kind decision] [--importance 2] [--due 2026-12-01] [--why "..."]` | put a question or decision on the agenda |
 | `ck ask "..." --blocks W-012` | the same, when the work on W-012 cannot go on without the answer: filed as critical (importance 1), and linked to W-012 |
 | `ck wait W-015` or `ck wait <the id ck ask printed>` `[--timeout 60] [--every 60]` | wait until the item is settled (exit 0), dropped (3), or the time is up (4); 2: it cannot be told. Prints the answer as data. Run it in the background |
@@ -152,6 +152,8 @@ From anywhere inside the repository, `tools/collab-kit/ck` (from another folder,
 | `ck file <path>` | file a return written to a file |
 | `ck items [--all]`, `ck show W-004`, `ck inbox` | read the agenda, one item, the waiting returns |
 | `ck knowledge [path] [--from-file F]` | list knowledge, read one file, or replace it (as a return) |
+| `ck safety [--fetch]` | what this repository holds that is not pushed, not merged, or on this machine only, checked now, and what other machines reported for it. It only reads; `--fetch` runs `git fetch` first |
+| `ck safety report [--fetch] [--dry-run]` | a machine with no back end: check every project repository under the machine's `[safety]` roots and file the findings to the Collab Kit folder (the session hooks run it in the background when the machine's config has the table) |
 | `ck doctor` | every check, and the command that fixes each failure; exit 1 if anything needs fixing |
 | `ck apply` | level 1, a project homed in the Collab Kit folder: apply its waiting returns (with a back end, or in a repository-homed project, it applies nothing and says why) |
 | `ck version` | the kit's version in this repository |
@@ -217,6 +219,8 @@ runs from the kit's checkout, not from a project's copy.
    | `[notify] command` | optional push to a phone when a critical item appears ([notifications.md](notifications.md)); the person types their own keys |
    | `[notify] status` | `true`: also one push for each new status line (default `false`) |
    | `[heartbeat] command`, `every_minutes` | optional dead-man ping after a successful check, at most every 5 minutes, so a service outside the machine notices when the back end stops ([notifications.md](notifications.md)); the person creates the check and types its address |
+   | `[safety]` `machine`, `roots`, `every_minutes`, `fetch` | optional, off unless the table is there (DESIGN-0.5 section 33): on a full pass, at most every 30 minutes, look at the repository of every project under `roots` (default `local_roots`) and report work that is not pushed, not merged, or on this machine only, under the name `machine` (default: the host name). It only reads; `fetch = true` lets it run `git fetch` first, the one network call (20 seconds a repository, 90 a run) |
+   | `[safety]` `item_after_hours`, `critical_after_hours`, `remind_hours` | work on one disk only, seen for 24 hours: one agenda item in its project, "Work in `<project>` that is only on `<machine>`: push, merge, or drop"; seen for 72: that item becomes importance 1, once; with `[notify]`, a reminder every 24 hours while it is open (0: none). The back end settles the item when the machine's report says the work is safe |
    | `[new_projects] repositories` | optional, off unless set: a project started by a `new-project` return also gets a git repository at `<repositories>/<name>` on this machine (the kit installed, a README, one commit). The folder also counts as a root of taken names. Needs git |
    | `[new_projects] github_owner` | with `repositories`: also create `<owner>/<name>` on GitHub, **always private**, and push the first commit. Needs the `gh` command, signed in as an account that may create repositories there (`gh auth login`, the person's own step; [gh-intake.md](gh-intake.md)) |
    | `[new_projects] per_day` | at most this many repositories a day (default 3); the rest wait for the next day |
@@ -352,6 +356,25 @@ Read `<kit>/CHANGELOG.md` from the installed version up first: a release may nam
 - `wip/`: checkpoint notes; finished ones move to `wip/_done/`.
 - `_versions/`: older versions of files; `_backend/`: the back end's heartbeat and lease.
 - `projects/<name>/collab-kit/`: each project, shaped the same way.
+
+**Work that is not safe yet** (DESIGN-0.5 section 33). Off until a person turns it on, for each
+machine. On the back end's machine: a `[safety]` table in `backend.toml` (above). On a machine with
+no back end (a laptop): a `[safety]` table in that machine's `config.toml`, written by
+`python3 <kit>/install.py machine --safety-name <name> --safety-root <folder of repositories>`
+(add `--safety-fetch` to let it fetch); the kit's session hooks then run `ck safety report` in the
+background, at most every 30 minutes, and its findings reach the folder as a return to the top
+level's inbox. Each machine's report is `knowledge/work-not-safe/<machine>.json` at the top level;
+the front page's "Work that is not safe yet" is made from them. What it means for you in a session:
+
+- The brief says when this checkout's main branch is behind its remote: pull before you start, or
+  say why not. It also says what here is not pushed, and what another machine holds for this
+  project that is in no remote: do not start work that should have been based on it without
+  telling the person.
+- An item "Work in `<project>` that is only on `<machine>`: push, merge, or drop" is the back end's.
+  The person answers it; the answer is on its log. If you are on that machine, carry it out (a push
+  still needs the person's go-ahead), and leave the item alone: the back end settles it when the
+  check finds the work safe.
+- The check never pushes, merges or deletes, and neither do you on its account.
 
 **Project cards.** Every project in the top level's `knowledge/projects.md` has a card,
 `knowledge/project-cards/<folder>.md` (DESIGN-0.5 section 30; the parts are in the top-level start

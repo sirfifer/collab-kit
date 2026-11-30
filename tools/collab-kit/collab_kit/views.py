@@ -128,9 +128,10 @@ def inactive_projects(cloud: Store) -> set[str]:
 
 def front_page(units, *, today: dt.date, human: str, inactive: set[str], interval: int | None = None,
                problems=(), unreadable=None, now: dt.datetime | None = None, heartbeat: bool = False,
-               no_card=(), behind=()) -> str:
+               no_card=(), behind=(), unsafe: str = "") -> str:
     """The page's text. `interval` is the back end's (minutes), or None without a back end; `now` is
-    the time of the pass that writes it; `heartbeat` says a minute check keeps 00-HEARTBEAT.md."""
+    the time of the pass that writes it; `heartbeat` says a minute check keeps 00-HEARTBEAT.md;
+    `unsafe` is the section "Work that is not safe yet", ready to read (safety.page_section)."""
     rows = []
     read: dict[str, list] = {}                           # unit -> its items, read once
     blocked: dict[tuple[str, str], list[str]] = {}       # (unit, item) -> the open questions it waits on
@@ -223,6 +224,8 @@ def front_page(units, *, today: dt.date, human: str, inactive: set[str], interva
                      "agent's word. Nothing here is settled until " + human + " has judged it.\n\n"
                      + "\n".join(work_line(r) for r in agents[:CAP])
                      + (f"\n- ... and {len(agents) - CAP} more" if len(agents) > CAP else "") + "\n")
+    if unsafe:                                          # DESIGN-0.5 section 33: said until it is safe
+        parts.append(unsafe)
     if busy:
         parts.append("## In progress\n\n" + capped(busy) + "\n")
     said, closed, waiting = news([u for u in units if u[0] in read], today, unreadable, read)
@@ -275,6 +278,11 @@ def write_front_page(cloud: Store, text: str) -> bool:
 
 
 def rebuild_without_backend(cloud: Store, human: str, today: dt.date) -> bool:
-    """Level 1: rebuild the page from every agenda in the folder."""
-    text = front_page(cloud_units(cloud), today=today, human=human, inactive=inactive_projects(cloud))
+    """Level 1: rebuild the page from every agenda in the folder, and from the machines' reports of
+    work that is not safe yet (written there by `ck safety report`)."""
+    from . import safety as S
+    from .text import utcnow
+    reports, bad = S.read_reports(cloud)
+    text = front_page(cloud_units(cloud), today=today, human=human, inactive=inactive_projects(cloud),
+                      unsafe=S.page_section(reports, bad, now=utcnow(), human=human))
     return write_front_page(cloud, text)
