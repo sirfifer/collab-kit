@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 800" width="480" height="800" role="img" aria-labelledby="t d">
+  <title id="t">Work that is not safe yet</title>
+  <desc id="d">Two machines and GitHub. The always-on machine's commits are pushed to GitHub. The laptop holds three commits that are not pushed: they are on that disk only. Each machine reports what it holds, and the kit says it in three places until the work is safe: on the agenda's front page, by project and machine, the oldest first; in an agent's session brief, which says what its checkout lacks or holds alone; and, after a day, as one agenda item that asks whether to push, merge or drop, turns critical after three days, and closes itself once the work is safe. The kit only reports: it pushes, merges and deletes nothing. It is off until you turn it on.</desc>
+  <defs>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1F2430; }
+      .title { font-size: 28px; font-weight: 700; }
+      .sub { font-size: 16px; fill: #5B6472; }
+      .h { font-size: 19px; font-weight: 700; }
+      .b { font-size: 16px; }
+      .lab { font-size: 16px; fill: #5B6472; text-anchor: middle; }
+      .warn { font-size: 16px; font-weight: 700; fill: #C2410C; }
+      .ok { font-size: 16px; font-weight: 700; fill: #0F766E; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#0F766E"/>
+    </marker>
+    <!-- a machine that stays on -->
+    <g id="machine">
+      <rect x="4" y="22" width="88" height="44" rx="10" fill="#E7E3DA" stroke="#9AA3B2" stroke-width="2"/>
+      <path d="M18 52 h34" stroke="#9AA3B2" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="76" cy="52" r="5" fill="#0F766E"/>
+      <circle cx="76" cy="52" r="9" fill="none" stroke="#0F766E" stroke-width="1.5" opacity="0.45"/>
+    </g>
+    <!-- a laptop -->
+    <g id="laptop">
+      <rect x="14" y="2" width="68" height="46" rx="5" fill="#1F2430"/>
+      <rect x="19" y="7" width="58" height="36" rx="2" fill="#F5F3EE"/>
+      <path d="M2 52 h92 l-6 10 h-80z" fill="#9AA3B2"/>
+    </g>
+    <!-- a remote -->
+    <g id="remote">
+      <path d="M26 64 a20 20 0 0 1 -2 -40 a27 27 0 0 1 52 -6 a23 23 0 0 1 8 46z" fill="#FFFFFF" stroke="#9AA3B2" stroke-width="2.5" stroke-linejoin="round"/>
+    </g>
+    <!-- an AI agent at work in a repository -->
+    <g id="agent">
+      <rect x="0" y="4" width="100" height="68" rx="9" fill="#1F2430"/>
+      <circle cx="13" cy="16" r="3.5" fill="#5B6472"/>
+      <circle cx="25" cy="16" r="3.5" fill="#5B6472"/>
+      <circle cx="37" cy="16" r="3.5" fill="#5B6472"/>
+      <path d="M14 36 l9 7 l-9 7" fill="none" stroke="#A5B4FC" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M32 50 h22" stroke="#A5B4FC" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M14 61 h44" stroke="#5B6472" stroke-width="3" stroke-linecap="round"/>
+      <path d="M80 30 l3.5 9 l9 3.5 l-9 3.5 l-3.5 9 l-3.5 -9 l-9 -3.5 l9 -3.5z" fill="#A5B4FC"/>
+    </g>
+    <!-- a phone with a notification -->
+    <g id="phone">
+      <rect x="0" y="0" width="50" height="88" rx="10" fill="#1F2430"/>
+      <rect x="4" y="5" width="42" height="78" rx="6" fill="#F5F3EE"/>
+      <rect x="18" y="8" width="14" height="4" rx="2" fill="#1F2430"/>
+      <rect x="7" y="20" width="36" height="20" rx="5" fill="#FDE68A" stroke="#D97706" stroke-width="1.5"/>
+      <path d="M12 27 h20 M12 34 h26" stroke="#92400E" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <!-- the agenda's front page -->
+    <g id="page">
+      <rect x="0" y="0" width="48" height="60" rx="5" fill="#FFFFFF" stroke="#9AA3B2" stroke-width="2"/>
+      <path d="M9 14 h30" stroke="#1F2430" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M9 27 h30 M9 37 h22" stroke="#EA580C" stroke-width="3" stroke-linecap="round"/>
+      <path d="M9 48 h26" stroke="#B8B2A4" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <rect x="0" y="0" width="480" height="800" rx="20" fill="#FBFAF7"/>
+
+  <text x="24" y="52" class="title">Work that is not safe yet</text>
+  <text x="24" y="80" class="sub">Each machine reports what it holds that is</text>
+  <text x="24" y="101" class="sub">on its disk only.</text>
+
+  <!-- two machines and GitHub -->
+  <use href="#remote" x="185" y="124"/>
+  <text x="240" y="176" style="font-size:16px;font-weight:700;text-anchor:middle">GitHub</text>
+
+  <!-- the always-on machine: pushed -->
+  <path d="M394 232 Q394 160 304 160" fill="none" stroke="#0F766E" stroke-width="3" stroke-linecap="round" marker-end="url(#a)"/>
+  <text x="456" y="150" class="ok" style="text-anchor:end">pushed</text>
+  <line x1="366" y1="250" x2="422" y2="250" stroke="#0F766E" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="370" cy="250" r="6.5" fill="#0F766E"/>
+  <circle cx="394" cy="250" r="6.5" fill="#0F766E"/>
+  <circle cx="418" cy="250" r="6.5" fill="#0F766E"/>
+  <use href="#machine" x="346" y="252"/>
+  <text x="394" y="344" class="lab">always-on</text>
+  <text x="394" y="364" class="lab">machine</text>
+
+  <!-- the laptop: three commits that never left -->
+  <path d="M84 232 Q84 160 152 160" fill="none" stroke="#C2410C" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 8"/>
+  <line x1="160" y1="150" x2="160" y2="170" stroke="#C2410C" stroke-width="3.5" stroke-linecap="round"/>
+  <text x="24" y="150" class="warn">not pushed</text>
+  <line x1="56" y1="250" x2="112" y2="250" stroke="#EA580C" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="60" cy="250" r="6.5" fill="#EA580C"/>
+  <circle cx="84" cy="250" r="6.5" fill="#EA580C"/>
+  <circle cx="108" cy="250" r="6.5" fill="#EA580C"/>
+  <use href="#laptop" x="36" y="268"/>
+  <text x="84" y="354" class="lab">your laptop</text>
+
+  <text x="240" y="262" class="warn" style="text-anchor:middle">3 commits,</text>
+  <text x="240" y="283" class="warn" style="text-anchor:middle">on one disk</text>
+  <text x="240" y="304" class="warn" style="text-anchor:middle">only</text>
+
+  <!-- where it is said -->
+  <line x1="24" y1="388" x2="456" y2="388" stroke="#D8D3C8" stroke-width="1.5"/>
+  <text x="24" y="424" class="h">It is said, until the work is safe</text>
+
+  <use href="#page" x="34" y="446"/>
+  <text x="108" y="462" class="b" style="font-weight:700">On the agenda's front page</text>
+  <text x="108" y="485" class="b">By project and machine, the oldest</text>
+  <text x="108" y="506" class="b">first. Your next talk reads it out.</text>
+
+  <use href="#agent" transform="translate(28 532) scale(0.6)"/>
+  <text x="108" y="548" class="b" style="font-weight:700">In an agent's brief</text>
+  <text x="108" y="571" class="b">What this checkout lacks, or holds</text>
+  <text x="108" y="592" class="b">alone: &#8220;pull before you start&#8221;.</text>
+
+  <use href="#phone" transform="translate(40 618) scale(0.74)"/>
+  <text x="108" y="634" class="b" style="font-weight:700">After a day: one agenda item</text>
+  <text x="108" y="657" class="b">&#8220;Push, merge, or drop?&#8221; It turns</text>
+  <text x="108" y="678" class="b">critical after three days, and closes</text>
+  <text x="108" y="699" class="b">itself once the work is safe.</text>
+
+  <rect x="16" y="718" width="448" height="64" rx="14" fill="#F1EEE7"/>
+  <text x="34" y="745" class="b">It only reports: nothing is pushed, merged or</text>
+  <text x="34" y="767" class="b">deleted for you. Off until you turn it on.</text>
+</svg>

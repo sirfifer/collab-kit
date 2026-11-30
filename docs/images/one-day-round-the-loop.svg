@@ -1,75 +1,102 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 884" width="480" height="884" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 936" width="480" height="936" role="img" aria-labelledby="t d">
   <title id="t">One day, round the loop</title>
-  <desc id="d">Six moments in one day. On a morning walk you ask what is pressing, and Claude tells you from the folder. Forty minutes later a decision is made out loud and Claude writes a return. About three minutes later the back end, scripts with no AI, has filed it. The agent's next session in the project starts from a brief of what is waiting, with your question in it. When the agent is stuck, its question is filed as critical and a push reaches your phone. Your next walk opens with that question, and your answer goes back the same way.</desc>
+  <desc id="d">Six moments in one day. On a morning walk you ask what is pressing, and Claude tells you from the folder. Forty minutes later a decision is made out loud; Claude writes it down as a return, and sends a task you asked for as another. About three minutes later the back end, scripts with no AI, has filed both: the decision is settled and the task is on the agenda as received. An agent's session starts on the task, started by a dispatcher on your own machine or by you, and begins from a brief of what is waiting. When the agent is stuck, its question is filed as critical and a push reaches your phone. Your next walk opens with that question; your answer goes back the same way, and when the work has ended and been checked, you hear what was done and judge it.</desc>
   <defs>
     <style>
       text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1F2430; }
       .title { font-size: 28px; font-weight: 700; }
       .sub { font-size: 16px; fill: #5B6472; }
-      .who { font-size: 12.5px; font-weight: 700; letter-spacing: 0.8px; }
+      .who { font-size: 13px; font-weight: 700; letter-spacing: 0.8px; }
       .h { font-size: 19px; font-weight: 700; }
       .b { font-size: 16px; }
       .say { font-style: italic; }
       .you { fill: #1F2430; }
       .be { fill: #0F766E; }
       .ag { fill: #4338CA; }
-      .muted { fill: #5B6472; }
-      .foot { font-size: 15px; fill: #5B6472; }
+      .dot { fill: #FFFFFF; stroke-width: 2.5; }
     </style>
+    <!-- a person on a walk, talking -->
+    <g id="walker">
+      <circle cx="40" cy="17" r="9" fill="#1F2430"/>
+      <path d="M40 31 L37 54" stroke="#1F2430" stroke-width="11" stroke-linecap="round"/>
+      <path d="M37 56 L27 80 M37 56 L47 67 L46 82" fill="none" stroke="#1F2430" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M40 34 L50 46 L57 41 M38 34 L30 48" fill="none" stroke="#1F2430" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M55 9 Q60 16 55 23 M62 4 Q71 16 62 28" fill="none" stroke="#0F766E" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <!-- a machine that stays on -->
+    <g id="machine">
+      <rect x="4" y="22" width="88" height="44" rx="10" fill="#E7E3DA" stroke="#9AA3B2" stroke-width="3"/>
+      <path d="M18 52 h34" stroke="#9AA3B2" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="76" cy="52" r="7" fill="#0F766E"/>
+    </g>
+    <!-- an AI agent at work in a repository -->
+    <g id="agent">
+      <rect x="0" y="4" width="100" height="68" rx="9" fill="#1F2430"/>
+      <path d="M14 30 l11 9 l-11 9" fill="none" stroke="#A5B4FC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M36 50 h24" stroke="#A5B4FC" stroke-width="5" stroke-linecap="round"/>
+      <path d="M80 26 l3.5 9 l9 3.5 l-9 3.5 l-3.5 9 l-3.5 -9 l-9 -3.5 l9 -3.5z" fill="#A5B4FC"/>
+    </g>
   </defs>
 
-  <rect x="0" y="0" width="480" height="884" rx="20" fill="#FBFAF7"/>
+  <rect x="0" y="0" width="480" height="936" rx="20" fill="#FBFAF7"/>
 
   <text x="24" y="52" class="title">One day, round the loop</text>
   <text x="24" y="80" class="sub">What you work out on a walk is filed. Agents on</text>
   <text x="24" y="101" class="sub">the project start from it, and ask you back.</text>
 
   <!-- the line -->
-  <line x1="40" y1="146" x2="40" y2="776" stroke="#D8D3C8" stroke-width="3"/>
+  <line x1="48" y1="146" x2="48" y2="802" stroke="#D8D3C8" stroke-width="3"/>
 
   <!-- 1 -->
-  <circle cx="40" cy="146" r="10" class="you"/>
-  <text x="66" y="150" class="who you">YOU · A MORNING WALK</text>
-  <text x="66" y="176" class="h say">&#8220;What's pressing?&#8221;</text>
-  <text x="66" y="201" class="b">Claude opens the folder and tells you: a</text>
-  <text x="66" y="222" class="b">decision due Friday, and an agent that is</text>
-  <text x="66" y="243" class="b">blocked on a question.</text>
+  <circle cx="48" cy="146" r="24" class="dot" stroke="#1F2430"/>
+  <use href="#walker" transform="translate(29 127) scale(0.42)"/>
+  <text x="90" y="150" class="who you">YOU · A MORNING WALK</text>
+  <text x="90" y="176" class="h say">&#8220;What's pressing?&#8221;</text>
+  <text x="90" y="201" class="b">Claude opens the folder and tells you: a</text>
+  <text x="90" y="222" class="b">decision due Friday, and what an agent</text>
+  <text x="90" y="243" class="b">finished yesterday.</text>
 
   <!-- 2 -->
-  <circle cx="40" cy="282" r="10" class="you"/>
-  <text x="66" y="286" class="who you">YOU · FORTY MINUTES LATER</text>
-  <text x="66" y="312" class="h">The decision is made, out loud</text>
-  <text x="66" y="337" class="b">Claude writes a return: what you decided,</text>
-  <text x="66" y="358" class="b">and two new questions, one for the agent.</text>
+  <circle cx="48" cy="282" r="24" class="dot" stroke="#1F2430"/>
+  <use href="#walker" transform="translate(29 263) scale(0.42)"/>
+  <text x="90" y="286" class="who you">YOU · FORTY MINUTES LATER</text>
+  <text x="90" y="312" class="h">The decision is made, out loud</text>
+  <text x="90" y="337" class="b">Claude writes it down as a return. A task</text>
+  <text x="90" y="358" class="b">you asked for is sent as another.</text>
 
   <!-- 3 -->
-  <circle cx="40" cy="397" r="10" class="be"/>
-  <text x="66" y="401" class="who be">THE BACK END · ABOUT THREE MINUTES</text>
-  <text x="66" y="427" class="h">Filed, with no AI involved</text>
-  <text x="66" y="452" class="b">Scripts apply the return: the item is settled,</text>
-  <text x="66" y="473" class="b">the new ones get numbers, and the front</text>
-  <text x="66" y="494" class="b">page of the agenda is rebuilt.</text>
+  <circle cx="48" cy="396" r="24" class="dot" stroke="#0F766E"/>
+  <use href="#machine" transform="translate(28 378) scale(0.42)"/>
+  <text x="90" y="400" class="who be">THE BACK END · ABOUT THREE MINUTES</text>
+  <text x="90" y="426" class="h">Filed, with no AI involved</text>
+  <text x="90" y="451" class="b">Scripts apply both: the decision is settled,</text>
+  <text x="90" y="472" class="b">the task is on the agenda as received,</text>
+  <text x="90" y="493" class="b">and the front page is rebuilt.</text>
 
   <!-- 4 -->
-  <circle cx="40" cy="533" r="10" class="ag"/>
-  <text x="66" y="537" class="who ag">AN AGENT · ITS NEXT SESSION</text>
-  <text x="66" y="563" class="h">It starts from the agenda</text>
-  <text x="66" y="588" class="b">A brief shows your question, and what is</text>
-  <text x="66" y="609" class="b">due, before it plans anything.</text>
+  <circle cx="48" cy="532" r="24" class="dot" stroke="#4338CA"/>
+  <use href="#agent" transform="translate(28 517) scale(0.4)"/>
+  <text x="90" y="536" class="who ag">AN AGENT · MINUTES LATER</text>
+  <text x="90" y="562" class="h">A session starts on the task</text>
+  <text x="90" y="587" class="b">Started by a dispatcher on your own</text>
+  <text x="90" y="608" class="b">machine, or by you. It begins from a brief</text>
+  <text x="90" y="629" class="b">of what is waiting.</text>
 
   <!-- 5 -->
-  <circle cx="40" cy="648" r="10" class="ag"/>
-  <text x="66" y="652" class="who ag">THE AGENT · WHEN IT IS STUCK</text>
-  <text x="66" y="678" class="h">Its question comes to you</text>
-  <text x="66" y="703" class="b">Filed as critical, naming the work that waits.</text>
-  <rect x="66" y="714" width="232" height="30" rx="8" fill="#FEF3C7"/>
-  <text x="78" y="734" style="font-size:14.5px;font-weight:700;fill:#92400E">One push reaches your phone.</text>
+  <circle cx="48" cy="668" r="24" class="dot" stroke="#4338CA"/>
+  <use href="#agent" transform="translate(28 653) scale(0.4)"/>
+  <text x="90" y="672" class="who ag">THE AGENT · WHEN IT IS STUCK</text>
+  <text x="90" y="698" class="h">Its question comes to you</text>
+  <text x="90" y="723" class="b">Filed as critical, naming the work that waits.</text>
+  <rect x="90" y="734" width="252" height="32" rx="8" fill="#FEF3C7"/>
+  <text x="102" y="755" style="font-size:16px;font-weight:700;fill:#92400E">One push reaches your phone.</text>
 
   <!-- 6 -->
-  <circle cx="40" cy="776" r="10" class="you"/>
-  <text x="66" y="780" class="who you">YOU · THE NEXT WALK</text>
-  <text x="66" y="806" class="h">The talk opens with that question</text>
-  <text x="66" y="831" class="b">Your answer goes back the same way.</text>
-
-  <text x="24" y="864" class="foot">Today you start each agent session yourself.</text>
+  <circle cx="48" cy="802" r="24" class="dot" stroke="#1F2430"/>
+  <use href="#walker" transform="translate(29 783) scale(0.42)"/>
+  <text x="90" y="806" class="who you">YOU · THE NEXT WALK</text>
+  <text x="90" y="832" class="h">The talk opens with that question</text>
+  <text x="90" y="857" class="b">Your answer goes back the same way. When</text>
+  <text x="90" y="878" class="b">the work has ended and been checked, you</text>
+  <text x="90" y="899" class="b">hear what was done, and you judge it.</text>
 </svg>

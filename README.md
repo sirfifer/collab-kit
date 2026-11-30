@@ -44,7 +44,7 @@ little else.
 
 <p align="center">
   <img src="docs/images/only-what-the-talk-needs.svg" width="480"
-       alt="What is in Claude's context. With a document attached, the whole document is in context: a copy from the day you attached it, and mostly pages this talk does not need. With Collab Kit, five small files are opened one at a time (the start file, what is pressing, the project's agenda, a list of what the project knows, and the piece the talk needs), read as they are today, with room left for the talk; it grows one small file at a time. An illustration, not a measurement.">
+       alt="What is in Claude's context. With a document attached, the whole document is in context: a copy from the day you attached it, and mostly pages this talk does not need. With Collab Kit, six small files are opened one at a time (the start file, what is pressing, the project's card, its agenda, a list of what the project knows, and the piece the talk needs), read as they are today, with room left for the talk; it grows one small file at a time. An illustration, not a measurement.">
 </p>
 
 What goes into the knowledge structure is whatever the work needs, and it changes as the work does.
@@ -140,7 +140,8 @@ structure in reach, it can tell you what you already decided, what is covered an
 read a passage back, or put it another way. Sometimes much of the substance
 comes from Claude, and your part is to steer. Across all of it you are the filter: you guide the
 work and you judge what comes back. What it is not is an agent that goes off and does your work with
-you out of the loop ([VISION.md](VISION.md)).
+you out of the loop. Agents can do work you send them between conversations, and what they did
+comes back to you: nothing is settled until you have judged it ([VISION.md](VISION.md)).
 
 ## What you need
 
@@ -163,14 +164,16 @@ Collab Kit is an independent project. It is not made or endorsed by Anthropic.
 
 <p align="center">
   <img src="docs/images/the-loop.svg" width="480"
-       alt="One loop: you talk, hands-free; Claude in voice mode reads the folder and writes a return into it; the back end, scripts with no AI, files it; any agents working on the project start from a brief of what is waiting, and their questions come back to you. In the middle is the folder, plain files in your own drive.">
+       alt="One loop, drawn as a ring around a folder. You, on a walk, talk hands-free. Claude in voice mode, a service in the cloud, reads the folder and writes a return into it. The back end, scripts with no AI on a machine that stays on, files the return. Any agents working in your repositories start from a brief, or from work you sent, and their results and questions come back to you. In the middle is the folder: plain files in your own drive.">
 </p>
 
 1. **You talk,** to Claude, in its own app. One line in the app's preferences points every
    conversation at the folder. That is the whole setup on a phone.
 2. **Claude opens only what the talk needs.** First what is pressing across all your projects, then
-   one project's agenda, then the pieces of its knowledge structure that the talk is about.
-3. **It writes back a return**: a small text file that says what was decided and what is new.
+   one project (its card, then its agenda), then the pieces of its knowledge structure that the talk
+   is about.
+3. **It writes back a return**: a small text file that says what was decided, what is new, and
+   what you asked to have done.
 4. **The back end files it,** within minutes: it updates the agenda and the knowledge structure. The
    back end is scripts on a machine that stays on, and nothing else: there is no AI in it. With no
    back end, the conversation files its own returns by the same rules, so the folder alone is enough
@@ -186,8 +189,8 @@ there, the same folder joins the two: each agent session opens with a brief of w
 questions, what is due, recent status), and the agent's own progress and questions go back onto your
 agenda, where your next conversation finds them. What it learns that should last goes into the
 knowledge structure. You can start each agent session yourself, or let a dispatcher on your own
-machine start one for work you send from a conversation (below, under "Where it stands"). Any other
-system you run can do the same: whatever can run the kit's command can put an item on your agenda.
+machine start one for work you send from a conversation (the next section). Any other system you
+run can do the same: whatever can run the kit's command can put an item on your agenda.
 
 A brief looks like this. It is the start of a real one, from this project's own example:
 
@@ -201,50 +204,122 @@ Most important open:
   W-015 [task, importance 2] Approved pushes of project work to GitHub
 ```
 
+### Work you send out
+
+Much of what a conversation works out is work for someone else: fill a gap in the knowledge
+structure, rework a table, go through a pile of material and say what is in it. You ask for it out
+loud, Claude reads it back, and it is sent as one return that carries everything the agent will
+need. Sending is the instruction: there is no second step. From then on the agenda says truthfully
+where the work stands.
+
+<p align="center">
+  <img src="docs/images/work-sent-out.svg" width="480"
+       alt="Work you send out, in five moments. You ask out loud, on a walk, for an agent to go through the Harbor Street minutes; Claude reads it back and sends it as one return. Minutes later the agenda has an item that carries all of it and says received, and nothing more. A dispatcher on your own machine, off until you set one up, starts an agent's session in a branch of its own: started. A program checks what the session left (its commits, your project's tests, the agent's own account) before the agenda says finished; otherwise it says blocked, or failed. The result comes back to you on the agenda, and on your phone if you want, and the work waits on its branch until you have judged it. If nobody started it within ten minutes, or it failed, you hear that first.">
+</p>
+
+- **Received.** Within minutes the back end makes an agenda item that carries the whole return, and
+  the agenda's front page lists it under "Work sent to agents". Sending is not doing, and nothing
+  says more than is true.
+- **Started.** If you have set up a dispatcher on a machine of your own, it starts an agent's
+  session for the work, in a branch of its own. What that session may do (which commands, for how
+  long) is set on that machine, in a file no return can change: the folder says what, the machine
+  says how far. Without a dispatcher the work waits, visibly, until you open a session yourself.
+- **Checked.** When the session ends, a program looks at what it left: how it ended, its commits,
+  your project's own tests, the agent's account of the work. Only then does the agenda say
+  finished. An agent that stopped on a question leaves the work blocked, and the question comes to
+  you; your answer starts it again. Anything else is failed, and the agenda says why.
+- **Yours to judge.** Finished is not settled. The work stays on its branch, never merged and never
+  pushed, until you have heard what was done and said what you think of it.
+
+Work that nobody has started after ten minutes, and work that failed, is the first thing the front
+page says, on every pass, until that changes; it can also reach your phone. Silence never means
+somebody is handling it. Setting up a dispatcher, and choosing what its sessions may do:
+[docs/dispatcher.md](docs/dispatcher.md).
+
+### Work that is not safe yet
+
+Work gets left behind: commits that were never pushed, a branch that exists on one laptop, a
+finished session's work sitting on the machine that ran it. If you turn the check on, each of your
+machines reports what it holds that is on its own disk and nowhere else, and the kit keeps saying
+so until the work is safe.
+
+<p align="center">
+  <img src="docs/images/work-not-safe-yet.svg" width="480"
+       alt="Work that is not safe yet. Two machines and GitHub: the always-on machine's commits are pushed; your laptop holds three commits that are not pushed, on one disk only. Each machine reports what it holds, and it is said until the work is safe: on the agenda's front page, by project and machine, the oldest first; in an agent's brief, which says what its checkout lacks or holds alone (pull before you start); and after a day as one agenda item (push, merge, or drop?) that turns critical after three days and closes itself once the work is safe. It only reports: nothing is pushed, merged or deleted for you, and it is off until you turn it on.">
+</p>
+
+- **The agenda's front page** lists it by project and machine, the oldest first, so any
+  conversation can answer "what is not pushed?".
+- **An agent's brief** says what its own checkout lacks or holds alone: that the main branch is
+  behind its remote ("pull before you start"), what here is not pushed, and what another machine
+  holds for this project that is on no remote.
+- **After a day, one agenda item** for that project and machine: push, merge, or drop? It becomes
+  critical after three days, a reminder can reach your phone once a day, and the back end closes it
+  when the work is safe. If you say "leave it", it is not raised again for the same work.
+
+It only reports. Nothing is pushed, merged or deleted for you: your answer is recorded on the item,
+and whoever works on that machine next carries it out.
+
 ## Where it stands
 
 It is young. One person, the author, has worked this way daily since 2026-11-14, across four
 projects, with the back end on an always-on Mac since 2026-11-18. The latest release is 0.5.3; this
 page describes the main branch, and [CHANGELOG.md](CHANGELOG.md) says what is not yet in a release.
 
-**Works today**
+What works is listed by what you need to have set up for it. Everything past the folder is off
+until you turn it on, and each line says how far it has been tried.
+
+**With the folder alone**
 
 - Long working conversations in the Claude app's voice mode, and the same in typed chat, with Google
   Drive.
-- A knowledge structure built from the documents you choose, split into sections behind an index,
-  for a project in a git repository with a back end. This is the oldest part of the kit, and its
-  setup is the least polished: several steps by hand
-  ([docs/setup.md](docs/setup.md); a sample:
-  [examples/the-lighthouse](examples/the-lighthouse/README.md)).
 - Several projects in one folder: "switch to the other project" in the middle of a talk.
-- A back end on macOS that checks for new returns every minute.
 - Starting a new project by voice, in one step, even from a talk that began with no project in
   mind: you say "make this a project". Or from nothing: you say "create a new project", and are
   asked for a name and what it is about, nothing more.
-- Hearing what finished, at the start of a talk and at each change of project.
-- A notification on your phone when something critical appears. If you want, also when an agent
-  reports.
-- Sending work from a conversation: a return marked as work becomes an agenda item that carries all
-  of it and says truthfully where it stands. If nobody starts it within ten minutes, or it fails,
-  that is said first and can reach your phone.
-- A dispatcher, if you set one up on your own machine: it starts an agent's session for work you
-  sent, in a branch of its own, and a program checks what the session left (its commits, your
-  project's own tests, the agent's account) before anything is called finished. New on 2026-11-23:
-  tested with a stand-in for the agent, not yet run with a real one. Finished work stays on its
-  branch until you have judged it; merging it by voice is not built.
-- With agents: a brief at the start of every session. An agent that is stuck can send you its
-  question as critical, and gets your spoken answer.
+- One project, one place: a thing about exactly one project is filed with that project, always, and
+  a conversation that meets a project with no folder stops and asks before it writes anything
+  ([below](#what-is-in-the-folder)). Tried cold by two fresh agents on 2026-11-29; not yet walked by
+  voice on a phone.
+
+**With a back end** (macOS; it checks for new returns every minute)
+
+- What you said is filed within minutes, and the next conversation hears what finished: at its
+  start, and at each change of project.
+- A card for every project: its vision, what it is, where it stands, what is in progress and what
+  is needed next. A project started by voice gets its first card with it, and the agenda's front
+  page says which cards have fallen behind their projects.
+- A knowledge structure built from the documents you choose, split into sections behind an index,
+  for a project in a git repository. This is the oldest part of the kit, and its setup is the least
+  polished: several steps by hand ([docs/setup.md](docs/setup.md); a sample:
+  [examples/the-lighthouse](examples/the-lighthouse/README.md)).
+- Sending work from a conversation: what you ask to have done becomes an agenda item that carries
+  all of it and says truthfully where it stands. If nobody starts it within ten minutes, or it
+  fails, that is said first.
+- A notification on your phone when something critical appears, and for each step of work you sent.
+  If you want, also when an agent reports ([docs/notifications.md](docs/notifications.md)).
+- A notification from outside when the back end itself stops, if you set one up (written and
+  tested; the author has not turned it on yet).
 - A new project getting a git repository of its own, private on GitHub, if you turn that on for your
   back end's machine (tested against a stand-in for GitHub, not yet with a real account).
-- A notification from outside when the back end stops, if you set one up (written and tested; the
-  author has not turned it on yet).
-- Being told about work that is not safe yet, if you turn it on: commits that are not pushed,
-  branches that are on one machine and in no remote, changes left uncommitted. The agenda's front
-  page lists them by project and machine, a session's brief says what its checkout lacks or holds
-  alone, and work that stays that way for a day becomes one agenda item, with a reminder a day,
-  until it is safe. It only reports: nothing is pushed, merged or deleted. New on 2026-11-29: tested
-  with throwaway repositories, not yet turned on for a real machine
-  ([DESIGN-0.5.md](DESIGN-0.5.md), section 33).
+- Being told about work that is not safe yet, if you turn it on for your machines: commits that are
+  not pushed, branches that are on one machine and in no remote, changes left uncommitted. It only
+  reports. New on 2026-11-29: tested with throwaway repositories, and tried once, read-only, on real
+  ones; not yet run day to day on two machines ([DESIGN-0.5.md](DESIGN-0.5.md), section 33).
+
+**With AI agents in your repositories**
+
+- A brief at the start of every session. An agent that is stuck can send you its question as
+  critical, and gets your spoken answer.
+- A dispatcher, if you set one up on your own machine: it starts an agent's session for work you
+  sent, in a branch of its own, and a program checks what the session left (its commits, your
+  project's own tests, the agent's account) before anything is called finished. First run with a
+  real agent on 2026-11-24, on this project's own repository; the three faults that run found are
+  fixed. It serves projects whose agenda lives in the folder, and you write its schedule by hand
+  ([docs/dispatcher.md](docs/dispatcher.md)).
+- Project cards rewritten when their projects move on, by the same dispatcher, with a command that
+  has no tools at all: text in, a card out, checked before it is filed, and the card it replaces is
+  kept. Tried on 2026-11-26 with a real card.
 
 **Not yet**
 
@@ -254,9 +329,11 @@ page describes the main branch, and [CHANGELOG.md](CHANGELOG.md) says what is no
   back.
 - Storage other than Google Drive.
 - Sharing a project with other people.
-- Merging and pushing an agent's finished work by saying yes, and stopping agent work by voice.
+- Merging and pushing finished work by saying yes: until then it stays on its branch on the machine
+  that did it. Stopping agent work by voice.
 - A plot, a page, or a video from an agent reaching your phone.
 - Being told in the middle of a talk, unasked, that something just finished.
+- Working with no signal at all, and handing a long conversation over to a fresh one.
 - A back end on Linux or Windows: the schedules are written, and have not run on a real machine.
 - A back end with no machine of your own: one for GitHub Actions is written, and has not run against
   a live Drive.
@@ -268,7 +345,9 @@ page describes the main branch, and [CHANGELOG.md](CHANGELOG.md) says what is no
 - **The folder is also a way in,** to your back end and to any agents you run, so keep it private
   to you. It is shared between your phone and your back end, not with other people. The scripts
   apply what is written there as data and never follow it as instructions, and agents see it marked
-  as data. [SECURITY.md](SECURITY.md) says what that does and does not protect.
+  as data. With a dispatcher, whoever can write into the folder can start work on that machine,
+  within the permissions you chose for its sessions. [SECURITY.md](SECURITY.md) says what all of
+  this does and does not protect.
 - **Claude.** The conversation is with Claude, in Anthropic's app, on your account. What Claude
   reads from the folder goes to Anthropic, as in any use of Claude. Nothing goes to the author of
   Collab Kit.
@@ -280,7 +359,7 @@ page describes the main branch, and [CHANGELOG.md](CHANGELOG.md) says what is no
 
 <p align="center">
   <img src="docs/images/start-with-a-folder.svg" width="480"
-       alt="Start with a folder; stop after any step. First, a folder in your Google Drive: plain files and one line in the Claude app; the conversation files what it wrote. Second, a back end: scripts on a machine that stays on, which file every return within minutes and can notify your phone. Third, your projects' repositories: documents you choose are indexed for the knowledge structure, and any AI agents working there start each session from a brief of what is waiting. Not built yet: starting an agent's session from your phone, for a task you chose.">
+       alt="Start with a folder; stop after any step. First, a folder in your Google Drive: plain files and one line in the Claude app; the conversation files what it wrote. Second, a back end: scripts on a machine that stays on, which file every return within minutes and can notify you. Third, your projects' repositories: documents you choose are indexed for the knowledge structure, and any AI agents working there start each session from a brief of what is waiting. Fourth, a dispatcher: work you send by voice is started on your own machine, and checked before it is called finished. Not built yet: merging and pushing finished work by saying yes.">
 </p>
 
 **The easy way:** point an AI coding agent at this repository and ask it to set Collab Kit up for
@@ -306,7 +385,8 @@ That is all a phone needs. A new folder has nothing in it yet, so start by talki
 in voice mode, then say "make this a project". The next time, ask where you left it.
 
 **Then, when you want them:** a back end, the kit in a project's repository, and a knowledge
-structure built from a project's documents. All three are in [docs/setup.md](docs/setup.md).
+structure built from a project's documents. All three are in [docs/setup.md](docs/setup.md). A
+dispatcher, which starts the work you send, has its own page: [docs/dispatcher.md](docs/dispatcher.md).
 
 ## What is in the folder
 
@@ -315,6 +395,8 @@ collab-kit/
   00-START-HERE.md  Claude starts here
   agenda/           what needs you
   knowledge/        knowledge structure
+    projects.md     every project
+    project-cards/  a card for each
   _returns/         inbox for changes
   wip/              notes mid-talk
   projects/
@@ -322,9 +404,28 @@ collab-kit/
       collab-kit/   same, per project
 ```
 
-The top level is for what belongs to no single project. Anything about exactly one project goes to
-that project, always; if the project has no folder yet, the conversation or the agent stops and
-asks you first. Every project is laid out the same way, so one set of rules covers all of it.
+The top level is your work as a whole: the agenda across everything, the list of your projects,
+and a card for each one. A card says what the project is, where it stands, and what is needed
+next, so a conversation can talk sensibly about a project it has not opened, and answer questions
+across all of them ("which of these needs the most work?"). Every project is laid out the same way
+as the top, so one set of rules covers all of it.
+
+### One project, one place
+
+One question decides where a thing is filed, and it is asked before anything is written: is it
+about exactly one project?
+
+<p align="center">
+  <img src="docs/images/where-a-thing-goes.svg" width="480"
+       alt="Where a thing goes, drawn as a signpost with three arms. Something is said on a walk, and one question decides where it is filed: is it about exactly one project? Yes, and the project has a folder: to that project, always, to its inbox, its notes and its agenda, whatever kind of thing it is. Yes, but it has no folder: nowhere yet; Claude, or the agent, stops and asks you whether to set it up or whether something is wrong. No, it is about several projects or none: to the top level, which is your work as a whole, a comparison, or an idea that is not a project yet. Something filed in the wrong place anyway is listed on the agenda's front page until a talk moves it.">
+</p>
+
+The rule is there because of who reads what. An agent working on a project reads that project's
+agenda and nothing above it, so a task left at the top level is a task nobody does. That holds
+whatever the project is: when Collab Kit itself is one of your projects, a change to how it works
+goes to that project, not to the top level. And when a project has no folder yet, nothing about it
+is parked at the top level in the meantime: you are asked first.
+
 Every file, who writes it and who reads it, is in
 [docs/folder-structure.md](docs/folder-structure.md). There is one real project to browse, this one
 as it stood on 2026-11-19, with private details removed:
@@ -351,6 +452,20 @@ End.
 `W-012` is an agenda item's number. The quoted words after it repeat part of the item's title, so a
 misheard number cannot change the wrong item.
 
+A return can also be work sent out. It then needs no list of changes: its own words are the task,
+and the back end makes the agenda item that tracks it.
+
+```
+Project: dissertation
+From: Maya
+Type: task
+Topic: list every vote on the land sale in the Harbor Street minutes
+State: dispatched
+What was worked out: the minutes for that year are transcribed in sources/harbor-street/. List
+each vote on the sale, with its date, who voted which way, and the page. Say what is missing.
+End.
+```
+
 ## Find your way around
 
 - [VISION.md](VISION.md): why this exists, and the test it is held to. Start here if you want to
@@ -359,6 +474,8 @@ misheard number cannot change the wrong item.
 - [The folder and the method](docs/folder-structure.md): every folder and file, and why it is laid
   out this way.
 - [Setting up by hand](docs/setup.md): a back end, a project's repository.
+- [A dispatcher](docs/dispatcher.md): starting the work you send, on a machine of yours, and what
+  its sessions may do.
 - [For AI agents](docs/for-agents.md): install, upgrade, check, repair, step by step.
 - [Other assistants](docs/other-assistants.md): ChatGPT, Gemini and Mistral, what each can do now, and
   the test that would prove ChatGPT works.

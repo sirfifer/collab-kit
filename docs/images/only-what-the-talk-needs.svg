@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 692" width="480" height="692" role="img" aria-labelledby="t d">
   <title id="t">What is in Claude's context</title>
-  <desc id="d">Two bars, each standing for Claude's context: what it can hold in mind at once. An illustration, not a measurement. In the first, a whole attached document takes up the whole bar: it is a copy from the day it was attached, and mostly pages this talk does not need, which makes the answers worse. In the second, with Collab Kit, five small files take up a small part of the bar: the start file, what is pressing, the project's agenda, a list of what it knows, and the piece the talk needs. The rest is room for the talk, the files are read as they are today, and it grows one small file at a time.</desc>
+  <desc id="d">Two bars, each standing for Claude's context: what it can hold in mind at once. An illustration, not a measurement. In the first, a whole attached document takes up the whole bar: it is a copy from the day it was attached, and mostly pages this talk does not need, which makes the answers worse. In the second, with Collab Kit, six small files take up a small part of the bar: the start file, what is pressing, the project's card, its agenda, a list of what it knows, and the piece the talk needs. The rest is room for the talk, the files are read as they are today, and it grows one small file at a time.</desc>
   <defs>
     <style>
       text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1F2430; }
@@ -50,12 +50,14 @@
   <text x="100" y="462" class="num">3</text>
   <rect x="114" y="440" width="20" height="34" rx="5" fill="#E7E3DA"/>
   <text x="124" y="462" class="num">4</text>
-  <rect x="138" y="440" width="30" height="34" rx="5" fill="#C7D2FE"/>
-  <text x="153" y="462" class="num">5</text>
-  <text x="300" y="462" class="s muted" text-anchor="middle" style="font-style:italic">room for the talk</text>
+  <rect x="138" y="440" width="20" height="34" rx="5" fill="#E7E3DA"/>
+  <text x="148" y="462" class="num">5</text>
+  <rect x="162" y="440" width="30" height="34" rx="5" fill="#C7D2FE"/>
+  <text x="177" y="462" class="num">6</text>
+  <text x="318" y="462" class="s muted" text-anchor="middle" style="font-style:italic">room for the talk</text>
 
-  <text x="36" y="508" class="s"><tspan style="font-weight:700">1</tspan> start file  <tspan dx="6" style="font-weight:700">2</tspan> what's pressing  <tspan dx="6" style="font-weight:700">3</tspan> the agenda</text>
-  <text x="36" y="531" class="s"><tspan style="font-weight:700">4</tspan> a list of what it knows  <tspan dx="6" style="font-weight:700">5</tspan> the piece</text>
+  <text x="36" y="508" class="s"><tspan style="font-weight:700">1</tspan> start file  <tspan dx="6" style="font-weight:700">2</tspan> what's pressing  <tspan dx="6" style="font-weight:700">3</tspan> its card</text>
+  <text x="36" y="531" class="s"><tspan style="font-weight:700">4</tspan> its agenda  <tspan dx="6" style="font-weight:700">5</tspan> what it knows  <tspan dx="6" style="font-weight:700">6</tspan> the piece</text>
 
   <circle cx="42" cy="563" r="4" fill="#0F766E"/>
   <text x="56" y="568" class="b">Only the pieces this talk needs.</text>
