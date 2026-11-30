@@ -17,7 +17,8 @@ a person turns it on for their own machines.
   or a cherry-pick is not said (judged by patch, never by writing an object). `git fetch` is a
   setting (`fetch = true`), bounded in time, and a repository that cannot be fetched is said.
 - **On the back end's machine**, a `[safety]` table in `backend.toml` makes it a step of the full
-  pass, at most every 30 minutes. **On a machine with no back end**, a `[safety]` table in its
+  pass, every 30 minutes: it wakes by itself, so on a folder where no return arrives the minute
+  check makes a full pass when the check is due. **On a machine with no back end**, a `[safety]` table in its
   `config.toml` (`install.py machine --safety-name <name> --safety-root <folder>`) makes the session
   hooks run `ck safety report` in the background; the findings reach the folder as a return. Each
   machine's report is `knowledge/work-not-safe/<machine>.json` at the top level.

@@ -667,10 +667,11 @@ rclone_config = ""       # and its own config file, e.g. "~/.config/collab-kit/r
 # every_minutes = 5
 
 # Optional: work that is not pushed, not merged, or on this machine only (DESIGN-0.5.md section 33). Off
-# unless set. Each full pass, at most every every_minutes, looks at the repository of every project
-# under local_roots and reports: the agenda's front page says what was found, and work that stays on
-# this disk only gets one agenda item in its project (and, with [notify], a reminder a day) until it
-# is safe. It only reads: nothing is pushed, merged or deleted. fetch = true lets it run `git fetch`:
+# unless set. Every every_minutes a full pass (made for it when no return arrives) looks at the
+# repository of every project under local_roots and reports: the agenda's front page says what was
+# found, and work that stays on this disk only gets one agenda item in its project, with a reminder
+# a day if [notify] is set, until it is safe. It only reads: nothing is pushed, merged or deleted.
+# With fetch = true it may run `git fetch` first:
 # [safety]
 # machine = "studio"         # this machine's name in reports (default: its host name)
 # every_minutes = 30

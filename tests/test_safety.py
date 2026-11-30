@@ -145,10 +145,33 @@ class TheCheck(Repos):
         self.commit(self.repo, "one.md", "2\n")
         git(self.repo, "checkout", "-q", "-b", "wt/two")
         self.commit(self.repo, "two.md", "1\n")
+        git(self.repo, "checkout", "-q", "-b", "wt/apart", "main")
+        for i in range(5):
+            self.commit(self.repo, "apart.md", f"{i}\n")
         rec = S.check_repo(self.repo)
-        self.assertEqual(sorted((x["ref"], x["count"], x["together"]) for x in rec["findings"]),
-                         [("wt/one", 2, 3), ("wt/two", 3, 3)])
-        self.assertIn("2 branches hold 3 commits that are in no remote", S.describe(rec["findings"]))
+        self.assertEqual(sorted((x["ref"], x["count"], x["together"], x["of"]) for x in rec["findings"]),
+                         [("wt/apart", 5, 8, 3), ("wt/one", 2, 8, 3), ("wt/two", 3, 8, 3)])
+        for x in rec["findings"]:                           # the same numbers git gives, branch by branch
+            self.assertEqual(int(git(self.repo, "rev-list", "--count", x["ref"], "--not", "--remotes")), x["count"])
+        whole = S.describe(rec["findings"])
+        self.assertIn("3 branches hold 8 commits that are in no remote", whole)
+        for said in ("`wt/apart` (5)", "`wt/two` (3)", "`wt/one` (2)"):
+            self.assertIn(said, whole)
+        # one branch on a line of its own carries its own count, never the total (found in a live trial:
+        # six lines of `ck safety` each said the repository's 42)
+        each = {ln.split("`")[1]: ln for ln in S.lines(rec)}
+        self.assertIn("1 branch holds 5 commits", each["wt/apart"])
+        self.assertIn("1 branch holds 3 commits", each["wt/two"])
+        self.assertIn("1 branch holds 2 commits", each["wt/one"])
+        self.assertFalse(any("8 commits" in ln for ln in each.values()))
+        # a part of them (the brief leaves out the branch a session is on) has no known total: none is said
+        part = S.describe([x for x in rec["findings"] if x["ref"] != "wt/apart"])
+        self.assertIn("2 branches hold commits that are in no remote", part)
+        self.assertIn("`wt/two` (3)", part)
+        self.assertIn("`wt/one` (2)", part)
+        self.assertNotIn("8", part)
+        body = S.item_body("garden", "laptop", rec["findings"], "Sam")
+        self.assertIn("3 branches hold 8 commits", body)
 
     def test_a_dispatcher_sessions_branch_is_marked_with_its_item(self):
         git(self.repo, "checkout", "-q", "-b", "ck/W-061-start-file")
@@ -318,8 +341,9 @@ class TheWords(unittest.TestCase):
         now = utcnow()
         many = {f"p{i:02d}": [S.finding("unpushed", "main", i + 1, f"2026-11-{i + 1:02d}T00:00:00+00:00", True)]
                 for i in range(11)}
-        many["zz"] = [S.finding("branch", "wt/old", 4, "2026-10-01T00:00:00+00:00", True, remote="none"),
-                      S.finding("branch", "ck/W-007-x", 2, "2026-10-09T00:00:00+00:00", True, remote="none", agent="W-007"),
+        many["zz"] = [S.finding("branch", "wt/old", 4, "2026-10-01T00:00:00+00:00", True, remote="none", together=5, of=2),
+                      S.finding("branch", "ck/W-007-x", 2, "2026-10-09T00:00:00+00:00", True, remote="none", agent="W-007",
+                                together=5, of=2),
                       S.finding("behind", "main", 9, "", False)]
         many["yy"] = [S.finding("unmerged", "feature", 2, "", False)]
         quiet = self.report("laptop", {}, checked=now - dt.timedelta(hours=50))
@@ -327,9 +351,9 @@ class TheWords(unittest.TestCase):
                               asked={("zz", "studio"): "zz W-012"}, agent={("zz", "W-007"): "finished"})
         rows = [ln for ln in text.splitlines() if ln.startswith("- ")]
         self.assertEqual(len(rows), S.PAGE_CAP + 1)
-        self.assertTrue(rows[0].startswith("- **zz** on `studio`: 2 branches hold 6 commits that are in no remote, "
-                                           "the oldest from 2026-10-01: `wt/old`, `ck/W-007-x` (finished agent work "
-                                           "for W-007)"), rows[0])
+        self.assertTrue(rows[0].startswith("- **zz** on `studio`: 2 branches hold 5 commits that are in no remote, "
+                                           "the oldest from 2026-10-01: `wt/old` (4), `ck/W-007-x` (2) (finished agent "
+                                           "work for W-007)"), rows[0])
         self.assertTrue(rows[0].endswith("(zz W-012 asks)"))
         self.assertIn("**p00** on `studio`: 1 commit on `main` is not pushed", rows[1])
         self.assertEqual(rows[-1], "- ... and 4 more")
@@ -620,6 +644,54 @@ class TheBackEnd(Repos):
         self.later(0.5)
         self.run_pass()
         self.assertIn("Nothing: every project checked", self.page())
+
+    def cfgfile(self) -> str:
+        f = self.t / "backend.toml"
+        f.write_text("".join(f"[{name}]\n" + "".join(f"{k} = {json.dumps(v)}\n" for k, v in d.items())
+                             for name, d in self.cfg.items()), encoding="utf-8")
+        return str(f)
+
+    def wind_back(self, name: str, minutes: float = 31) -> None:
+        old = time.time() - minutes * 60
+        os.utime(self.work / name, (old, old))
+
+    def checked(self) -> str:
+        return json.loads(self.s.read(f"{S.REPORT_DIR}/studio.json"))["checked"]
+
+    def test_on_a_quiet_folder_the_check_wakes_by_itself_every_half_hour(self):
+        """What the schedule runs every minute (`backend run --if-waiting`): no return ever arrives here."""
+        self.assertEqual(BE.run(self.cfgfile(), if_waiting=True), 0)
+        first = self.checked()
+        self.assertIn("**garden** on `studio`", self.page())
+        self.later(0.3)
+        BE.run(self.cfgfile(), if_waiting=True)
+        self.assertEqual(self.checked(), first, "a quiet minute inside the half hour: no pass")
+        git(self.repo, "push", "-q")
+        self.later(0.3)                                     # 36 minutes since the check, and no return waits
+        self.wind_back(BE.SAFETY_TRIED)                     # (the pass's clock is the test's; this file's is the disk's)
+        BE.run(self.cfgfile(), if_waiting=True)
+        self.assertGreater(self.checked(), first, "the check was due: the minute check made a pass for it")
+        self.assertIn("Nothing: every project checked", self.page())
+        second = self.checked()
+        self.later(0.6)                                     # due again by the check's own clock, but a pass was made
+        BE.run(self.cfgfile(), if_waiting=True)             # for it a moment ago: never a pass a minute
+        self.assertEqual(self.checked(), second)
+        self.wind_back(BE.SAFETY_TRIED)
+        BE.run(self.cfgfile(), if_waiting=True)
+        self.assertGreater(self.checked(), second)
+        self.assertFalse(BE.safety_due(self.cfg, self.work))
+        self.assertEqual(BE.safety_every({"safety": {"every_minutes": 1}}), 5.0)
+        self.assertEqual(BE.safety_every({"safety": {"every_minutes": "soon"}}), 30.0)
+
+    def test_without_the_table_the_minute_check_makes_no_pass_for_it(self):
+        del self.cfg["safety"]
+        BE.run(self.cfgfile(), if_waiting=True)
+        stamp = (self.work / BE.LAST_PASS).read_text()
+        self.later(2)
+        BE.run(self.cfgfile(), if_waiting=True)
+        self.assertEqual((self.work / BE.LAST_PASS).read_text(), stamp, "nothing changes without [safety]")
+        self.assertFalse((self.work / BE.SAFETY_TRIED).exists())
+        self.assertIsNone(BE.safety_every(self.cfg))
 
     def test_without_the_table_nothing_is_checked(self):
         del self.cfg["safety"]

@@ -21,7 +21,7 @@ Settings. On a back end's machine, in backend.toml (the table turns it on):
     [safety]
     machine = "studio"            # this machine's name in reports (default: the host name)
     roots = ["~/dev"]             # where its project repositories are (default: local_roots)
-    every_minutes = 30            # the check runs on a full pass, at most this often
+    every_minutes = 30            # the check runs this often: the minute check makes a full pass for it
     fetch = false                 # true: `git fetch` each repository's remote first
     item_after_hours = 24         # work on this disk only, seen this long: one agenda item
     critical_after_hours = 72     # seen this long: that item becomes importance 1, once
@@ -329,7 +329,8 @@ def finding(kind: str, ref: str, count: int, since: str, alone: bool, **more) ->
     work's own date. `seen` (set by run_check): when this machine's check first found it. More, by
     kind: `also` (diverged: the commits the remote has), `remote` ("none": the remote has no such
     branch; "behind": it has the branch and not these commits), `agent` (the item of a dispatcher
-    session's branch), `together` (branches: their commits counted once, where they share some)."""
+    session's branch), `together` and `of` (branches: the commits of all `of` branches of the
+    repository counted once, where they share some; never one branch's own count, which is `count`)."""
     return {"kind": kind, "ref": safe_ref(ref), "count": int(count), "since": since or "", "seen": "",
             "alone": bool(alone), **{k: v for k, v in more.items() if v}}
 
@@ -419,8 +420,8 @@ def _branches(g: Git, main: str, remotes: list[str], add, started: float, budget
             add(finding("unmerged", b, own, g.oldest(ref, "--not", *targets), False, agent=agent))
     if len(held) > 1:                                 # branches built on each other share commits: count each once
         together = g.count(*(ref for ref, _x in held), "--not", *targets, "--remotes")
-        for _ref, x in held:
-            x["together"] = together or sum(y["count"] for _r, y in held)
+        for _ref, x in held:                          # the total, and how many branches it is the total of
+            x["together"], x["of"] = together or sum(y["count"] for _r, y in held), len(held)
     return skipped
 
 
@@ -533,7 +534,7 @@ def clean_report(obj, machine: str | None = None) -> dict | None:
             one = {"kind": x["kind"], "ref": safe_ref(x.get("ref") if isinstance(x.get("ref"), str) else ""),
                    "count": min(n, 10 ** 7), "since": when(x.get("since")), "seen": when(x.get("seen")),
                    "alone": x.get("alone") is True}
-            for extra in ("also", "together"):
+            for extra in ("also", "together", "of"):
                 v = x.get(extra)
                 if isinstance(v, int) and not isinstance(v, bool) and v > 0:
                     one[extra] = min(v, 10 ** 7)
@@ -603,18 +604,23 @@ def describe(findings: list[dict], agent_state=None) -> str:
                         f"{x.get('also', 0)} there){since}")
     branches = [x for x in mine if x["kind"] == "branch"]
     if branches:
-        def name(x):
+        def name(x, own: bool):
+            said = f"`{x['ref']}`" + (f" ({x['count']})" if own else "")
             if not x.get("agent"):
-                return f"`{x['ref']}`"
+                return said
             state = (agent_state(x["agent"]) if agent_state else "") or ""
-            return f"`{x['ref']}` ({state + ' ' if state else ''}agent work for {x['agent']})"
-        total = max(x.get("together", 0) for x in branches) or sum(x["count"] for x in branches)
+            return f"{said} ({state + ' ' if state else ''}agent work for {x['agent']})"
+        # How many commits: one branch, its own count. Several: their total, counted once, and only when
+        # these are all the branches it was counted over. A part of them has no total that is known
+        # (they may share commits), so none is said: each name carries its own count.
+        several = len(branches) > 1
+        whole = several and all(x.get("of") == len(branches) and x.get("together") for x in branches)
+        total = branches[0]["together"] if whole else None if several else branches[0]["count"]
         first = min((x["since"] for x in branches if x["since"]), default="")
-        bits.append(f"{n_of(len(branches), 'branch', 'branches')} "
-                    f"{'holds' if len(branches) == 1 else 'hold'} {n_of(total, 'commit')} that "
-                    f"{'is' if total == 1 else 'are'} in no remote"
+        held = "commits that are" if total is None else f"{n_of(total, 'commit')} that {'is' if total == 1 else 'are'}"
+        bits.append(f"{n_of(len(branches), 'branch', 'branches')} {'hold' if several else 'holds'} {held} in no remote"
                     + (f", the oldest from {day(first)}" if first else "") + ": "
-                    + ", ".join(name(x) for x in branches[:3])
+                    + ", ".join(name(x, several) for x in branches[:3])
                     + (f", and {len(branches) - 3} more" if len(branches) > 3 else ""))
     left = [x for x in mine if x["kind"] == "uncommitted"]
     if len(left) == 1:

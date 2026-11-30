@@ -1786,6 +1786,14 @@ to be on one disk. A branch named `ck/W-...` is marked as a dispatcher session's
 Every finding carries two times: `since`, the work's own date (the oldest commit concerned, or the
 last change to an uncommitted file), and `seen`, when this machine's check first found it.
 
+Branches built on each other share commits, so a branch carries two numbers: its own count
+(`git rev-list --count <branch> --not --remotes`), and the total of all the repository's such
+branches counted once, with how many branches that total covers. A line about one branch says its
+own count. A line about all of them says the total, and each name its own count ("6 branches hold
+42 commits ...: `a` (40), `b` (4)"). A line about some of them says no total, because none is
+known. (A live trial on 2026-11-30 found the first version printing the total on every branch's
+line.)
+
 - **Read only.** The check runs `git` to read, with the settings that make git run other programs
   turned off for its calls (the file-system monitor, external diff and text conversion, the `ext`
   transport) and without taking the locks a live session's `git status` shares
@@ -1823,9 +1831,18 @@ letters, digits and hyphens: a host name can change with the network, and one la
 several machines.
 
 - **On the back end's machine** it is a step of the full pass, with a `[safety]` table in
-  `backend.toml`, at most every `every_minutes` (30): a pass made sooner shows what the last check
-  found. On a quiet folder that is once a sweep (60 minutes), and the kit makes no extra pass for
-  it. The back end is the one writer, so it writes its own file in place.
+  `backend.toml`, every `every_minutes` (30): a pass made sooner shows what the last check found.
+  **It wakes by itself.** On a quiet folder no return starts a pass, so the minute check
+  (`backend run --if-waiting`) also asks whether the last check is `every_minutes` old, and makes a
+  full pass when it is (`safety_due`), as it does for work nobody started (section 27). Two forms
+  were possible. A pass of the check alone would be cheaper to run, and would rewrite the front
+  page without the problems only a full pass finds again (a push that failed, a return that could
+  not be filed), unless those were carried over, and would need a second clock beside the sweep's.
+  The full pass is the form that is correct with what exists, so it is the one built: its cost is
+  one more sweep an hour at most (one listing of the folder, the names from GitHub, and the pull
+  and mirror of repository-homed projects). A check that keeps failing is not tried every minute:
+  a pass made for it is not made again within `every_minutes`. Without the table nothing changes.
+  The back end is the one writer, so it writes its own file in place.
 - **On a machine with no back end** (a laptop) the same check is the command `ck safety report`,
   with a `[safety]` table in that machine's `config.toml` (`machine`, `roots`, `fetch`). Its
   findings reach the folder through the one writer: a return to the top level's inbox carrying the
@@ -1938,7 +1955,9 @@ is said and stops nothing; a laptop's report travels as a return, through a pass
 into an item; the stop hook starts a real report that arrives; a forged report is reduced to what
 the pattern allows; the page and the brief; the item raised once and after a day, its importance
 rising once, the daily reminder within the caps, the item settling itself, "leave it" sticking, a
-project without a folder, and an agenda that cannot be read raising nothing.
+project without a folder, an agenda that cannot be read raising nothing; branches that share commits
+(each line its own count, the total said once); and, on a folder where no return arrives, the minute
+check making a pass when the check is due, never one a minute, and none without the table.
 
 ## Out of scope for 0.5
 

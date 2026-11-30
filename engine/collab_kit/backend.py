@@ -60,7 +60,7 @@ Config (TOML, `ck backend run --config FILE`; default <config dir>/backend.toml)
     [safety]                              # optional (DESIGN-0.5 section 33; safety.py): work that is not pushed, not
     machine = "studio"                    # merged, or on this machine only. The table turns it on. This machine's name
     roots = ["~/dev"]                     # in reports (default: the host name); where its repositories are (default:
-    every_minutes = 30                    # local_roots); how often the check runs, on a full pass
+    every_minutes = 30                    # local_roots); how often the check runs: the minute check makes a pass for it
     fetch = false                         # true: `git fetch` each repository's remote first (the one network call)
     item_after_hours = 24                 # work on this disk only, seen this long: one agenda item in its project
     critical_after_hours = 72             # seen this long: that item becomes importance 1, once
@@ -125,6 +125,7 @@ ACCEPTS = ["blocks", "new-project-idea", "work"]
 WORK_DUE = "work-due"                                 # in the work folder: when work nobody started is next overdue
 MIRROR_STATE = "_backend/mirror"
 SAFETY_ITEMS = "safety-items.json"                    # in the work folder: when each "not safe" item was raised
+SAFETY_TRIED = "safety-tried"                         # when the minute check last made a pass because the check was due
 TEXT_SUFFIXES = {".md", ".txt", ".csv", ".json", ".html", ".toml", ".tsv", ".svg", ".yml", ".yaml"}
 GIT_ENV = {"GIT_TERMINAL_PROMPT": "0", "GIT_SSH_COMMAND": "ssh -o BatchMode=yes"}
 
@@ -299,7 +300,7 @@ class Pass:
         self.safety_machine = S.machine_name(safety.get("machine") if isinstance(safety.get("machine"), str) else None)
         self.safety_roots = [Path(C.expand(p)) for p in safety.get("roots", []) if isinstance(p, str)] \
             if isinstance(safety.get("roots"), list) and safety.get("roots") else self.local_roots
-        self.safety_every = max(hours("every_minutes", S.EVERY_MINUTES), 5)
+        self.safety_every = safety_every(cfg) or float(S.EVERY_MINUTES)
         self.safety_fetch = safety.get("fetch") is True
         self.item_after = hours("item_after_hours", S.ITEM_AFTER_HOURS)
         self.critical_after = hours("critical_after_hours", S.CRITICAL_AFTER_HOURS)
@@ -1221,6 +1222,29 @@ PING_PROBLEM = "ping-problem.txt"                     # why it failed, for the n
 PING_EVERY = 5                                        # minutes, unless [heartbeat] every_minutes says
 
 
+def safety_every(cfg: dict) -> float | None:
+    """Minutes between this machine's checks for work that is not safe yet (`[safety] every_minutes`,
+    30, at least 5), or None when the table is not there: then nothing is checked."""
+    t = cfg.get("safety")
+    if not isinstance(t, dict):
+        return None
+    v = t.get("every_minutes", S.EVERY_MINUTES)
+    ok = isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0
+    return max(float(v), 5.0) if ok else float(S.EVERY_MINUTES)
+
+
+def safety_due(cfg: dict, work: Path) -> bool:
+    """Is this machine's check due (DESIGN-0.5 section 33)? With a `[safety]` table it wakes by
+    itself: when the last check is `every_minutes` old the minute check makes a full pass, return or
+    no return. A check that keeps failing is not tried every minute: a pass made for it is not made
+    again within `every_minutes`."""
+    every = safety_every(cfg)
+    if every is None or _younger(work / SAFETY_TRIED, every * 60 - 30):
+        return False
+    last = S.parse_time(S.load_state(work / S.STATE).get("last_run"))
+    return last is None or (utcnow() - last).total_seconds() >= every * 60 - 30
+
+
 def settled_inbox(store: Store, entries=None) -> list:
     """The inboxes' settled files as [path, mtime, size]: a return still settling is left out until it
     has settled, so it starts exactly one pass; a return a pass leaves in place (a failed push, no End.
@@ -1294,7 +1318,9 @@ def run(path: str | None, once: bool = True, dry_run: bool = False, if_waiting: 
     """One pass. With if_waiting (what the schedule runs, every minute and on a file event), first ask
     one cheap question, whether the inboxes hold anything new since the last pass (one listing), and do
     the full pass only if they do or the last full pass is older than interval_minutes (the sweep,
-    which also pulls and mirrors). Either way a check that succeeded says so (beat): the quiet minute
+    which also pulls and mirrors), or work sent to an agent is overdue, or, with a `[safety]` table,
+    this machine's check for work that is not safe yet is due (every_minutes, 30: it wakes by itself,
+    safety_due). Either way a check that succeeded says so (beat): the quiet minute
     only when the same listing showed the folder's start file, so nothing is written to a folder that
     is not a Collab Kit folder."""
     cfg = load_config(path)
@@ -1325,10 +1351,17 @@ def run(path: str | None, once: bool = True, dry_run: bool = False, if_waiting: 
             overdue = time.time() >= float((work / WORK_DUE).read_text(encoding="utf-8"))
         except (OSError, ValueError):
             overdue = False                          # no work is waiting for an agent
-        if fresh and before == last and not overdue:
+        check_due = safety_due(cfg, work)            # [safety]: the check wakes by itself, return or no return
+        if fresh and before == last and not overdue and not check_due:
             if start_there:
                 beat(cfg, store, work, minute=True)
             return 0
+        if check_due:
+            try:
+                work.mkdir(parents=True, exist_ok=True)
+                (work / SAFETY_TRIED).write_text(utcnow().isoformat() + "\n", encoding="utf-8")
+            except OSError:
+                pass
     p = Pass(cfg, dry_run=dry_run, minute=minute)
     rc = p.run()
     if not dry_run and p.held_lease:
