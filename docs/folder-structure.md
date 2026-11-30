@@ -151,8 +151,7 @@ conversation reads, so it is where anything urgent lives.
 - **The archive export fails on issues before 2019** (newsletter W-005; question, importance 1)
 
 ## Work sent to agents
-- **List every vote on the land sale** (dissertation W-031): ended 2026-12-01 08:40 UTC and
-  what it left was checked (its log says what); it waits for Maya's judgment
+- **List every vote on the land sale** (dissertation W-031): ended 2026-12-01 08:40 UTC and what it left was checked (its log says what); it waits for Maya's judgment
 
 ## Work that is not safe yet
 - **newsletter** on `laptop`: 3 commits on `main` are not pushed, the oldest from 2026-11-29

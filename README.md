@@ -267,7 +267,7 @@ projects, with the back end on an always-on Mac since 2026-11-18. The latest rel
 page describes the main branch, and [CHANGELOG.md](CHANGELOG.md) says what is not yet in a release.
 
 What works is listed by what you need to have set up for it. Everything past the folder is off
-until you turn it on, and each line says how far it has been tried.
+until you turn it on, and where something has only been tried in part, its line says so.
 
 **With the folder alone**
 

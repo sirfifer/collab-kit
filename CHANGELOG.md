@@ -8,10 +8,11 @@ three sections, each with a picture: work you send out and what comes back
 project, one place (`where-a-thing-goes.svg`). It names project cards, lists what works by what a
 person needs set up for it (the folder alone, a back end, agents in repositories), and no longer
 says that starting an agent's session is not built: a dispatcher does that, and what is not built
-is merging and pushing on a spoken yes. The five older pictures are redrawn in the same style, as
-small scenes of the real mechanism (a person talking on a walk, the folder and its files, a machine
-that stays on, an agent in a repository, a phone), each 480 wide so it reads on a phone;
-`how-collab-kit-works.svg` was 640 wide and is now a tall 480. `docs/how-it-works.md` has a step 8
+is merging and pushing on a spoken yes. Four of the five older pictures are redrawn in the same
+style, as small scenes of the real mechanism (a person talking on a walk, the folder and its files,
+a machine that stays on, an agent in a repository, a phone), each 480 wide so it reads on a phone;
+`how-collab-kit-works.svg` was 640 wide and is now a tall 480. The fifth,
+`only-what-the-talk-needs.svg`, gains the project's card on the way in. `docs/how-it-works.md` has a step 8
 (work you sent, and what comes back, with the five states) and a section on work that is not safe
 yet, and lists `work` in the grammar; `docs/folder-structure.md` shows the front page with every
 section the back end writes, the `work` and `blocks` fields of an item, and project cards;
