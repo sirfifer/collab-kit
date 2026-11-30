@@ -206,7 +206,7 @@ Most important open:
 
 ### Work you send out
 
-Much of what a conversation works out is work for someone else: fill a gap in the knowledge
+Much of what a conversation works out is work an agent can do: fill a gap in the knowledge
 structure, rework a table, go through a pile of material and say what is in it. You ask for it out
 loud, Claude reads it back, and it is sent as one return that carries everything the agent will
 need. Sending is the instruction: there is no second step. From then on the agenda says truthfully
@@ -279,7 +279,7 @@ until you turn it on, and each line says how far it has been tried.
   asked for a name and what it is about, nothing more.
 - One project, one place: a thing about exactly one project is filed with that project, always, and
   a conversation that meets a project with no folder stops and asks before it writes anything
-  ([below](#what-is-in-the-folder)). Tried cold by two fresh agents on 2026-11-29; not yet walked by
+  ([below](#one-project-one-place)). Tried cold by two fresh agents on 2026-11-29; not yet walked by
   voice on a phone.
 
 **With a back end** (macOS; it checks for new returns every minute)

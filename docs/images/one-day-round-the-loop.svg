@@ -6,7 +6,7 @@
       text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1F2430; }
       .title { font-size: 28px; font-weight: 700; }
       .sub { font-size: 16px; fill: #5B6472; }
-      .who { font-size: 13px; font-weight: 700; letter-spacing: 0.8px; }
+      .who { font-size: 14px; font-weight: 700; letter-spacing: 0.7px; }
       .h { font-size: 19px; font-weight: 700; }
       .b { font-size: 16px; }
       .say { font-style: italic; }
