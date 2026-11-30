@@ -512,6 +512,34 @@ class ALaptop(Repos):
         (cmd,) = started
         self.assertEqual(cmd[1:], [str(KIT / "engine" / "ck.py"), "safety", "report"])
 
+    def ck(self, *args, inp: str = "") -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, str(KIT / "engine" / "ck.py"), *args], input=inp, cwd=self.repo,
+                              capture_output=True, text=True, env={**os.environ})
+
+    def test_the_command_itself_files_the_report(self):
+        self.commit(self.repo, "a.md", "a\n")
+        res = self.ck("safety", "report", "--dry-run")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertIn("1 project hold work that is on this machine only (1 checked). (dry run) would file", res.stdout)
+        res = self.ck("safety", "report")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertIn("Filed and applied: ", res.stdout)
+        self.assertTrue(self.s.exists(f"{S.REPORT_DIR}/laptop.json"))
+
+    def test_the_stop_hook_really_starts_the_report_and_it_arrives(self):
+        self.commit(self.repo, "a.md", "a\n")
+        (self.repo / "tools" / "collab-kit").mkdir(parents=True)
+        (self.repo / "tools" / "collab-kit" / "project.toml").write_text('[project]\nname = "garden"\n')
+        res = self.ck("hook", "stop", inp=json.dumps({"session_id": "s1", "cwd": str(self.repo), "hook_event_name": "Stop"}))
+        self.assertEqual(res.returncode, 0, res.stderr)
+        for _ in range(100):                                # the report runs on after the hook has ended
+            if self.s.exists(f"{S.REPORT_DIR}/laptop.json"):
+                break
+            time.sleep(0.2)
+        rep = json.loads(self.s.read(f"{S.REPORT_DIR}/laptop.json") or "{}")
+        self.assertEqual(rep["projects"]["garden"]["findings"][0]["kind"], "unpushed")
+        self.assertIn("started by a session hook", (self.t / "machine-state" / "safety.log").read_text())
+
     def test_the_installer_keeps_the_machines_safety_table(self):
         os.environ["COLLAB_KIT_DATA"] = str(self.t / "data")
         installer.install_machine(cloud_root=str(self.cloud), human="Sam", kit_source=str(KIT), user_hooks=False)
@@ -745,6 +773,41 @@ class TheBackEnd(Repos):
         self.later(0.1)
         self.run_pass()
         self.assertEqual(self.asks()[0].status, "settled")
+
+    def test_a_laptops_return_goes_through_the_pass_onto_the_page_and_into_an_item(self):
+        """Both halves joined: what `ck safety report` files is what the back end applies and acts on."""
+        os.environ["COLLAB_KIT_CONFIG"] = str(self.t / "laptop.toml")
+        os.environ["COLLAB_KIT_STATE"] = str(self.t / "laptop-state")
+        laptop_roots = self.t / "laptop-dev"
+        laptop_roots.mkdir()
+        git(self.t, "clone", "-q", str(self.t / "remotes" / "garden.git"), str(laptop_roots / "garden"))
+        git(laptop_roots / "garden", "checkout", "-q", "-b", "wt/drip")
+        self.commit(laptop_roots / "garden", "drip.md", "x\n")
+        (self.t / "laptop.toml").write_text(f'human = "Sam"\n[cloud]\nroot = {json.dumps(str(self.cloud))}\n'
+                                            f'[safety]\nmachine = "laptop"\nroots = [{json.dumps(str(laptop_roots))}]\n')
+        self.cfg["safety"]["item_after_hours"] = 0
+        git(self.repo, "push", "-q")                        # the studio's own copy is safe
+        self.run_pass()                                     # a back end runs for this folder
+        said: list[str] = []
+        self.assertEqual(S.report(say=said.append), 0, said)
+        (name,) = [q.name for q in (self.cloud / "_returns").glob("*.md")]
+        old = time.time() - 600                             # it has settled in the inbox
+        os.utime(self.cloud / "_returns" / name, (old, old))
+        self.later(0.1)
+        p, rc = self.run_pass()
+        self.assertEqual(rc, 0, p.problems)
+        rep = json.loads(self.s.read(f"{S.REPORT_DIR}/laptop.json"))
+        self.assertEqual(rep["projects"]["garden"]["findings"][0]["ref"], "wt/drip")
+        self.assertIn("**garden** on `laptop`: 1 branch holds 1 commit that is in no remote", self.page())
+        self.assertEqual([it.title for it in self.asks()], [S.item_title("garden", "laptop")])
+        self.assertIn("(garden W-001 asks)", self.page())
+
+    def test_an_agenda_that_cannot_be_read_raises_nothing(self):
+        self.cfg["safety"]["item_after_hours"] = 0
+        p = BE.Pass(self.cfg)
+        rep = S.run_check([self.roots], ["garden"], self.work / S.STATE, "studio")
+        p.safety_items({"top": self.top, "garden": self.garden}, {"top": []}, [rep], utcnow())
+        self.assertEqual(self.asks(), [], "unreadable is not the same as no item")
 
     def test_only_an_item_the_back_end_raised_is_settled_by_it(self):
         git(self.repo, "push", "-q")

@@ -808,6 +808,8 @@ class Pass:
             for f in sorted(set(rep["projects"]) | set(rep["clean"])):
                 mine = S.alone(rep["projects"].get(f, {}).get("findings", []))
                 name = f if f in by and f != "top" else "top"
+                if name not in items:                    # its agenda could not be read in this pass: "no item
+                    continue                             # found" would not mean there is none
                 title = S.item_title(f, m)
                 own = [it for it in items.get(name, []) if it.title == title and S.RAISE_MARK in it.body]
                 current = next((it for it in own if it.is_open), None)

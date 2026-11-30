@@ -920,7 +920,7 @@ def report(*, fetch: bool | None = None, dry: bool = False, now: dt.datetime | N
             from .views import rebuild_without_backend
             out = apply_return(Unit(cloud, "top", home="cloud", top=True), R.parse(text, f"{rid}.md"), f"{rid}.md")
             rebuild_without_backend(cloud, human, now.date())
-            applied = f" and applied ({out.status})"
+            applied = " and applied" if out.status in ("applied", "recorded", "already") else f"; applying it: {out.status}"
     except (StoreError, OSError) as ex:
         say(f"Checked: {found}. It could not be filed ({type(ex).__name__}: {one_line(str(ex), 120)}): a later run files it.")
         return 1

@@ -1791,8 +1791,9 @@ last change to an uncommitted file), and `seen`, when this machine's check first
   transport) and without taking the locks a live session's `git status` shares
   (`GIT_OPTIONAL_LOCKS=0`). It writes no object: the tests count the files of a repository's `.git`
   before and after.
-- **Fetching is a setting.** By default the check reads what is there, as the card measure does, and
-  says how long ago the repository was last fetched. With `fetch = true` it first runs
+- **Fetching is a setting.** By default the check reads what is there, as the card measure does. A
+  machine's report keeps when each repository was last fetched, and the brief and `ck safety` say
+  it ("as last fetched 3 hours ago"); the front page does not. With `fetch = true` it first runs
   `git fetch --quiet --no-tags --no-recurse-submodules <remote>` in each repository, the one
   network call it makes: at most 20 seconds each and 90 seconds a run, no prompt, never pruning. A
   repository that cannot be fetched is said on the page, and its other findings stand as read. A
@@ -1921,16 +1922,23 @@ anything.
 - Proving from the back end's machine that a laptop's work became safe (seeing its commits on the
   remote). A laptop's item settles when the laptop reports again.
 - Repositories that are not in the catalog, and commits on no branch (a detached worktree).
-- The laptop's hooks were tested with a stand-in process, and the fetch against a local remote: not
-  tried live on a second machine, and capability C-31 is not walked.
+- Two limits of reading only what the machine knows. A branch deleted on the remote still counts as
+  on a remote until someone prunes the repository's remote-tracking branches, and the check's own
+  fetch never prunes: its work can read as safe when the remote no longer has it. And a repository
+  that is moved or removed from a machine drops out of that machine's report: an item about it
+  stays open, with no line on the page, until the person closes it.
+- Tried only in tests: the hook starts a real `ck safety report` in a temporary folder, and the fetch
+  runs against a local remote. Not tried live on a second machine, with a real Drive folder, or on
+  Windows, and capability C-31 is not walked.
 
 **Tests:** `tests/test_safety.py`, with throwaway repositories and bare remotes in temporary
 folders: each kind of finding; a branch merged by squash, by rebase and by cherry-pick is not said,
 and one more commit on top is; the check leaves a repository's `.git` as it was; a fetch that fails
-is said and stops nothing; a laptop's report travels as a return and is applied; a forged report is
-reduced to what the pattern allows; the page and the brief; the item raised once and after a day,
-its importance rising once, the daily reminder within the caps, the item settling itself, "leave
-it" sticking, and a project without a folder.
+is said and stops nothing; a laptop's report travels as a return, through a pass, onto the page and
+into an item; the stop hook starts a real report that arrives; a forged report is reduced to what
+the pattern allows; the page and the brief; the item raised once and after a day, its importance
+rising once, the daily reminder within the caps, the item settling itself, "leave it" sticking, a
+project without a folder, and an agenda that cannot be read raising nothing.
 
 ## Out of scope for 0.5
 
