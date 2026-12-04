@@ -147,6 +147,8 @@ def account_lines(body: str) -> int:
 
 
 def alive(pid: int) -> bool:
+    if os.name == "nt":                               # there os.kill(pid, 0) is no check: it ends the process
+        return _alive_windows(pid)
     try:
         os.kill(pid, 0)
     except ProcessLookupError:
@@ -154,6 +156,57 @@ def alive(pid: int) -> bool:
     except (PermissionError, OSError):
         return True
     return True
+
+
+def _alive_windows(pid: int) -> bool:
+    """Ask Windows whether the process still runs, without touching it."""
+    import ctypes
+    from ctypes import wintypes
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.OpenProcess.restype = wintypes.HANDLE
+    k.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+    k.GetExitCodeProcess.argtypes = (wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD))
+    k.CloseHandle.argtypes = (wintypes.HANDLE,)
+    h = k.OpenProcess(0x1000, False, pid)            # PROCESS_QUERY_LIMITED_INFORMATION
+    if not h:
+        return ctypes.get_last_error() == 5           # access denied: it runs, as someone else
+    try:
+        code = wintypes.DWORD()
+        if not k.GetExitCodeProcess(h, ctypes.byref(code)):
+            return True
+        return code.value == 259                      # STILL_ACTIVE
+    finally:
+        k.CloseHandle(h)
+
+
+def stop(proc: subprocess.Popen) -> None:
+    """Stop a command at its time limit, with what it started. POSIX: its process group, gently
+    first. Windows has neither process groups nor SIGKILL: taskkill ends the process tree."""
+    if not hasattr(os, "killpg"):
+        tk = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "taskkill.exe"
+        try:
+            run_quiet([str(tk), "/T", "/F", "/PID", str(proc.pid)], capture_output=True, timeout=60)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+        try:
+            proc.kill()
+        except OSError:
+            pass
+        try:
+            proc.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            pass
+        return
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        try:
+            os.killpg(proc.pid, sig)
+        except (ProcessLookupError, PermissionError, OSError):
+            break
+        try:
+            proc.wait(timeout=15)
+            break
+        except subprocess.TimeoutExpired:
+            continue
 
 
 class Dispatcher:
@@ -568,16 +621,7 @@ def session(path: str) -> int:
                 result["exit"] = proc.wait(timeout=int(s.get("max_minutes", 60)) * 60)
             except subprocess.TimeoutExpired:
                 result["timed_out"] = True
-                for sig in (signal.SIGTERM, signal.SIGKILL):
-                    try:
-                        os.killpg(proc.pid, sig)
-                    except (ProcessLookupError, PermissionError, OSError):
-                        break
-                    try:
-                        proc.wait(timeout=15)
-                        break
-                    except subprocess.TimeoutExpired:
-                        continue
+                stop(proc)
     except (OSError, ValueError, KeyError) as ex:
         result["exit"], result["error"] = 127, f"{type(ex).__name__}: {ex}"
     result["seconds"] = time.monotonic() - began

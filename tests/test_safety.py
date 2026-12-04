@@ -57,7 +57,7 @@ class Repos(unittest.TestCase):
 
     def tearDown(self):
         isolation.restore()
-        self.tmp.cleanup()
+        isolation.remove(self.tmp)
 
     def make(self, name: str, remote: bool = True) -> Path:
         repo = self.roots / name
@@ -562,7 +562,12 @@ class ALaptop(Repos):
             time.sleep(0.2)
         rep = json.loads(self.s.read(f"{S.REPORT_DIR}/laptop.json") or "{}")
         self.assertEqual(rep["projects"]["garden"]["findings"][0]["kind"], "unpushed")
-        self.assertIn("started by a session hook", (self.t / "machine-state" / "safety.log").read_text())
+        log = self.t / "machine-state" / "safety.log"
+        for _ in range(100):                                # it goes on writing after the file: let it end
+            if "Checked:" in log.read_text():
+                break
+            time.sleep(0.2)
+        self.assertIn("started by a session hook", log.read_text())
 
     def test_the_installer_keeps_the_machines_safety_table(self):
         os.environ["COLLAB_KIT_DATA"] = str(self.t / "data")
