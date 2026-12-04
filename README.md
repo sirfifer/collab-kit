@@ -245,7 +245,7 @@ so until the work is safe.
 
 <p align="center">
   <img src="docs/images/work-not-safe-yet.svg" width="480"
-       alt="Work that is not safe yet. Two machines and GitHub: the always-on machine's commits are pushed; your laptop holds three commits that are not pushed, on one disk only. Each machine reports what it holds, and it is said until the work is safe: on the agenda's front page, by project and machine, the oldest first; in an agent's brief, which says what its checkout lacks or holds alone (pull before you start); and after a day as one agenda item (push, merge, or drop?) that turns critical after three days and closes itself once the work is safe. It only reports: nothing is pushed, merged or deleted for you, and it is off until you turn it on.">
+       alt="Work that is not safe yet. Two machines and GitHub: the always-on machine's commits are pushed; your laptop holds three commits that are not pushed, on one disk only. Each machine reports what it holds, and it is said until the work is safe: on the agenda's front page, by project and machine, the oldest first; in an agent's brief, which says what its checkout lacks or holds alone (pull before you start); and after a day as one agenda item (push, merge, or drop?) which, after three days, is counted with the others in one line in Critical, and closes itself once the work is safe. It only reports: nothing is pushed, merged or deleted for you, and it is off until you turn it on.">
 </p>
 
 - **The agenda's front page** lists it by project and machine, the oldest first, so any
