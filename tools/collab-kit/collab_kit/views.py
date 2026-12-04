@@ -128,10 +128,11 @@ def inactive_projects(cloud: Store) -> set[str]:
 
 def front_page(units, *, today: dt.date, human: str, inactive: set[str], interval: int | None = None,
                problems=(), unreadable=None, now: dt.datetime | None = None, heartbeat: bool = False,
-               no_card=(), behind=(), unsafe: str = "") -> str:
+               no_card=(), behind=(), unsafe: str = "", unsafe_line: str = "") -> str:
     """The page's text. `interval` is the back end's (minutes), or None without a back end; `now` is
     the time of the pass that writes it; `heartbeat` says a minute check keeps 00-HEARTBEAT.md;
-    `unsafe` is the section "Work that is not safe yet", ready to read (safety.page_section)."""
+    `unsafe` is the section "Work that is not safe yet", ready to read (safety.page_section);
+    `unsafe_line` is the one sentence that stands for that work in Critical (safety.roll_up)."""
     rows = []
     read: dict[str, list] = {}                           # unit -> its items, read once
     blocked: dict[tuple[str, str], list[str]] = {}       # (unit, item) -> the open questions it waits on
@@ -217,8 +218,10 @@ def front_page(units, *, today: dt.date, human: str, inactive: set[str], interva
         parts.append(f"## Raise with {human} first: the back end could not handle these\n\n" + "\n".join(probs) + "\n")
     if dated:
         parts.append("## Overdue and due in the next two weeks\n\n" + capped(dated) + "\n")
-    if critical:
-        parts.append("## Critical (importance 1)\n\n" + capped(critical) + "\n")
+    if critical or unsafe_line:                          # DESIGN-0.5 section 33: unsafe work is one line, the last
+        rolled = (f"- **{one_line(unsafe_line, 160)}** (each has its own item, at importance 2, and its line under "
+                  f"\"Work that is not safe yet\" below)") if unsafe_line else ""
+        parts.append("## Critical (importance 1)\n\n" + "\n".join(x for x in (capped(critical), rolled) if x) + "\n")
     if agents:
         parts.append("## Work sent to agents\n\nWhat each line says was checked by a program, not taken from an "
                      "agent's word. Nothing here is settled until " + human + " has judged it.\n\n"
@@ -263,7 +266,7 @@ def front_page(units, *, today: dt.date, human: str, inactive: set[str], interva
     if inactive:
         counts = {n: sum(1 for r in rows if r[0] == n) for n in inactive}
         parts.append("## Inactive projects\n\n" + "\n".join(f"- {n}: {c} open item(s)" for n, c in sorted(counts.items())) + "\n")
-    if not (dated or critical or busy or important or agents):
+    if not (dated or critical or unsafe_line or busy or important or agents):
         parts.append("Nothing is due, critical, in progress, or important.\n")
     return "\n".join(parts)
 
@@ -283,6 +286,13 @@ def rebuild_without_backend(cloud: Store, human: str, today: dt.date) -> bool:
     from . import safety as S
     from .text import utcnow
     reports, bad = S.read_reports(cloud)
-    text = front_page(cloud_units(cloud), today=today, human=human, inactive=inactive_projects(cloud),
-                      unsafe=S.page_section(reports, bad, now=utcnow(), human=human))
+    units, now, items = cloud_units(cloud), utcnow(), {}
+    for name, unit in units if reports else []:       # items the back end raised, when one ran here once
+        try:
+            items[name] = unit.items()
+        except Exception:                             # noqa: BLE001 (front_page says an agenda it cannot read)
+            continue
+    line = S.roll_up(S.overdue(items, reports, now, S.CRITICAL_AFTER_HOURS), S.CRITICAL_AFTER_HOURS)
+    text = front_page(units, today=today, human=human, inactive=inactive_projects(cloud),
+                      unsafe=S.page_section(reports, bad, now=now, human=human), unsafe_line=line)
     return write_front_page(cloud, text)

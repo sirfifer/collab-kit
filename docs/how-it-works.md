@@ -259,7 +259,7 @@ reports what it holds on its own disk only, and the kit says so until the work i
 
 <p align="center">
   <img src="images/work-not-safe-yet.svg" width="480"
-       alt="Work that is not safe yet. Two machines and GitHub: the always-on machine's commits are pushed; your laptop holds three commits that are not pushed, on one disk only. Each machine reports what it holds, and it is said until the work is safe: on the agenda's front page, by project and machine, the oldest first; in an agent's brief, which says what its checkout lacks or holds alone (pull before you start); and after a day as one agenda item (push, merge, or drop?) that turns critical after three days and closes itself once the work is safe. It only reports: nothing is pushed, merged or deleted for you, and it is off until you turn it on.">
+       alt="Work that is not safe yet. Two machines and GitHub: the always-on machine's commits are pushed; your laptop holds three commits that are not pushed, on one disk only. Each machine reports what it holds, and it is said until the work is safe: on the agenda's front page, by project and machine, the oldest first; in an agent's brief, which says what its checkout lacks or holds alone (pull before you start); and after a day as one agenda item (push, merge, or drop?) which, after three days, is counted with the others in one line in Critical, and closes itself once the work is safe. It only reports: nothing is pushed, merged or deleted for you, and it is off until you turn it on.">
 </p>
 
 - **The check only reads.** For each project's repository on a machine it notes: commits on the
@@ -273,8 +273,10 @@ reports what it holds on its own disk only, and the kit says so until the work i
 - **One place says it,** the front page, by project and machine, the oldest first. A session's
   brief adds what its own checkout lacks or holds alone.
 - **It is said until it is done.** Work on one disk only, seen for a day, becomes one agenda item
-  for that project and machine: push, merge, or drop? After three days the item becomes critical,
-  once. With notifications set up it is pushed when raised and again once a day. The back end
+  for that project and machine: push, merge, or drop? After three days it is counted in one line
+  at the end of Critical, for all projects at once ("N projects hold work that has been on one
+  machine only for 3 days or more"); the item itself stays at importance 2. With notifications set
+  up, one push a day covers them all, and one more when that line first appears. The back end
   settles it when the machine reports the work safe; if you settle or drop it yourself ("leave
   it"), it is not raised again for the same work.
 - **Nothing is done for you.** The kit pushes, merges and deletes nothing. Your answer is logged on

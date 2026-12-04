@@ -174,7 +174,10 @@ Still waiting in an inbox (not applied yet):
 
 A section appears only when it has something to say. The first one, "Raise with ... first", holds
 what the back end could not handle and what must not wait: a return it could not file, work you
-sent that nobody has started after ten minutes, work that failed [27].
+sent that nobody has started after ten minutes, work that failed [27]. Critical stays short: work
+that has sat on one machine for three days is one line at its end for all projects ("2 projects
+hold work that has been on one machine only for 3 days or more"), never a line each; "Work that is
+not safe yet" names them [33].
 
 Near its top is the back end's health: the time of its last full pass. Beside the page,
 `agenda/00-HEARTBEAT.md` holds the time of the back end's last check of the inboxes, which

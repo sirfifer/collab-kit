@@ -245,7 +245,7 @@ so until the work is safe.
 
 <p align="center">
   <img src="docs/images/work-not-safe-yet.svg" width="480"
-       alt="Work that is not safe yet. Two machines and GitHub: the always-on machine's commits are pushed; your laptop holds three commits that are not pushed, on one disk only. Each machine reports what it holds, and it is said until the work is safe: on the agenda's front page, by project and machine, the oldest first; in an agent's brief, which says what its checkout lacks or holds alone (pull before you start); and after a day as one agenda item (push, merge, or drop?) that turns critical after three days and closes itself once the work is safe. It only reports: nothing is pushed, merged or deleted for you, and it is off until you turn it on.">
+       alt="Work that is not safe yet. Two machines and GitHub: the always-on machine's commits are pushed; your laptop holds three commits that are not pushed, on one disk only. Each machine reports what it holds, and it is said until the work is safe: on the agenda's front page, by project and machine, the oldest first; in an agent's brief, which says what its checkout lacks or holds alone (pull before you start); and after a day as one agenda item (push, merge, or drop?) which, after three days, is counted with the others in one line in Critical, and closes itself once the work is safe. It only reports: nothing is pushed, merged or deleted for you, and it is off until you turn it on.">
 </p>
 
 - **The agenda's front page** lists it by project and machine, the oldest first, so any
@@ -253,8 +253,10 @@ so until the work is safe.
 - **An agent's brief** says what its own checkout lacks or holds alone: that the main branch is
   behind its remote ("pull before you start"), what here is not pushed, and what another machine
   holds for this project that is on no remote.
-- **After a day, one agenda item** for that project and machine: push, merge, or drop? It becomes
-  critical after three days, a reminder can reach your phone once a day, and the back end closes it
+- **After a day, one agenda item** for that project and machine: push, merge, or drop? After three
+  days it is counted in one line in Critical for all projects ("12 projects hold work that has been
+  on one machine only for 3 days or more"), so real decisions are not buried under unsaved
+  branches. One push a day for all of them can reach your phone, and the back end closes each item
   when the work is safe. If you say "leave it", it is not raised again for the same work.
 
 It only reports. Nothing is pushed, merged or deleted for you: your answer is recorded on the item,

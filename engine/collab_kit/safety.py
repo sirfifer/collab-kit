@@ -10,8 +10,9 @@ repository: `git` is run to read (the one exception is `git fetch`, off unless a
     a report        knowledge/work-not-safe/<machine>.json at the top level: what one machine holds.
                     The back end writes its own in place; a machine with no back end files it as a
                     return (`ck safety report`), so the one writer applies it.
-    the words       page_section (the agenda's front page), brief_lines (a session's brief), and
-                    the one fixed-form agenda item the back end raises and settles (backend.py).
+    the words       page_section (the agenda's front page), brief_lines (a session's brief), the
+                    one fixed-form agenda item the back end raises and settles (backend.py), and the
+                    one line in the front page's Critical that stands for all of them (overdue, roll_up).
 
 A report from another machine is text from the folder: clean_report reduces it to names that match a
 pattern, kinds from a list, numbers, and times. Nothing from it reaches a command line.
@@ -23,9 +24,9 @@ Settings. On a back end's machine, in backend.toml (the table turns it on):
     roots = ["~/dev"]             # where its project repositories are (default: local_roots)
     every_minutes = 30            # the check runs this often: the minute check makes a full pass for it
     fetch = false                 # true: `git fetch` each repository's remote first
-    item_after_hours = 24         # work on this disk only, seen this long: one agenda item
-    critical_after_hours = 72     # seen this long: that item becomes importance 1, once
-    remind_hours = 24             # with [notify]: a reminder this often while it is open (0: none)
+    item_after_hours = 24         # work on this disk only, seen this long: one agenda item (importance 2)
+    critical_after_hours = 72     # seen this long: counted in the one line in Critical (the item stays at 2)
+    remind_hours = 24             # with [notify]: one push for all of them this often while any is open (0: none)
 
 On a machine with no back end, in its config.toml (the table turns it on; the kit's session hooks
 then run `ck safety report` in the background, at most every 30 minutes):
@@ -77,6 +78,8 @@ AGENT_RE = re.compile(r"^ck/(W-\d{3,5})(?:-|$)")       # a dispatcher session's 
 ITEM_ID_RE = re.compile(r"W-\d{3,5}")
 TITLE_RE = re.compile(r"^Work in (" + K.NAME + r") that is only on (" + MACHINE + r"): push, merge, or drop$")
 RAISE_MARK, RISE_MARK, SAFE_MARK = "backend-unsafe-raise", "backend-unsafe-rise", "backend-unsafe-safe"
+LOWER_MARK = "backend-unsafe-lower"                   # an item the first version raised to 1, set back to 2 once
+LINE_KEY = "unsafe:critical"                          # notify: the one push when the line in Critical appears
 GIT_ENV = {"GIT_TERMINAL_PROMPT": "0", "GIT_OPTIONAL_LOCKS": "0", "GIT_SSH_COMMAND": "ssh -o BatchMode=yes"}
 # git never runs another program for these calls: no file-system monitor, no `ext::` transport
 GIT_OFF = ["-c", "core.fsmonitor=false", "-c", "protocol.ext.allow=never"]
@@ -718,6 +721,40 @@ def page_section(reports: list[dict], bad=(), *, now: dt.datetime, human: str, a
     if more:
         out.append("\n\n".join(more) + "\n")
     return "\n".join(out)
+
+
+def overdue(items: dict, reports: list[dict], now: dt.datetime, after_hours: float,
+            lowered=()) -> list[tuple[str, str]]:
+    """(project, machine) of each open item the back end raised whose work has been on that machine
+    only for `after_hours` or more: what the one line in the front page's Critical counts. `items`
+    maps a unit's name to its items. Only an open item counts, so a person's "leave it" (the item
+    settled or dropped) also takes it out of the line. An item a person set to importance 1 is a
+    line of its own in Critical and is not counted again; one the back end sets back to 2 in this
+    pass (`lowered`: (unit, item id)) is."""
+    out = []
+    for rep in reports:
+        m = rep["machine"]
+        for f, rec in sorted(rep["projects"].items()):
+            mine = alone(rec["findings"])
+            if not mine or max(hours_since(x["seen"], now) for x in mine) < after_hours:
+                continue
+            name = f if f in items and f != "top" else "top"
+            title = item_title(f, m)
+            if any(it.is_open and it.title == title and RAISE_MARK in it.body
+                   and (it.importance > 1 or (name, it.id) in lowered) for it in items.get(name, [])):
+                out.append((f, m))
+    return out
+
+
+def roll_up(pairs: list[tuple[str, str]], after_hours: float) -> str:
+    """The one sentence that stands for them all in Critical, and in the one push when it appears;
+    '' when there are none. Projects are counted once, whatever number of machines hold their work."""
+    n = len({f for f, _m in pairs})
+    if not n:
+        return ""
+    days = after_hours / 24
+    span = f"{days:g} day{'' if days == 1 else 's'}" if after_hours % 24 == 0 else f"{after_hours:g} hours"
+    return f"{n_of(n, 'project')} {'holds' if n == 1 else 'hold'} work that has been on one machine only for {span} or more"
 
 
 def item_body(project: str, machine: str, findings: list[dict], human: str) -> str:

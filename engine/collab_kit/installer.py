@@ -676,9 +676,9 @@ rclone_config = ""       # and its own config file, e.g. "~/.config/collab-kit/r
 # machine = "studio"         # this machine's name in reports (default: its host name)
 # every_minutes = 30
 # fetch = false
-# item_after_hours = 24      # seen this long: one agenda item
-# critical_after_hours = 72  # seen this long: that item becomes importance 1
-# remind_hours = 24          # 0: no reminders
+# item_after_hours = 24      # seen this long: one agenda item (importance 2)
+# critical_after_hours = 72  # seen this long: counted in the one line in Critical for all of them
+# remind_hours = 24          # with [notify]: one push for all of them this often; 0: none
 
 # Optional: a new project also gets a repository (DESIGN-0.5.md section 25). Off unless set. A project
 # started by a return then gets a git repository at <repositories>/<name>, with Collab Kit installed

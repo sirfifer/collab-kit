@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 821" width="480" height="821" role="img" aria-labelledby="t d">
   <title id="t">Work that is not safe yet</title>
-  <desc id="d">Two machines and GitHub. The always-on machine's commits are pushed to GitHub. The laptop holds three commits that are not pushed: they are on that disk only. Each machine reports what it holds, and the kit says it in three places until the work is safe: on the agenda's front page, by project and machine, the oldest first; in an agent's session brief, which says what its checkout lacks or holds alone; and, after a day, as one agenda item that asks whether to push, merge or drop, turns critical after three days, and closes itself once the work is safe. The kit only reports: it pushes, merges and deletes nothing. It is off until you turn it on.</desc>
+  <desc id="d">Two machines and GitHub. The always-on machine's commits are pushed to GitHub. The laptop holds three commits that are not pushed: they are on that disk only. Each machine reports what it holds, and the kit says it in three places until the work is safe: on the agenda's front page, by project and machine, the oldest first; in an agent's session brief, which says what its checkout lacks or holds alone; and, after a day, as one agenda item that asks whether to push, merge or drop, after three days is counted with the others in one line in Critical, and closes itself once the work is safe. The kit only reports: it pushes, merges and deletes nothing. It is off until you turn it on.</desc>
   <defs>
     <style>
       text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1F2430; }
@@ -113,9 +113,9 @@
 
   <use href="#phone" transform="translate(40 639) scale(0.74)"/>
   <text x="108" y="655" class="b" style="font-weight:700">After a day: one agenda item</text>
-  <text x="108" y="678" class="b">&#8220;Push, merge, or drop?&#8221; It turns</text>
-  <text x="108" y="699" class="b">critical after three days, and closes</text>
-  <text x="108" y="720" class="b">itself once the work is safe.</text>
+  <text x="108" y="678" class="b">&#8220;Push, merge, or drop?&#8221; After three</text>
+  <text x="108" y="699" class="b">days, one line in Critical counts them</text>
+  <text x="108" y="720" class="b">all. Each closes once its work is safe.</text>
 
   <rect x="16" y="739" width="448" height="64" rx="14" fill="#F1EEE7"/>
   <text x="34" y="766" class="b">It only reports: nothing is pushed, merged or</text>

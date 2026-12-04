@@ -63,8 +63,8 @@ Config (TOML, `ck backend run --config FILE`; default <config dir>/backend.toml)
     every_minutes = 30                    # local_roots); how often the check runs: the minute check makes a pass for it
     fetch = false                         # true: `git fetch` each repository's remote first (the one network call)
     item_after_hours = 24                 # work on this disk only, seen this long: one agenda item in its project
-    critical_after_hours = 72             # seen this long: that item becomes importance 1, once
-    remind_hours = 24                     # with [notify]: a reminder this often while the item is open (0: none)
+    critical_after_hours = 72             # seen this long: counted in the one line in Critical (items stay at 2)
+    remind_hours = 24                     # with [notify]: one push for them all this often while any is open (0: none)
 
     [notify]                              # optional (docs/notifications.md)
     command = ["sh", "-c", "..."]         # run the first time a critical item appears
@@ -306,7 +306,9 @@ class Pass:
         self.critical_after = hours("critical_after_hours", S.CRITICAL_AFTER_HOURS)
         self.remind = hours("remind_hours", S.REMIND_HOURS)
         self.unsafe_text = ""                             # the front page's "Work that is not safe yet"
-        self.unsafe_push: list[tuple[str, str, str, str, str]] = []   # (key, unit, item, where, what) to remind of
+        self.unsafe_push: list[tuple[str, str]] = []     # (key, what): the one reminder for all of them, when due
+        self.unsafe_line = ""                            # the one line in Critical that stands for them (safety.roll_up)
+        self.unsafe_lowered: set[tuple[str, str]] = set()   # (unit, item) set back to importance 2 in this pass
         self.unsafe_asked: dict[tuple[str, str], str] = {}   # (project, machine) -> the item raised in this pass
         self.minute = minute                             # the schedule's minute check keeps agenda/00-HEARTBEAT.md
         self.lost = False
@@ -701,7 +703,7 @@ class Pass:
         text = front_page(units, today=now.date(), human=self.human, inactive=inactive_projects(self.cloud),
                           interval=self.interval, problems=self.problems, unreadable=self.problem,
                           now=now, heartbeat=self.minute, no_card=self.no_card, behind=self.behind,
-                          unsafe=self.unsafe_text)
+                          unsafe=self.unsafe_text, unsafe_line=self.unsafe_line)
         if not self.dry and write_front_page(self.cloud, text):
             self.note("the agenda's front page was rebuilt")
 
@@ -747,7 +749,8 @@ class Pass:
         """Work that is not pushed, not merged, or on one machine only (safety.py). With a `[safety]`
         table: check this machine's repositories, at most every `every_minutes`, and write its report;
         then, from every machine's report, keep one agenda item for each project and machine that holds
-        work on that disk only (raised after a day, critical after three, settled when it is safe).
+        work on that disk only (raised after a day at importance 2, settled when it is safe). Work held
+        for three days is one line in the page's Critical for all such items, never an item each.
         With or without the table, the front page says what the reports in the folder say. Nothing
         here pushes, merges or deletes."""
         now = utcnow()
@@ -779,6 +782,8 @@ class Pass:
                     asked.setdefault(who, f"{'top level' if name == 'top' else name} {it.id}")
         asked.update(self.unsafe_asked)                  # raised in this pass
         self.unsafe_text = S.page_section(reports, bad, now=now, human=self.human, asked=asked, agent=agent)
+        self.unsafe_line = S.roll_up(S.overdue(items, reports, now, self.critical_after, self.unsafe_lowered),
+                                     self.critical_after)
 
     def safety_check(self, now) -> None:
         """This machine's own check, when it is due: a pass made sooner shows what the last one found."""
@@ -798,11 +803,15 @@ class Pass:
 
     def safety_items(self, by: dict, items: dict, reports: list, now) -> None:
         """One item for a project and a machine, in that project's agenda (the top level's when the
-        project has no folder): raised once, its importance raised once, settled when the machine's
-        report says the work is safe. Only items this back end raised are touched."""
+        project has no folder): raised once at importance 2, settled when the machine's report says the
+        work is safe. Only items this back end raised are touched. Its importance is never raised: work
+        held long is one line in Critical for them all (safety.roll_up), and one push for them all
+        reminds of them. An item the first version of the check raised to 1 (2026-11-30 to 12-03) is set back to 2 here, once."""
         book = self.work / SAFETY_ITEMS                  # title -> when it was raised
         raised_at = S.load_state(book)
         before, raised = dict(raised_at), 0
+        self.safety_lower(by, items, now)
+        live: set[tuple[str, str]] = set()               # (project, machine) of the open items to remind of
         for rep in reports:
             m = rep["machine"]
             quiet = S.hours_since(rep["checked"], now) > S.QUIET_HOURS
@@ -826,16 +835,8 @@ class Pass:
                                          f'machine only"')
                         raised_at.pop(key, None)
                         continue
-                    seen_for = max(S.hours_since(x["seen"], now) for x in mine)
-                    if seen_for >= self.critical_after and current.importance > 1 and S.RISE_MARK not in current.body:
-                        self.safety_file(name, by[name], f"{now:%Y-%m-%d}-{S.RISE_MARK}-{m}-{sha(f)[:6]}", "note",
-                                         f"The work in {f} on {m} is still not safe",
-                                         f"set {current.id} {check} importance=1")
-                    if self.remind and not quiet:
-                        made = re.search(r"^- (\d{4}-\d\d-\d\d):", current.body, re.M)   # its first log line
-                        since = raised_at.get(key) or (f"{made.group(1)}T12:00:00+00:00" if made else "")
-                        self.safety_remind(name, current.id, int(S.hours_since(since, now) // self.remind),
-                                           f"{f} on {m}: {S.describe(mine)}")
+                    if not quiet:                        # a machine gone quiet: no reminder about it
+                        live.add((f, m))
                     continue
                 if not mine or raised >= S.RAISE_PER_PASS:
                     continue
@@ -857,18 +858,46 @@ class Pass:
                 self.note(f"{name}: raised \"{title}\"")
                 if out is not None and out.minted:
                     self.unsafe_asked[(f, m)] = f"{'top level' if name == 'top' else name} {out.minted[0]}"
-                    if self.remind:
-                        self.safety_remind(name, out.minted[0], 0, f"{f} on {m}: {S.describe(mine)}")
+                if not quiet:
+                    live.add((f, m))
+        if self.remind and live:
+            self.safety_remind(now, live)
         if raised_at != before:
             try:
                 S.save_state(book, raised_at)
             except OSError:
                 pass
 
-    def safety_remind(self, name: str, wid: str, n: int, what: str) -> None:
-        """The item's reminder for its n-th `remind_hours` since it was raised: a new thing to notify
-        each time, sent once (notify)."""
-        self.unsafe_push.append((f"unsafe:{name}:{wid}:{n}", name, wid, "top level" if name == "top" else name, what))
+    def safety_lower(self, by: dict, items: dict, now) -> None:
+        """An item this back end raised to importance 1 (the first version of the check did, after three days) is
+        set back to 2, once, with a line in its log that says why: Critical says all of them in one
+        line now. Read from the agendas, not the reports, so an item whose repository left every
+        report comes down too. One the person sets to 1 again afterwards stays there."""
+        for name, its in items.items():
+            for it in its:
+                who = S.item_of(it.title)
+                if not (who and it.is_open and it.importance <= 1 and S.RAISE_MARK in it.body
+                        and S.RISE_MARK in it.body and S.LOWER_MARK not in it.body):
+                    continue
+                f, m = who
+                check = f'"{it.title.split(":")[0]}"'
+                why = (f"Back to importance 2: work that is not safe yet is one line in Critical for every project now "
+                       f"(the front page's section on work that is not safe yet lists each), so this item no longer "
+                       f"stands there on its own. Set it to 1 again to keep it there.")
+                self.safety_file(name, by[name], f"{now:%Y-%m-%d}-{S.LOWER_MARK}-{m}-{sha(f)[:6]}", "note",
+                                 f"The item about the work in {f} on {m} goes back to importance 2",
+                                 f'set {it.id} {check} importance=2\nlog {it.id} {check} "{why}"')
+                self.unsafe_lowered.add((name, it.id))
+                self.note(f"{name}: {it.id} set back to importance 2 (one line in Critical stands for it)")
+
+    def safety_remind(self, now, live: set[tuple[str, str]]) -> None:
+        """One push for every open item about work that is not safe yet, once each `remind_hours`: a
+        new thing to notify each time, sent once (notify). Never one per item."""
+        period = int(now.timestamp() // (self.remind * 3600))
+        projects = sorted({f for f, _m in live})
+        what = (f"{S.n_of(len(projects), 'project')} {'holds' if len(projects) == 1 else 'hold'} work that is on one "
+                f"machine only: " + ", ".join(projects[:6]) + (f", and {len(projects) - 6} more" if len(projects) > 6 else ""))
+        self.unsafe_push.append((f"unsafe:every:{period}", what))
 
     def safety_file(self, name: str, unit: Unit, rid: str, rtype: str, topic: str, change: str) -> Outcome | None:
         """A return of the back end's own, with an id made from the day, the machine and the act, so a
@@ -937,9 +966,11 @@ class Pass:
         push it is, so a phone can tell them apart: `critical`, `blocked` (a critical item that names
         the item it blocks), or `status`. The engine sets it; it is never text from a file. Each is
         sent once; what a pass could not send (a cap, a failure) is sent by a later one; at most five
-        a pass and twenty an hour, critical items first. One thing is said again: an open item about
-        work that is not safe yet (section 33) is a new thing every `remind_hours`, kind `unsafe`, so
-        it is sent once each time, inside the same caps, after critical items and before status lines.
+        a pass and twenty an hour, critical items first. Work that is not safe yet (section 33) is
+        pushed for all projects at once, never one push per item, kind `unsafe`: once when its one
+        line in Critical appears, and, while any of its items is open, once every `remind_hours` (the
+        day the line appears, its push stands for that reminder). Inside the same caps, after
+        critical items and before status lines.
         docs/notifications.md has examples."""
         if not self.notify_cmd:
             raise ValueError("[notify] command must be a list of strings, e.g. [\"sh\", \"-c\", \"...\"]")
@@ -953,11 +984,10 @@ class Pass:
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             seen, times, had_status = None, [], False    # first run: remember what is there, send nothing
         now = {}                                         # key -> (title, message, reference, kind)
-        reminded = {(name, wid) for _key, name, wid, _where, _what in self.unsafe_push}
         for name, unit in units:
             where = "top level" if name == "top" else name
             for it in unit.items():
-                if it.is_open and it.importance <= 1 and (name, it.id) not in reminded:   # its reminder says it
+                if it.is_open and it.importance <= 1 and (name, it.id) not in self.unsafe_lowered:   # coming down
                     kind = "blocked" if it.blocks else "critical"
                     now[f"{name}:{it.id}"] = (f"Collab Kit: {kind} in {where}", it.title, f"{where} {it.id}", kind)
                 routine = name == "top" and K.card_of(it.title) is not None and it.work != "failed"
@@ -982,8 +1012,10 @@ class Pass:
             where = "top level" if name == "top" else name
             now[f"work:{name}:{wid}:unstarted"] = (f"Collab Kit: nobody started work in {where}", title,
                                                    f"{where} {wid}", "unstarted")
-        for key, name, wid, where, what in self.unsafe_push:   # work on one machine only: again each remind_hours
-            now[key] = (f"Collab Kit: work not safe yet in {where}", what, f"{where} {wid}", "unsafe")
+        for key, what in self.unsafe_push:               # work on one machine only: one push for all, each remind_hours
+            now[key] = ("Collab Kit: work not safe yet", what, "Work that is not safe yet", "unsafe")
+        if self.unsafe_line:                             # the one line in Critical: once, when it appears
+            now[S.LINE_KEY] = ("Collab Kit: work not safe yet", self.unsafe_line, "Critical", "unsafe")
         clock = time.time()
         if seen is None:
             seen = {k: clock for k in now}
@@ -991,6 +1023,8 @@ class Pass:
             seen = {k: (clock if k in now else v) for k, v in seen.items() if k in now or clock - v < 7 * 86400}
             if self.notify_status and not had_status:    # status lines just turned on: those already there are not news
                 seen.update({k: clock for k in now if k.startswith("status:")})
+            if S.LINE_KEY in now and S.LINE_KEY not in seen:   # the line's own push stands for that day's reminder
+                seen.update({k: clock for k in now if k.startswith("unsafe:every:")})
         times = [x for x in times if x > time.time() - 3600]
         try:
             order = lambda k: (2 if k.startswith("status:") else 1 if k.startswith("unsafe:") else 0, k)   # noqa: E731

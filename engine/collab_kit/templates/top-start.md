@@ -310,7 +310,10 @@ project = ""             # a project folder name, if it is about one
   pushed, branches, changes left uncommitted), by project and machine. Say it when the talk turns
   to one of those projects, and when {{human}} asks what is not pushed or not merged. Work that
   stays that way for a day is also an item in its project, "Work in <project> that is only on
-  <machine>: push, merge, or drop" (critical after three days). Ask {{human}} which, and record
+  <machine>: push, merge, or drop" (importance 2). When such work has waited three days, the
+  front page's Critical says so in one line for all projects ("N projects hold work that has been
+  on one machine only for 3 days or more"): that line has no item number; say it in its turn, and
+  go to the block for which projects. Ask {{human}} which, and record
   the answer on that item, in their words: a `log` in that project's inbox (and a yes to a push
   as a `push-request` too, above). Do not settle it: the back end settles it when the work is
   safe. If {{human}} says to leave the work where it is, settle the item with their words; it is
