@@ -44,10 +44,19 @@ a person turns it on for their own machines.
   says when its checkout's main is behind its remote ("pull before you start"), what here is not
   pushed, and what another machine holds for the project. `ck safety` checks one repository in full.
 - **It is said until it is done.** Work on one disk only, seen for a day, gets one agenda item for
-  its project and machine ("push, merge, or drop"), in that project's agenda; after three days the
-  item becomes critical, once; with `[notify]` it is pushed when raised and once a day while open
-  (`COLLAB_KIT_KIND=unsafe`), inside the existing limits; the back end settles it when the work is
-  safe. If you settle or drop it yourself, it is not raised again for the same work.
+  its project and machine ("push, merge, or drop"), in that project's agenda, at importance 2;
+  after three days it is counted in one line at the end of the front page's Critical, for all
+  projects at once; with `[notify]`, one push a day covers all open items, and one more goes out
+  when that line first appears (`COLLAB_KIT_KIND=unsafe`), inside the existing limits; the back end
+  settles each item when the work is safe. If you settle or drop it yourself, it is not raised
+  again for the same work.
+- **One line in Critical, not one per project** (W-081, 2026-12-03). The first version, live on the
+  author's back end from 2026-11-30, raised each item to importance 1 after three days and pushed
+  each one daily. Three days later Critical held 34 lines, 27 of them unsaved branches, and a voice
+  conversation asked "what's pressing?" read them all before any real decision. Now the items stay
+  at 2 and Critical has one line for them ("N projects hold work that has been on one machine only
+  for 3 days or more"); the pushes are one for all. The back end sets each item the first version
+  raised back to 2 on its next pass, once, and logs why on it; one you set to 1 again stays there.
 - The start file tells a conversation to say the block, ask, and record the answer on the item, and
   never to say a push happened because of a spoken yes: acting on the answer (agenda W-015) is not
   built. A folder gets the text with `install.py top <folder> --replace-start`; a project gets the

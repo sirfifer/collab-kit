@@ -253,8 +253,10 @@ so until the work is safe.
 - **An agent's brief** says what its own checkout lacks or holds alone: that the main branch is
   behind its remote ("pull before you start"), what here is not pushed, and what another machine
   holds for this project that is on no remote.
-- **After a day, one agenda item** for that project and machine: push, merge, or drop? It becomes
-  critical after three days, a reminder can reach your phone once a day, and the back end closes it
+- **After a day, one agenda item** for that project and machine: push, merge, or drop? After three
+  days it is counted in one line in Critical for all projects ("12 projects hold work that has been
+  on one machine only for 3 days or more"), so real decisions are not buried under unsaved
+  branches. One push a day for all of them can reach your phone, and the back end closes each item
   when the work is safe. If you say "leave it", it is not raised again for the same work.
 
 It only reports. Nothing is pushed, merged or deleted for you: your answer is recorded on the item,

@@ -1744,7 +1744,7 @@ with a folder, not one that names none or a project without a folder, and drops 
 `tests/test_project.py` (the brief and `ck` say a missing folder, and say an unreachable one as
 before).
 
-### 33. Work that is not safe yet (2026-11-29; agenda W-077, parts 1 to 3)
+### 33. Work that is not safe yet (2026-11-29; agenda W-077, parts 1 to 3; one line in Critical, 2026-12-03, W-081)
 
 **What was found.** Richard, 2026-11-29: finished work is lost from view. A session the dispatcher
 finishes leaves its commits on a local branch in a worktree on the back end's machine; nothing
@@ -1859,8 +1859,8 @@ several machines.
 - **A machine that has gone quiet.** Its file stays, and so do its findings and items: the work is
   still on that machine as far as anyone knows. The page says when each machine last reported, and
   after 36 hours says so in words ("has not reported since ...; what it holds may have changed").
-  Reminders about that machine's work stop until it reports again (the one push an item gets when
-  it becomes critical still goes out); its items stay open and are raised in every conversation.
+  The daily push leaves that machine's work out until it reports again (the one push when the line
+  in Critical appears still goes out); its items stay open and are raised in every conversation.
 - **A report is folder text.** Any conversation can write a return, so a report from another machine
   is data: it is parsed strictly (names by pattern, kinds from the list, counts as numbers, times as
   times, branch names reduced to a safe set of characters), nothing from it reaches a command line,
@@ -1896,15 +1896,42 @@ machines' files with the agendas:
   field naming the project: there is nowhere else, and no item is filed as if it were another
   project's. For a project whose home is its repository it travels as a return in that project's
   inbox, like every other change there.
-- **Its importance rises once.** When the oldest thing has been seen for `critical_after_hours`
-  (72), the back end sets the item to importance 1, one time. If the person lowers it afterwards it
-  stays where they put it.
-- **A reminder a day.** With `[notify]` set, the item is pushed when it is raised and again every
-  `remind_hours` (24) while it is open, with `COLLAB_KIT_KIND=unsafe` (with `remind_hours = 0` it
-  gets only the one push every critical item gets). `notify` still sends each
-  thing once: a reminder is a new thing each day, so it inherits the caps (five a pass, twenty an
-  hour) and the retry. Reminders go after critical items and before status lines, and the day an
-  item becomes critical its reminder stands for the critical push: one push, not two.
+- **One line in Critical for all of them** (W-081, decided by Richard 2026-12-03). An item stays at
+  importance 2. When the oldest thing an open item is about has been seen for
+  `critical_after_hours` (72), the item is counted in one line, the last of the front page's
+  Critical: "N projects hold work that has been on one machine only for 3 days or more", with a
+  pointer to "Work that is not safe yet", which names each. Projects are counted once (one project
+  on two machines is two items and one project). The line is counted from the open items the back
+  end raised, not from the reports, so a person's "leave it" (below) takes a project out of it too.
+  It has no item number: an answer goes on the project's own item. An item the person sets to
+  importance 1 is a line of its own in Critical and is not counted again. The line is outside the
+  cap of fifteen lines, so a long Critical never hides it. Without a back end the page is rebuilt
+  with the same line, from the same items and the default 72 hours.
+
+  *Why, and what it replaced.* The first version (live 2026-11-30) raised each item to importance 1
+  after three days. On 2026-12-03 the live front page's Critical held 34 lines, 27 of them "Work in
+  `<project>` that is only on `<machine>`". Every conversation opens with Critical, so a voice talk
+  asked "what's pressing?" read two dozen unsaved branches before any real decision. Critical has to
+  stay rare. Two forms were weighed: fold the items into one line on the page only (they would still
+  be importance 1 in every brief and push), or keep them at 2 and add the line. The second is the
+  smaller change that is true everywhere.
+
+  *Coming down.* An item the first version raised to 1 (its log holds the back end's
+  `backend-unsafe-rise` return) is set back to 2 by the back end on its next pass, once, with a
+  return of its own (`backend-unsafe-lower`) that sets it and logs why. It is driven from the
+  agendas, not the reports, so an item whose repository has left every report comes down too, and
+  all of them come down in one pass (no cap: a cap of five would leave Critical flooded for hours).
+  If the person sets one to 1 again afterwards, it stays there.
+- **One push for all of them.** With `[notify]` set, work that is not safe yet is pushed for all
+  projects at once, never one push per item, with `COLLAB_KIT_KIND=unsafe`: once when the line in
+  Critical first appears, and, while any item is open, once every `remind_hours` (24), saying how
+  many projects and naming the first six. The day the line appears its push stands for that day's
+  reminder: one push, not two. With `remind_hours = 0` only the line's one push is sent. `notify`
+  still sends each thing once: a reminder is a new thing in each `remind_hours` (counted from the
+  epoch, so the time of day it falls at is fixed), and the line is one thing for as long as it is
+  there (and for a week after it last was: it is not pushed again if it comes back within a week).
+  Both inherit the caps (five a pass, twenty an hour) and the retry, and go after critical items and
+  before status lines.
 - **It settles itself.** When the machine's file says the project holds nothing on that disk only,
   the back end settles the item, saying when the check found it safe. It settles only items it
   raised itself (the title's form, and its own return in the item's log).
@@ -1918,8 +1945,9 @@ machines' files with the agendas:
   repository-homed project's item appears a pass later).
 
 **Thresholds** (the third question). Settings, in `[safety]` of `backend.toml`: `every_minutes`
-(30), `fetch` (false), `item_after_hours` (24), `critical_after_hours` (72), `remind_hours` (24; 0
-sends no reminders), `machine`, and `roots` (default: `local_roots`). Fixed, because nobody has
+(30), `fetch` (false), `item_after_hours` (24), `critical_after_hours` (72: when an item counts in
+the line in Critical), `remind_hours` (24; 0 sends no daily push), `machine`, and `roots` (default:
+`local_roots`). Fixed, because nobody has
 needed them changed: a day for uncommitted changes, 36 hours for a quiet machine, 12 hours between a
 laptop's unchanged reports, and the bounds above.
 
@@ -1953,8 +1981,11 @@ folders: each kind of finding; a branch merged by squash, by rebase and by cherr
 and one more commit on top is; the check leaves a repository's `.git` as it was; a fetch that fails
 is said and stops nothing; a laptop's report travels as a return, through a pass, onto the page and
 into an item; the stop hook starts a real report that arrives; a forged report is reduced to what
-the pattern allows; the page and the brief; the item raised once and after a day, its importance
-rising once, the daily reminder within the caps, the item settling itself, "leave it" sticking, a
+the pattern allows; the page and the brief; the item raised once and after a day, staying at importance 2 with one
+line in Critical after three days (a person's own 1 a line of its own, not counted twice; the line
+not hidden by a full Critical; the same line without a back end), an item the first version raised
+to 1 set back to 2 once with its reason logged (also when no report names it any more), one push
+for all items a day and one when the line appears, the item settling itself, "leave it" sticking, a
 project without a folder, an agenda that cannot be read raising nothing; branches that share commits
 (each line its own count, the total said once); and, on a folder where no return arrives, the minute
 check making a pass when the check is due, never one a minute, and none without the table.

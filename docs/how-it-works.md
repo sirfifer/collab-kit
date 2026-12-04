@@ -273,8 +273,10 @@ reports what it holds on its own disk only, and the kit says so until the work i
 - **One place says it,** the front page, by project and machine, the oldest first. A session's
   brief adds what its own checkout lacks or holds alone.
 - **It is said until it is done.** Work on one disk only, seen for a day, becomes one agenda item
-  for that project and machine: push, merge, or drop? After three days the item becomes critical,
-  once. With notifications set up it is pushed when raised and again once a day. The back end
+  for that project and machine: push, merge, or drop? After three days it is counted in one line
+  at the end of Critical, for all projects at once ("N projects hold work that has been on one
+  machine only for 3 days or more"); the item itself stays at importance 2. With notifications set
+  up, one push a day covers them all, and one more when that line first appears. The back end
   settles it when the machine reports the work safe; if you settle or drop it yourself ("leave
   it"), it is not raised again for the same work.
 - **Nothing is done for you.** The kit pushes, merges and deletes nothing. Your answer is logged on

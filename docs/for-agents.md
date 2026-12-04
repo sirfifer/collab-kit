@@ -220,7 +220,7 @@ runs from the kit's checkout, not from a project's copy.
    | `[notify] status` | `true`: also one push for each new status line (default `false`) |
    | `[heartbeat] command`, `every_minutes` | optional dead-man ping after a successful check, at most every 5 minutes, so a service outside the machine notices when the back end stops ([notifications.md](notifications.md)); the person creates the check and types its address |
    | `[safety]` `machine`, `roots`, `every_minutes`, `fetch` | optional, off unless the table is there (DESIGN-0.5 section 33): every `every_minutes` (30) look at the repository of every project under `roots` (default `local_roots`) and report work that is not pushed, not merged, or on this machine only, under the name `machine` (default: the host name). It only reads; `fetch = true` lets it run `git fetch` first, the one network call (20 seconds a repository, 90 a run). It wakes by itself: when the last check is `every_minutes` old the minute check makes a full pass, with no return waiting, so with the table a full pass comes at least that often |
-   | `[safety]` `item_after_hours`, `critical_after_hours`, `remind_hours` | work on one disk only, seen for 24 hours: one agenda item in its project, "Work in `<project>` that is only on `<machine>`: push, merge, or drop"; seen for 72: that item becomes importance 1, once; with `[notify]`, a reminder every 24 hours while it is open (0: none). The back end settles the item when the machine's report says the work is safe |
+   | `[safety]` `item_after_hours`, `critical_after_hours`, `remind_hours` | work on one disk only, seen for 24 hours: one agenda item in its project, "Work in `<project>` that is only on `<machine>`: push, merge, or drop"; the item stays at importance 2; seen for 72: counted in one line at the end of the front page's Critical for all projects ("N projects hold work that has been on one machine only for 3 days or more"); with `[notify]`, one push for all of them every 24 hours while any is open (0: none), and one when that line appears. The back end settles each item when the machine's report says the work is safe |
    | `[new_projects] repositories` | optional, off unless set: a project started by a `new-project` return also gets a git repository at `<repositories>/<name>` on this machine (the kit installed, a README, one commit). The folder also counts as a root of taken names. Needs git |
    | `[new_projects] github_owner` | with `repositories`: also create `<owner>/<name>` on GitHub, **always private**, and push the first commit. Needs the `gh` command, signed in as an account that may create repositories there (`gh auth login`, the person's own step; [gh-intake.md](gh-intake.md)) |
    | `[new_projects] per_day` | at most this many repositories a day (default 3); the rest wait for the next day |
@@ -370,8 +370,9 @@ the front page's "Work that is not safe yet" is made from them. What it means fo
   say why not. It also says what here is not pushed, and what another machine holds for this
   project that is in no remote: do not start work that should have been based on it without
   telling the person.
-- An item "Work in `<project>` that is only on `<machine>`: push, merge, or drop" is the back end's.
-  The person answers it; the answer is on its log. If you are on that machine, carry it out (a push
+- An item "Work in `<project>` that is only on `<machine>`: push, merge, or drop" is the back end's,
+  at importance 2; the front page's Critical stands for all of them in one line, which has no item
+  number. The person answers the item; the answer is on its log. If you are on that machine, carry it out (a push
   still needs the person's go-ahead), and leave the item alone: the back end settles it when the
   check finds the work safe.
 - The check never pushes, merges or deletes, and neither do you on its account.

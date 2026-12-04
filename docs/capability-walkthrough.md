@@ -90,7 +90,7 @@ turn them on, and the test reports each level on its own.
 | C-28 | Ask where a project stands weeks later and hear what changed since, from a card the back end kept current without being asked | back end and dispatcher | not yet walked (added 2026-11-26) |
 | C-29 | Say something about one project while talking at the top level (or about the kit itself) and have it land in that project, not at the top level; hear it when an item is in the wrong place | folder | not yet walked (added 2026-11-29, DESIGN-0.5 section 32) |
 | C-30 | Start talking about work on a project that has no folder and be asked first: set it up, or is something wrong? Nothing about it is filed at the top level meanwhile | folder | not yet walked (added 2026-11-29, DESIGN-0.5 section 32) |
-| C-31 | Ask "what is not pushed?" and hear, by project and machine, the work that is on one machine only; be asked "push, merge, or drop?" about work that stayed that way for a day, and have her answer recorded where the next agent on that machine finds it; never be told a push happened because she said yes | back end | not yet walked (added 2026-11-29, DESIGN-0.5 section 33) |
+| C-31 | Ask "what is not pushed?" and hear, by project and machine, the work that is on one machine only; be asked "push, merge, or drop?" about work that stayed that way for a day, and have her answer recorded where the next agent on that machine finds it; hear it as one line among the critical things (how many projects), not one line per project, and get one push for all of it; never be told a push happened because she said yes | back end | not yet walked (added 2026-11-29, DESIGN-0.5 section 33; the one line added 2026-12-03, W-081) |
 
 "W-" numbers are items on the kit's own agenda.
 

@@ -706,7 +706,21 @@ class TheBackEnd(Repos):
         self.assertFalse(self.s.exists(S.REPORT_DIR))
         self.assertFalse((self.work / S.STATE).exists())
 
-    def test_one_item_after_a_day_then_critical_once_then_it_settles_itself(self):
+    LINE = "**1 project holds work that has been on one machine only for 3 days or more**"
+
+    def critical(self) -> str:
+        page = self.page()
+        if "## Critical (importance 1)" not in page:
+            return ""
+        return page.split("## Critical (importance 1)", 1)[1].split("\n## ", 1)[0]
+
+    def day_start(self) -> None:
+        """The pass's clock at 01:00 UTC: a reminder is due once in each remind_hours from the epoch, and
+        a test that moves on by minutes must not cross into the next one by the time of day it runs."""
+        self.clock = self.clock.replace(hour=1, minute=0, second=0, microsecond=0)
+
+    def test_one_item_after_a_day_one_line_in_critical_after_three_then_it_settles_itself(self):
+        self.day_start()
         self.run_pass()                                     # the first pass: seen now; notify remembers what is there
         self.later(23)
         self.run_pass()
@@ -719,23 +733,33 @@ class TheBackEnd(Repos):
         self.assertIn("1 commit on `main` is not pushed", it.body)
         self.assertIn("pushes, merges and deletes nothing", it.body)
         self.assertIn("(garden W-001 asks)", self.page())
-        self.assertEqual(self.pushes(), ["unsafe garden W-001"], "pushed when it is raised")
+        self.assertEqual(self.critical(), "", "a day old: not in Critical")
+        self.assertEqual(self.pushes(), ["unsafe Work that is not safe yet"], "pushed when it is raised")
         self.later(0.6)
         self.run_pass()
         self.assertEqual(len(self.asks()), 1, "never two items for the same thing")
-        self.assertEqual(self.pushes(), ["unsafe garden W-001"])
+        self.assertEqual(self.pushes(), ["unsafe Work that is not safe yet"])
         self.later(48)                                      # seen for three days
         self.run_pass()
         (it,) = self.asks()
-        self.assertEqual(it.importance, 1)
-        self.assertIn("unsafe garden W-001", self.pushes()[1:])
-        self.assertNotIn("critical garden W-001", self.pushes(), "its reminder stands for the critical push")
+        self.assertEqual(it.importance, 2, "the item stays at 2: Critical says it in one line")
+        self.assertNotIn(S.RISE_MARK, it.body)
+        self.assertIn(self.LINE, self.critical())
+        self.assertNotIn("Work in garden", self.critical())
+        self.assertIn("**Work in garden that is only on studio", self.page(), "the item is still on the page, lower down")
+        self.assertEqual(self.pushes()[1:], ["unsafe Critical"], "one push when the line appears; it stands for "
+                                                                 "that day's reminder")
+        self.later(1)
+        self.run_pass()
+        self.assertEqual(len(self.pushes()), 2, "the line is pushed once")
         out = apply_return(self.garden, R.parse('Project: garden\nFrom: Sam\nChanges v1:\nset W-001 "Work in garden" '
-                                                'importance=3\nEnd.\n', "lower.md"), None, top=self.top)
+                                                'importance=1\nEnd.\n', "raise.md"), None, top=self.top)
         self.assertEqual(out.status, "applied", out.message)
         self.later(1)
         self.run_pass()
-        self.assertEqual(self.asks()[0].importance, 3, "raised once; the person's own setting stands")
+        self.assertEqual(self.asks()[0].importance, 1, "the person's own setting stands")
+        self.assertIn("**Work in garden that is only on studio", self.critical(), "a line of its own now")
+        self.assertNotIn(self.LINE, self.critical(), "and not counted twice")
         git(self.repo, "push", "-q")
         self.later(1)
         self.run_pass()
@@ -743,6 +767,7 @@ class TheBackEnd(Repos):
         self.assertEqual(it.status, "settled")
         self.assertIn("found nothing in garden that is on that machine only", str(it.fields["outcome"]))
         self.assertNotIn("garden** on `studio`", self.page())
+        self.assertEqual(self.critical(), "")
         self.commit(self.repo, "b.md", "b\n")               # unsafe again: a new thing, and a new item after a day
         self.later(1)
         self.run_pass()
@@ -751,7 +776,8 @@ class TheBackEnd(Repos):
         self.run_pass()
         self.assertEqual([it.status for it in self.asks()], ["settled", "open"])
 
-    def test_a_reminder_a_day_while_it_is_open_inside_the_caps(self):
+    def test_one_push_for_them_all_each_day_never_one_per_item(self):
+        self.day_start()
         for i in range(6):                                  # seven projects in all hold unpushed work
             repo = self.make(f"plot{i}")
             self.commit(repo, "a.md", "a\n")
@@ -761,34 +787,27 @@ class TheBackEnd(Repos):
         self.run_pass()
         self.later(25)
         self.run_pass()
-        self.assertEqual(len(self.pushes()), S.RAISE_PER_PASS, "five items raised in a pass, and no more")
+        raised = sum(len(self.asks(Unit(SubStore(self.s, f"projects/{f}/collab-kit"), f)))
+                     for f in ["garden"] + [f"plot{i}" for i in range(6)])
+        self.assertEqual(raised, S.RAISE_PER_PASS, "five items raised in a pass, and no more")
+        self.assertEqual(self.pushes(), ["unsafe Work that is not safe yet"], "one push, not one per item")
         self.later(0.1)
         self.run_pass()
         self.later(0.1)
         self.run_pass()
-        raised = self.pushes()
-        self.assertEqual(len(raised), 7)
-        self.assertEqual(len(set(raised)), 7, "each item pushed once when it was raised")
-        self.later(0.1)
+        self.assertEqual(len(self.pushes()), 1, "nothing is said twice inside a day, new items included")
+        self.later(25)                                      # a day on: one reminder for all seven
         self.run_pass()
-        self.assertEqual(len(self.pushes()), 7, "nothing is said twice inside a day")
-        self.later(25)                                      # a day on: every open item is due a reminder
-        p, _ = self.run_pass()
-        self.assertEqual(len(self.pushes()), 7 + BE.Pass.NOTIFY_PER_PASS, "five a pass")
-        self.later(0.1)
-        self.run_pass()
-        self.assertEqual(len(self.pushes()), 14)
-        self.assertEqual(sorted(self.pushes()[7:]), sorted(raised), "one reminder each")
-        self.assertTrue(all(ln.startswith("unsafe ") for ln in self.pushes()))
+        self.assertEqual(self.pushes(), ["unsafe Work that is not safe yet"] * 2)
         self.cfg["safety"]["remind_hours"] = 0
-        self.later(30)                                      # seen for more than three days now: critical
+        self.later(30)                                      # seen for more than three days now
         self.run_pass()
         self.later(0.1)
         self.run_pass()
-        self.assertEqual(len([ln for ln in self.pushes() if ln.startswith("unsafe ")]), 14, "remind_hours = 0: no reminders")
-        rest = self.pushes()[14:]                           # what is left is the one push every critical item gets
-        self.assertTrue(all(ln.startswith("critical ") for ln in rest), rest)
-        self.assertEqual(len(self.pushes()), BE.Pass.NOTIFY_PER_HOUR, "twenty an hour, reminders included")
+        self.assertEqual(self.pushes()[2:], ["unsafe Critical"], "remind_hours = 0: only the line's one push")
+        crit = self.critical()
+        self.assertIn("**7 projects hold work that has been on one machine only for 3 days or more**", crit)
+        self.assertEqual(crit.count("\n- "), 1, "one line in Critical for seven items")
 
     def test_leave_it_sticks_until_something_new_is_there(self):
         self.cfg["safety"]["item_after_hours"] = 0
@@ -837,8 +856,9 @@ class TheBackEnd(Repos):
         self.assertIn("`laptop` ", self.page())
         self.assertIn("it has not reported since", self.page())
         said = self.pushes()[before:]
-        self.assertNotIn("unsafe garden W-001", said, "no reminder about a machine gone quiet")
-        self.assertIn("critical garden W-001", said, "the one push when its item becomes critical still goes out")
+        self.assertEqual(said, ["unsafe Critical"], "no reminder about a machine gone quiet; the line's one push "
+                                                     "still goes out")
+        self.assertIn(self.LINE, self.critical())
         self.assertEqual(self.asks()[0].status, "open", "its item stays")
         laptop["projects"], laptop["clean"], laptop["checked"] = {}, ["garden"], S.iso(self.clock)
         self.s.write(f"{S.REPORT_DIR}/laptop.json", json.dumps(laptop))
@@ -907,6 +927,75 @@ class TheBackEnd(Repos):
         self.s.write("agenda/00-PRESSING.md", "old\n")
         rebuild_without_backend(self.s, "Sam", utcnow().date())
         self.assertIn("**garden** on `studio`: 1 commit on `main` is not pushed", self.page())
+        self.assertEqual(self.critical(), "")
+
+    def test_without_a_back_end_the_page_keeps_the_one_line_in_critical(self):
+        self.clock = utcnow() - dt.timedelta(hours=80)      # the back end ran here three days ago and raised its item
+        self.cfg["safety"]["item_after_hours"] = 0
+        self.run_pass()
+        self.assertEqual(len(self.asks()), 1)
+        self.s.write("agenda/00-PRESSING.md", "old\n")
+        rebuild_without_backend(self.s, "Sam", utcnow().date())
+        self.assertIn(self.LINE, self.critical())
+
+    def rise(self, unit: Unit, wid: str, title: str, project: str) -> None:
+        """What the first version of the check did after three days: its own return set the item to importance 1."""
+        rid = f"2026-12-01-{S.RISE_MARK}-studio-{hashlib.sha256(project.encode()).hexdigest()[:6]}"
+        text = (f'Project: {unit.name}\nId: {rid}\nFrom: the back end\nType: note\nTopic: still not safe\n'
+                f'Changes v1:\nset {wid} "{title.split(":")[0]}" importance=1\nEnd.\n')
+        out = apply_return(unit, R.parse(text, f"{rid}.md"), None, top=self.top)
+        self.assertEqual(out.status, "applied", out.message)
+
+    def test_an_item_raised_to_1_before_comes_back_to_2_once_and_says_why(self):
+        self.cfg["safety"]["item_after_hours"] = 0
+        self.run_pass()
+        (it,) = self.asks()
+        self.rise(self.garden, it.id, it.title, "garden")
+        self.assertEqual(self.asks()[0].importance, 1)
+        self.later(73)
+        p, rc = self.run_pass()
+        self.assertEqual((rc, p.problems), (0, []))
+        (it,) = self.asks()
+        self.assertEqual(it.importance, 2)
+        self.assertIn(S.LOWER_MARK, it.body)
+        self.assertIn("one line in Critical for every project now", it.body, "its log says why")
+        self.assertIn(self.LINE, self.critical(), "in the same pass: the line stands for it")
+        self.assertNotIn("Work in garden", self.critical())
+        self.assertNotIn("critical garden W-001", self.pushes(), "coming down: not pushed as critical")
+        out = apply_return(self.garden, R.parse('Project: garden\nFrom: Sam\nChanges v1:\nset W-001 "Work in garden" '
+                                                'importance=1\nEnd.\n', "again.md"), None, top=self.top)
+        self.assertEqual(out.status, "applied", out.message)
+        self.later(1)
+        self.run_pass()
+        self.assertEqual(self.asks()[0].importance, 1, "lowered once: the person's 1 stands")
+
+    def test_an_item_raised_to_1_whose_work_is_in_no_report_comes_back_down_too(self):
+        title = S.item_title("attic", "studio")             # a repository that left every report
+        rid = f"2026-11-28-{S.RAISE_MARK}-studio-abc123"
+        text = (f'Project: top\nId: {rid}\nFrom: the back end\nType: decision\nTopic: {title}\nChanges v1:\n'
+                f'new-item kind=decision importance=2 project=attic title="{title}"\nEnd.\n')
+        self.assertEqual(apply_return(self.top, R.parse(text, f"{rid}.md"), None, top=self.top).status, "applied")
+        (it,) = self.asks(self.top)
+        self.rise(self.top, it.id, title, "attic")
+        self.run_pass()
+        (it,) = self.asks(self.top)
+        self.assertEqual((it.importance, it.status), (2, "open"))
+        self.assertEqual(self.critical(), "", "no report says it is held: nothing in Critical")
+
+    def test_a_full_critical_list_cannot_hide_the_line(self):
+        for n in range(20):                                 # more critical items than the page shows
+            out = apply_return(self.top, R.parse(f'Project: top\nFrom: Sam\nChanges v1:\nnew-item kind=task importance=1 '
+                                                 f'title="Urgent {n}"\nEnd.\n', f"u{n}.md"), None, top=self.top)
+            self.assertEqual(out.status, "applied", out.message)
+        self.clock = utcnow() - dt.timedelta(hours=80)
+        self.cfg["safety"]["item_after_hours"] = 0
+        self.run_pass()
+        self.clock = utcnow()
+        self.run_pass()
+        crit = self.critical()
+        self.assertIn("- ... and 5 more", crit)
+        self.assertIn(self.LINE, crit)
+        self.assertLess(crit.index("Urgent"), crit.index(self.LINE), "real decisions first")
 
 
 if __name__ == "__main__":
