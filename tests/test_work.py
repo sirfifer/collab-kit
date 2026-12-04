@@ -64,8 +64,30 @@ class Folder(unittest.TestCase):
                                 "local_roots": [], "lease_settle_seconds": 0, "interval_minutes": 60}}
 
     def tearDown(self):
+        self.end_sessions()
         isolation.restore()
-        self.tmp.cleanup()
+        isolation.remove(self.tmp)
+
+    def end_sessions(self, seconds: float = 30) -> None:
+        """Every dispatched session has ended before the folder goes (on Windows a running one holds its
+        worktree): a sleeping fake agent is told to stop, and each runner is given time to write how its
+        session ended. A runner a test stopped by hand (self.stopped) writes nothing."""
+        work = getattr(self, "dwork", None)
+        if work is None:
+            return
+        (self.t / "stop-agents").write_text("")
+        os.environ.pop("FAKE_AGENT_STOP", None)
+        end = time.time() + seconds
+        for f in sorted((work / "sessions").glob("*.json")) if (work / "sessions").is_dir() else []:
+            try:
+                runner = json.loads(f.read_text(encoding="utf-8")).get("runner")
+            except (OSError, ValueError):
+                continue
+            if runner is None or runner in getattr(self, "stopped", set()):
+                continue
+            result = f.with_suffix(".result")
+            while f.exists() and not result.exists() and time.time() < end:
+                time.sleep(0.1)
 
     def cfgfile(self) -> str:
         out = ""

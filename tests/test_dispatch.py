@@ -11,6 +11,7 @@ import isolation  # noqa: E402,F401  (first: never the machine's real Collab Kit
 
 import json
 import os
+import shlex
 import subprocess
 import sys
 import time
@@ -40,8 +41,15 @@ class Dispatch(Folder):
                                   "home": str(self.t / "My Collab Kit"),
                                   "command": [sys.executable, AGENT, "commit"], "max_minutes": 1},
                      "project": [{"name": "garden", "dir": str(self.repo)}]}
+        self.stopped: set[int] = set()
+        os.environ["FAKE_AGENT_STOP"] = str(self.t / "stop-agents")     # tearDown stops a sleeping agent
         self.send()
         self.run_pass()
+
+    def stop_runner(self, pid: int):
+        """Stop a session's runner by hand; an agent it had started is stopped when the test ends."""
+        self.stopped.add(pid)
+        os.kill(pid, 9)
 
     def agent(self, mode: str):
         self.dcfg["dispatch"]["command"] = [sys.executable, AGENT, mode]
@@ -159,7 +167,7 @@ class Dispatch(Folder):
         s = json.loads((f / "garden--W-001.json").read_text())
         s["max_minutes"] = 0
         # the runner already read its limit: stop it by hand and run one with no time at all
-        os.kill(s["runner"], 9)
+        self.stop_runner(s["runner"])
         (f / "garden--W-001.json").write_text(json.dumps(s))
         self.assertEqual(D.session(str(f / "garden--W-001.json")), 0)
         self.settle()
@@ -187,7 +195,7 @@ class Dispatch(Folder):
         self.assertEqual(len(d.log), 1)
         self.assertEqual(self.dispatch().log, [])
         for f in (self.dwork / "sessions").glob("*.json"):
-            os.kill(json.loads(f.read_text())["runner"], 9)
+            self.stop_runner(json.loads(f.read_text())["runner"])
 
     def test_top_level_work_runs_in_the_home_folder_which_gets_a_history(self):
         self.dcfg["project"] = [{"name": "top"}]
@@ -311,7 +319,8 @@ class Dispatch(Folder):
         self.assertIn("This machine (from its own configuration, never from the task):", head)
         self.assertIn("- Python here is /opt/py/bin/python3.", head)
         self.assertIn("- Refresh the install with install.py.", head)
-        self.assertIn("it must pass: " + sys.executable + " -c pass", head)
+        # as a POSIX shell takes it (Claude Code runs Git Bash on Windows): a Windows path is quoted
+        self.assertIn("it must pass: " + shlex.join([sys.executable, "-c", "pass"]), head)
         self.wait_for_session()
 
     def test_its_returns_are_named_like_every_other_return(self):

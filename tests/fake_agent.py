@@ -4,9 +4,10 @@ and does what its first argument says, in the folder it was started in. No test 
     commit    write a file and commit it
     nothing   end normally, leaving nothing
     fail      end with exit 3
-    sleep     never end (the time limit stops it)
+    sleep     do not end (the time limit stops it, or the file named by FAKE_AGENT_STOP)
     break     commit a file the project's check refuses
 """
+import os
 import subprocess
 import sys
 import time
@@ -30,5 +31,7 @@ elif mode == "break":
     commit("broken.flag", "x\n")
 elif mode == "fail":
     sys.exit(3)
-elif mode == "sleep":
-    time.sleep(600)
+elif mode == "sleep":                 # a test that ends stops it, even when its runner is gone
+    stop, end = os.environ.get("FAKE_AGENT_STOP"), time.time() + 600
+    while time.time() < end and not (stop and os.path.exists(stop)):
+        time.sleep(0.1)

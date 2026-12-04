@@ -2,6 +2,15 @@
 
 ## Not yet released
 
+**The dispatcher works on Windows (W-072).** On Windows `os.kill(pid, 0)` does not check a process:
+it ends it. So each dispatcher run stopped every session still running, and a second run's lock
+check stopped the first run. The dispatcher now asks Windows whether a process runs (`OpenProcess`
+and `GetExitCodeProcess`, through `ctypes`). The time limit used `signal.SIGKILL` and `os.killpg`,
+which Windows does not have; there it now ends the session's whole process tree with the system's
+`taskkill /T /F`, then `proc.kill()` if that fails. POSIX behaviour is unchanged. The dispatcher's
+tests now stop every session and agent they start before removing their temporary folder (a
+sleeping test agent had outlived its test by ten minutes on every system).
+
 **The pages and the pictures say how the kit works today.** No behaviour changed. The README gains
 three sections, each with a picture: work you send out and what comes back
 (`docs/images/work-sent-out.svg`), work that is not safe yet (`work-not-safe-yet.svg`), and one

@@ -9,6 +9,7 @@ import atexit
 import os
 import shutil
 import tempfile
+import time
 from pathlib import Path
 
 _BASE = Path(tempfile.mkdtemp(prefix="ck-tests-"))
@@ -40,3 +41,18 @@ def restore() -> None:
 
 
 restore()
+
+
+def remove(tmp: tempfile.TemporaryDirectory, seconds: float = 20) -> None:
+    """Remove a test's temporary folder. On Windows a process that has just ended (a session's runner,
+    a background report) can hold a file or its working folder there a moment longer: try again for
+    a few seconds, then fail as before. Never a reason to leave a process running."""
+    end = time.monotonic() + seconds
+    while True:
+        try:
+            tmp.cleanup()
+            return
+        except OSError:
+            if time.monotonic() > end:
+                raise
+            time.sleep(0.2)
