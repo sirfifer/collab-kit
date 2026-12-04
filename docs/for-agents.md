@@ -76,7 +76,7 @@ python3 <kit>/install.py setup --yes --human "Sam" --repo <repo> --about "what i
 ```
 
 It finds the `My Drive` folder that Google Drive for desktop shows (pass `--folder "<folder>"` when it
-finds more than one account, or none), creates `Collab Kit` there or keeps one that is already there,
+finds more than one account, or none), creates `collab-kit` there or keeps one that is already there,
 writes this machine's config, installs the kit in each `--repo` (repeat `--repo`, `--about` and
 `--spoken` in the same order), and prints what the person does in the Claude app (step 4). `--yes`
 asks nothing: a missing answer stops it, names its flag, and writes nothing. Add `--user-hooks` only

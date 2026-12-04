@@ -9,6 +9,15 @@ Without one, sent work is still received and listed on the front page, and after
 back end says nobody started it. That is true, and it is the safe state to return to: unload the
 dispatcher and nothing else changes.
 
+<p align="center">
+  <img src="images/work-sent-out.svg" width="480"
+       alt="Work you send out, in five moments. You ask out loud, on a walk, for an agent to go through the Harbor Street minutes; Claude reads it back and sends it as one return. Minutes later the agenda has an item that carries all of it and says received, and nothing more. A dispatcher on your own machine, off until you set one up, starts an agent's session in a branch of its own: started. A program checks what the session left (its commits, your project's tests, the agent's own account) before the agenda says finished; otherwise it says blocked, or failed. The result comes back to you on the agenda, and on your phone if you want, and the work waits on its branch until you have judged it. If nobody started it within ten minutes, or it failed, you hear that first.">
+</p>
+
+The dispatcher is the third and fourth moments of that picture. It serves projects whose agenda
+lives in the Collab Kit folder; a project whose home is its repository is not served yet. The
+installer does not write its schedule: step 4 below is by hand.
+
 ## What a session may do is yours to choose
 
 The command in `dispatch.toml` is the whole of a session's permissions. Two things were learned on

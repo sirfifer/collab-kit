@@ -107,7 +107,7 @@ in voice either way.
 Google account can reach. Do not connect your own Google account with it. Instead:
 
 1. Create a Google account used only by ChatGPT.
-2. Share your `Collab Kit` folder with it as **Editor**, and nothing else.
+2. Share your `collab-kit` folder with it as **Editor**, and nothing else.
 3. Connect ChatGPT's Google Drive app to that account, and give it "Allow all actions".
 
 The worst case is then bounded to the Collab Kit folder, where the kit never deletes anything, every
@@ -124,14 +124,14 @@ ChatGPT Plus or Pro plan. Use a test project in the folder, not one you care abo
 ### At a desk (about fifteen minutes)
 
 1. **The account.** Create a Google account for ChatGPT alone. In your own Drive, share the
-   `Collab Kit` folder with it as Editor.
+   `collab-kit` folder with it as Editor.
 2. **Connect.** In ChatGPT, Settings → Plugins (or Apps) → Google Drive: connect, signing in with the
    new account. If ChatGPT is already connected to your own Google account, add the new one as a
    second connected account and use only that one for this test.
 3. **The permission.** Open that connected account's permissions (Connected accounts → ••• → Settings
    → Permissions). Record what is offered. Choose "Allow all actions" if it is there.
 4. **Typed checks**, in a new chat. Ask it to:
-   1. find the `Collab Kit` folder and read `00-START-HERE.md` word for word (if it cannot find the
+   1. find the `collab-kit` folder and read `00-START-HERE.md` word for word (if it cannot find the
       folder, record that; then, signed in to Drive as the new account, add a shortcut to the folder
       in its My Drive and try again);
    2. list the files in `agenda/` (record whether it listed the folder or searched by name);

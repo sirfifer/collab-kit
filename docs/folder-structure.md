@@ -66,6 +66,11 @@ A project's inbox can change only that project, and its own row in the catalog [
 
 **One question decides where a thing goes: is it about exactly one project?** [32]
 
+<p align="center">
+  <img src="images/where-a-thing-goes.svg" width="480"
+       alt="Where a thing goes, drawn as a signpost with three arms. Something is said on a walk, and one question decides where it is filed: is it about exactly one project? Yes, and the project has a folder: to that project, always, to its inbox, its notes and its agenda, whatever kind of thing it is. Yes, but it has no folder: nowhere yet; Claude, or the agent, stops and asks you whether to set it up or whether something is wrong. No, it is about several projects or none: to the top level, which is your work as a whole, a comparison, or an idea that is not a project yet. Something filed in the wrong place anyway is listed on the agenda's front page until a talk moves it.">
+</p>
+
 | | It goes |
 |---|---|
 | Yes, and the project has a folder | to that project: its inbox, its `wip/`, its agenda. Always, whatever kind of thing it is, and whatever the project is: when Collab Kit itself is one of your projects, a change to how it works goes there, not to the top level |
@@ -76,6 +81,25 @@ Three things hold that rule in place. The back end refuses, in a project's inbox
 another project, and sets aside a return addressed to another unit. The front page lists, under "At
 the top level, but about one project", every open top-level item that names a project with a folder,
 so the next conversation moves it. And a session's brief says first when its project has no folder.
+The report is all the back end does about it: a top-level return that names a project is still
+applied as written, and the conversation makes the move.
+
+Why it matters: an agent working on a project reads that project's agenda, and a dispatcher serves
+the projects it lists. An item left at the top level is seen by neither, so nobody does it.
+
+### Project cards
+
+Every project in the catalog has a card, `knowledge/project-cards/<folder>.md`, at the top level
+[30]. Its parts are fixed: the vision; what it is and how it is built; where it stands; what is in
+progress and what is needed next; the story; the timeline; and a few more (the start file lists
+them). A card is what lets a conversation have an informed first talk about any project, and
+answer questions across all of them, without opening each one.
+
+A card is a snapshot of something that keeps moving, so the back end watches the distance. On
+every full pass it counts, for each project, the commits and the agenda entries since the card was
+written, and the front page lists the cards that have fallen behind, and the projects that have no
+card at all. Where you turn it on, each such card is sent out as its own piece of work and
+rewritten for you; the card it replaces is kept in `project-cards/_versions/` [31].
 
 ## An agenda item
 
@@ -104,6 +128,11 @@ Two fields carry all the priority there is. **Importance 1 means critical**: rai
 every conversation until it is settled. **Urgency is the due date**: anything overdue or due within a
 week is raised the same way [19].
 
+Two more fields appear only where they apply. An item that tracks work you sent carries `work`:
+`received`, `started`, `blocked`, `finished` or `failed`, set by returns as the work moves, and
+never the same thing as `settled`, which stays yours [27]. A question that an agent cannot go on
+without carries `blocks = "W-012"`, the item that waits for the answer [24].
+
 ## The front page
 
 `agenda/00-PRESSING.md` is generated from every agenda in the folder. It is the second file every
@@ -114,11 +143,18 @@ conversation reads, so it is where anything urgent lives.
 
 **Up to date as of 2026-12-01 09:24 UTC**: the back end's last full pass. ...
 
+## Raise with Maya first: the back end could not handle these
 ## Overdue and due in the next two weeks
 - **What should chapter three argue?** (dissertation W-012; due 2026-12-12; decision, importance 2)
 
 ## Critical (importance 1)
 - **The archive export fails on issues before 2019** (newsletter W-005; question, importance 1)
+
+## Work sent to agents
+- **List every vote on the land sale** (dissertation W-031): ended 2026-12-01 08:40 UTC and what it left was checked (its log says what); it waits for Maya's judgment
+
+## Work that is not safe yet
+- **newsletter** on `laptop`: 3 commits on `main` are not pushed, the oldest from 2026-11-29
 
 ## In progress
 ## What happened in the last two days
@@ -130,9 +166,15 @@ Still waiting in an inbox (not applied yet):
 - dissertation: 1 return(s), the oldest written 2026-12-01 09:22 UTC
 
 ## Important (importance 2)
+## Projects without a card
+## Project cards behind their projects
 ## At the top level, but about one project
 ## Inactive projects
 ```
+
+A section appears only when it has something to say. The first one, "Raise with ... first", holds
+what the back end could not handle and what must not wait: a return it could not file, work you
+sent that nobody has started after ten minutes, work that failed [27].
 
 Near its top is the back end's health: the time of its last full pass. Beside the page,
 `agenda/00-HEARTBEAT.md` holds the time of the back end's last check of the inboxes, which

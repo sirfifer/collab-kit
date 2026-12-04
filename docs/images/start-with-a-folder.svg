@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 730" width="480" height="730" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 960" width="480" height="960" role="img" aria-labelledby="t d">
   <title id="t">Start with a folder, add one step at a time</title>
-  <desc id="d">Three steps, and one that is not built yet; you can stop after any of them. First, a folder in your Google Drive: plain files and one line in the Claude app, with the conversation filing what it wrote; everyone starts here. Second, add a back end: scripts on a machine that stays on, which file every return within minutes and can notify your phone. Third, add your projects' repositories: documents you choose are indexed for the knowledge structure, and any AI agents working there start from a brief of what is waiting and send their questions to your agenda. Not built yet: starting an agent's session from your phone.</desc>
+  <desc id="d">Four steps, and one thing that is not built yet; you can stop after any step. First, a folder in your Google Drive: plain files and one line in the Claude app, with the conversation filing what it wrote; everyone starts here. Second, add a back end: scripts on a machine that stays on, which file every return within minutes and can notify your phone. Third, add your projects' repositories: documents you choose are indexed for the knowledge structure, and any AI agents working there start from a brief of what is waiting and send their questions to your agenda. Fourth, add a dispatcher: work you send by voice is started on your own machine, and checked before it is called finished. Not built yet: merging and pushing finished work by saying yes.</desc>
   <defs>
     <style>
       text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1F2430; }
@@ -14,48 +14,94 @@
       .card { fill: #FFFFFF; stroke: #D8D3C8; stroke-width: 1.5; }
       .plus { font-size: 26px; font-weight: 700; fill: #5B6472; text-anchor: middle; }
     </style>
+    <!-- the folder, with its files -->
+    <g id="folder">
+      <path d="M0 16 a5 5 0 0 1 5 -5 h30 l9 10 h55 a5 5 0 0 1 5 5 v53 a5 5 0 0 1 -5 5 h-94 a5 5 0 0 1 -5 -5z" fill="#3B4860"/>
+      <rect x="14" y="4" width="58" height="52" rx="3" fill="#FFFFFF" stroke="#D8D3C8" stroke-width="1.5" transform="rotate(-4 43 30)"/>
+      <rect x="32" y="8" width="58" height="52" rx="3" fill="#FFFFFF" stroke="#D8D3C8" stroke-width="1.5" transform="rotate(3 61 34)"/>
+      <path d="M42 22 h34 M42 31 h26 M42 40 h30" stroke="#B8B2A4" stroke-width="3" stroke-linecap="round" transform="rotate(3 61 34)"/>
+      <path d="M0 40 h104 v39 a5 5 0 0 1 -5 5 h-94 a5 5 0 0 1 -5 -5z" fill="#1F2937"/>
+    </g>
+    <!-- a machine that stays on, checking every minute -->
+    <g id="machine">
+      <rect x="4" y="22" width="88" height="44" rx="10" fill="#E7E3DA" stroke="#9AA3B2" stroke-width="2"/>
+      <path d="M18 52 h34" stroke="#9AA3B2" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="76" cy="52" r="5" fill="#0F766E"/>
+      <circle cx="76" cy="52" r="9" fill="none" stroke="#0F766E" stroke-width="1.5" opacity="0.45"/>
+      <circle cx="26" cy="14" r="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+      <path d="M26 7 v7 l5 3" fill="none" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <!-- an AI agent at work in a repository -->
+    <g id="agent">
+      <rect x="0" y="4" width="100" height="68" rx="9" fill="#1F2430"/>
+      <circle cx="13" cy="16" r="3.5" fill="#5B6472"/>
+      <circle cx="25" cy="16" r="3.5" fill="#5B6472"/>
+      <circle cx="37" cy="16" r="3.5" fill="#5B6472"/>
+      <path d="M14 36 l9 7 l-9 7" fill="none" stroke="#A5B4FC" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M32 50 h22" stroke="#A5B4FC" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M14 61 h44" stroke="#5B6472" stroke-width="3" stroke-linecap="round"/>
+      <path d="M80 30 l3.5 9 l9 3.5 l-9 3.5 l-3.5 9 l-3.5 -9 l-9 -3.5 l9 -3.5z" fill="#A5B4FC"/>
+    </g>
   </defs>
 
-  <rect x="0" y="0" width="480" height="730" rx="20" fill="#FBFAF7"/>
+  <rect x="0" y="0" width="480" height="960" rx="20" fill="#FBFAF7"/>
 
   <text x="24" y="52" class="title">Start with a folder</text>
   <text x="24" y="80" class="sub">Stop after any step. Each one is useful</text>
   <text x="24" y="101" class="sub">without the next.</text>
 
   <!-- 1 -->
-  <rect x="16" y="124" width="448" height="150" rx="16" fill="#1F2937"/>
-  <circle cx="48" cy="160" r="16" fill="#F5F3EE"/>
-  <text x="48" y="166" class="num" style="fill:#1F2937">1</text>
-  <text x="76" y="167" class="h" style="fill:#F5F3EE">A folder in your Google Drive</text>
-  <text x="36" y="200" class="b" style="fill:#C9CFDA">Plain files, and one line in the Claude app.</text>
-  <text x="36" y="221" class="b" style="fill:#C9CFDA">The conversation files what it wrote.</text>
-  <rect x="36" y="234" width="188" height="28" rx="14" fill="#2F3B4F"/>
-  <text x="130" y="253" class="s" text-anchor="middle" style="fill:#F5F3EE;font-weight:700">everyone starts here</text>
+  <rect x="16" y="124" width="448" height="176" rx="16" class="card" style="stroke:#1F2937;stroke-width:2.5"/>
+  <circle cx="48" cy="160" r="16" fill="#1F2937"/>
+  <text x="48" y="166" class="num">1</text>
+  <text x="76" y="167" class="h">A folder in your Google Drive</text>
+  <text x="36" y="200" class="b">Plain files, and one line in the</text>
+  <text x="36" y="221" class="b">Claude app. The conversation</text>
+  <text x="36" y="242" class="b">files what it wrote.</text>
+  <rect x="36" y="256" width="188" height="28" rx="14" fill="#1F2937"/>
+  <text x="130" y="275" class="s" text-anchor="middle" style="fill:#F5F3EE;font-weight:700">everyone starts here</text>
+  <use href="#folder" transform="translate(360 196) scale(0.85)"/>
 
-  <text x="240" y="300" class="plus">+</text>
+  <text x="240" y="326" class="plus">+</text>
 
   <!-- 2 -->
-  <rect x="16" y="310" width="448" height="140" rx="16" class="card"/>
-  <circle cx="48" cy="346" r="16" fill="#0F766E"/>
-  <text x="48" y="352" class="num">2</text>
-  <text x="76" y="353" class="h">A back end</text>
-  <text x="36" y="386" class="b">Scripts on a machine that stays on. Every</text>
-  <text x="36" y="407" class="b">return is filed within minutes, and it can</text>
-  <text x="36" y="428" class="b">notify your phone.</text>
+  <rect x="16" y="336" width="448" height="140" rx="16" class="card"/>
+  <circle cx="48" cy="372" r="16" fill="#0F766E"/>
+  <text x="48" y="378" class="num">2</text>
+  <text x="76" y="379" class="h">A back end</text>
+  <text x="36" y="412" class="b">Scripts on a machine that stays</text>
+  <text x="36" y="433" class="b">on. They file every return within</text>
+  <text x="36" y="454" class="b">minutes, and can notify you.</text>
+  <use href="#machine" x="356" y="382"/>
 
-  <text x="240" y="476" class="plus">+</text>
+  <text x="240" y="502" class="plus">+</text>
 
   <!-- 3 -->
-  <rect x="16" y="486" width="448" height="140" rx="16" class="card"/>
-  <circle cx="48" cy="522" r="16" fill="#4338CA"/>
-  <text x="48" y="528" class="num">3</text>
-  <text x="76" y="529" class="h">Your projects' repositories</text>
-  <text x="36" y="562" class="b">Documents you choose are indexed for the</text>
-  <text x="36" y="583" class="b">knowledge structure. Any AI agents there</text>
-  <text x="36" y="604" class="b">start from what is waiting, and ask you back.</text>
+  <rect x="16" y="512" width="448" height="162" rx="16" class="card"/>
+  <circle cx="48" cy="548" r="16" fill="#4338CA"/>
+  <text x="48" y="554" class="num">3</text>
+  <text x="76" y="555" class="h">Your projects' repositories</text>
+  <text x="36" y="588" class="b">Documents you choose are indexed</text>
+  <text x="36" y="609" class="b">for the knowledge structure. AI</text>
+  <text x="36" y="630" class="b">agents there start from what is</text>
+  <text x="36" y="651" class="b">waiting, and ask you back.</text>
+  <use href="#agent" transform="translate(362 586) scale(0.88)"/>
+
+  <text x="240" y="700" class="plus">+</text>
+
+  <!-- 4 -->
+  <rect x="16" y="710" width="448" height="140" rx="16" class="card"/>
+  <circle cx="48" cy="746" r="16" fill="#92400E"/>
+  <text x="48" y="752" class="num">4</text>
+  <text x="76" y="753" class="h">A dispatcher</text>
+  <text x="36" y="786" class="b">Work you send by voice is started</text>
+  <text x="36" y="807" class="b">on your own machine, and checked</text>
+  <text x="36" y="828" class="b">before it is called finished.</text>
+  <use href="#machine" x="348" y="764"/>
+  <use href="#agent" transform="translate(398 744) scale(0.52)"/>
 
   <!-- next -->
-  <rect x="16" y="642" width="448" height="64" rx="16" fill="none" stroke="#B8B2A4" stroke-width="1.5" stroke-dasharray="6 5"/>
-  <text x="36" y="670" class="s muted" style="font-weight:700">Not built yet</text>
-  <text x="36" y="691" class="s muted">Starting an agent's session from your phone.</text>
+  <rect x="16" y="866" width="448" height="70" rx="16" fill="none" stroke="#B8B2A4" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="36" y="896" class="s muted" style="font-weight:700">Not built yet</text>
+  <text x="36" y="918" class="s muted">Merging and pushing finished work by saying yes.</text>
 </svg>

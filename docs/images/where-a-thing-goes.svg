@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 800" width="480" height="800" role="img" aria-labelledby="t d">
+  <title id="t">Where a thing goes: one project, one place</title>
+  <desc id="d">A signpost with three arms. Something is said on a walk, and one question decides where it is filed: is it about exactly one project? Yes, and the project has a folder: it goes to that project, always, to its inbox, its notes and its agenda, whatever kind of thing it is. Yes, but the project has no folder: it goes nowhere yet; Claude, or the agent, stops and asks you whether to set the project up or whether something is wrong. No, it is about several projects or none: it goes to the top level, which holds your work as a whole, a comparison, or an idea that is not a project yet. An item that lands in the wrong place is listed on the agenda's front page until it is moved.</desc>
+  <defs>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1F2430; }
+      .title { font-size: 28px; font-weight: 700; }
+      .sub { font-size: 16px; fill: #5B6472; }
+      .b { font-size: 16px; }
+      .say { font-size: 16px; font-style: italic; }
+      .arm { font-size: 16px; font-weight: 700; fill: #FFFFFF; }
+      .q { font-size: 18px; font-weight: 700; fill: #F5F3EE; text-anchor: middle; }
+    </style>
+    <!-- a person on a walk, talking -->
+    <g id="walker">
+      <path d="M2 88 Q30 74 58 82 T94 78" fill="none" stroke="#B8B2A4" stroke-width="3" stroke-linecap="round"/>
+      <path d="M78 76 v-16" stroke="#B8B2A4" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="78" cy="52" r="11" fill="#CFE3D6"/>
+      <circle cx="40" cy="17" r="9" fill="#1F2430"/>
+      <path d="M40 31 L37 54" stroke="#1F2430" stroke-width="11" stroke-linecap="round"/>
+      <path d="M37 56 L27 80 M37 56 L47 67 L46 82" fill="none" stroke="#1F2430" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M40 34 L50 46 L57 41 M38 34 L30 48" fill="none" stroke="#1F2430" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <!-- a folder, with its files -->
+    <g id="folder">
+      <path d="M0 16 a5 5 0 0 1 5 -5 h30 l9 10 h55 a5 5 0 0 1 5 5 v53 a5 5 0 0 1 -5 5 h-94 a5 5 0 0 1 -5 -5z" fill="#3B4860"/>
+      <rect x="14" y="4" width="58" height="52" rx="3" fill="#FFFFFF" stroke="#D8D3C8" stroke-width="1.5" transform="rotate(-4 43 30)"/>
+      <rect x="32" y="8" width="58" height="52" rx="3" fill="#FFFFFF" stroke="#D8D3C8" stroke-width="1.5" transform="rotate(3 61 34)"/>
+      <path d="M42 22 h34 M42 31 h26 M42 40 h30" stroke="#B8B2A4" stroke-width="3" stroke-linecap="round" transform="rotate(3 61 34)"/>
+      <path d="M0 40 h104 v39 a5 5 0 0 1 -5 5 h-94 a5 5 0 0 1 -5 -5z" fill="#1F2937"/>
+    </g>
+    <!-- a question, asked back -->
+    <g id="ask">
+      <path d="M10 2 h64 a8 8 0 0 1 8 8 v34 a8 8 0 0 1 -8 8 h-38 l-14 14 v-14 h-4 a8 8 0 0 1 -8 -8 v-34 a8 8 0 0 1 8 -8z" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5" stroke-linejoin="round"/>
+      <text x="42" y="41" style="font-size:36px;font-weight:700;fill:#92400E;text-anchor:middle">?</text>
+    </g>
+  </defs>
+
+  <rect x="0" y="0" width="480" height="800" rx="20" fill="#FBFAF7"/>
+
+  <text x="24" y="52" class="title">Where a thing goes</text>
+  <text x="24" y="80" class="sub">One question, asked before anything is</text>
+  <text x="24" y="101" class="sub">written down.</text>
+
+  <!-- something is said -->
+  <use href="#walker" x="20" y="116"/>
+  <path d="M150 124 h290 a12 12 0 0 1 12 12 v44 a12 12 0 0 1 -12 12 h-290 a12 12 0 0 1 -12 -12 v-14 l-16 -8 l16 -8 v-14 a12 12 0 0 1 12 -12z" fill="#FFFFFF" stroke="#D8D3C8" stroke-width="1.5"/>
+  <text x="156" y="152" class="say">&#8220;Mill Row may have kept no</text>
+  <text x="156" y="174" class="say">minutes at all. Note that.&#8221;</text>
+
+  <!-- the signpost -->
+  <line x1="44" y1="262" x2="44" y2="684" stroke="#9AA3B2" stroke-width="7" stroke-linecap="round"/>
+  <path d="M18 690 Q44 676 78 688" fill="none" stroke="#B8B2A4" stroke-width="3" stroke-linecap="round"/>
+  <rect x="24" y="222" width="432" height="44" rx="22" fill="#1F2937"/>
+  <text x="240" y="250" class="q">Is it about exactly one project?</text>
+
+  <!-- yes, and it has a folder -->
+  <path d="M44 288 h226 l15 17 l-15 17 h-226z" fill="#0F766E"/>
+  <text x="58" y="311" class="arm">Yes, and it has a folder</text>
+  <use href="#folder" transform="translate(66 334) scale(0.8)"/>
+  <text x="170" y="352" class="b">To that project, always: its</text>
+  <text x="170" y="373" class="b">inbox, its notes, its agenda.</text>
+  <text x="170" y="394" class="b">Whatever kind of thing it is.</text>
+
+  <!-- yes, but no folder -->
+  <path d="M44 424 h236 l15 17 l-15 17 h-236z" fill="#B45309"/>
+  <text x="58" y="447" class="arm">Yes, but it has no folder</text>
+  <use href="#ask" x="66" y="470"/>
+  <text x="170" y="488" class="b">Nowhere yet. Claude, or the</text>
+  <text x="170" y="509" class="b">agent, stops and asks you: set</text>
+  <text x="170" y="530" class="b">it up, or is something wrong?</text>
+
+  <!-- no: several, or none -->
+  <path d="M44 560 h204 l15 17 l-15 17 h-204z" fill="#3B4860"/>
+  <text x="58" y="583" class="arm">No: several, or none</text>
+  <rect x="62" y="608" width="96" height="58" rx="10" fill="#F1EEE7" stroke="#B8B2A4" stroke-width="2"/>
+  <use href="#folder" transform="translate(68 626) scale(0.26)"/>
+  <use href="#folder" transform="translate(97 626) scale(0.26)"/>
+  <use href="#folder" transform="translate(126 626) scale(0.26)"/>
+  <text x="170" y="624" class="b">To the top level: your work as</text>
+  <text x="170" y="645" class="b">a whole, a comparison, an idea</text>
+  <text x="170" y="666" class="b">that is not a project yet.</text>
+
+  <!-- what happens to a stray -->
+  <rect x="16" y="708" width="448" height="72" rx="14" fill="#F1EEE7"/>
+  <text x="34" y="738" class="b">Filed in the wrong place anyway? The agenda's</text>
+  <text x="34" y="760" class="b">front page lists it, until a talk moves it.</text>
+</svg>

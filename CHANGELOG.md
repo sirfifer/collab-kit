@@ -2,6 +2,23 @@
 
 ## Not yet released
 
+**The pages and the pictures say how the kit works today.** No behaviour changed. The README gains
+three sections, each with a picture: work you send out and what comes back
+(`docs/images/work-sent-out.svg`), work that is not safe yet (`work-not-safe-yet.svg`), and one
+project, one place (`where-a-thing-goes.svg`). It names project cards, lists what works by what a
+person needs set up for it (the folder alone, a back end, agents in repositories), and no longer
+says that starting an agent's session is not built: a dispatcher does that, and what is not built
+is merging and pushing on a spoken yes. Four of the five older pictures are redrawn in the same
+style, as small scenes of the real mechanism (a person talking on a walk, the folder and its files,
+a machine that stays on, an agent in a repository, a phone), each 480 wide so it reads on a phone;
+`how-collab-kit-works.svg` was 640 wide and is now a tall 480. The fifth,
+`only-what-the-talk-needs.svg`, gains the project's card on the way in. `docs/how-it-works.md` has a step 8
+(work you sent, and what comes back, with the five states) and a section on work that is not safe
+yet, and lists `work` in the grammar; `docs/folder-structure.md` shows the front page with every
+section the back end writes, the `work` and `blocks` fields of an item, and project cards;
+`docs/setup.md` names `ck safety`, the laptop's report, the `[cards]` table and the dispatcher.
+Three pages still called the folder `Collab Kit`: it is `collab-kit`.
+
 **Work that is not safe yet (DESIGN-0.5 section 33).** A survey of the author's two machines on
 2026-11-29 found three projects' main branches not pushed, one diverged from its remote, one
 repository with no remote, a clone 187 commits behind, 15 working branches on a laptop that were on

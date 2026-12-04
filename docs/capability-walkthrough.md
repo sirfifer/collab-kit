@@ -95,8 +95,9 @@ turn them on, and the test reports each level on its own.
 "W-" numbers are items on the kit's own agenda.
 
 C-15 was worded "get a repository and a working agent" until the third run. It was reworded, not
-lowered in secret: nothing in the kit starts an agent's work, which is C-08 and still `typing`.
-What C-15 judges is what a new project needs before any agent can work on it.
+lowered in secret: at that run nothing in the kit started an agent's work, which is C-08 and was
+then `typing`. A dispatcher has been built since (DESIGN-0.5 section 27), and C-08 has not been
+walked again. What C-15 judges is what a new project needs before any agent can work on it.
 
 ## How each capability is judged
 

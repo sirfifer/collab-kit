@@ -2,38 +2,39 @@
 
 The [README](../README.md) says what Collab Kit is for. Collab Kit is not an app: the conversation
 is with Claude, in the Claude app, in the voice mode built into it (or in typed chat). This page
-follows one working session all the way round the loop: what is read, what is written, who does each step, and how long it takes. The
-layout of the folder has its own page: [the folder and the method](folder-structure.md). Every
+follows one working session all the way round the loop: what is read, what is written, who does
+each step, and how long it takes. The layout of the folder has its own page: [the folder and the method](folder-structure.md). Every
 statement here comes from the design record, [DESIGN-0.5.md](../DESIGN-0.5.md); section numbers in
 brackets point into it.
 
 <p align="center">
-  <img src="images/how-collab-kit-works.svg" width="560"
-       alt="How Collab Kit works: you talk; Claude in voice mode opens only what the talk needs and writes back a return; the Collab Kit folder holds the agenda, knowledge, returns and work in progress; a back end of scripts applies returns within minutes; AI agents in your projects start from a brief and put their questions on your agenda.">
+  <img src="images/how-collab-kit-works.svg" width="480"
+       alt="How Collab Kit works, in five parts from top to bottom. You talk, hands-free, on a walk. Claude in voice mode opens only what the talk needs, in order (the start file, what is pressing, your projects, one project's card, its agenda, what it knows, one file), and writes back a return. The Collab Kit folder holds the agenda, the knowledge, the inbox of returns and work in progress, the same four at the top and in every project, with a card for every project. A back end of scripts, with no AI, on a machine that stays on, applies returns within minutes, makes the item that tracks work you sent and rebuilds the front page. AI agents in your projects start from a brief; work you sent is started by a dispatcher on your own machine, if you set one up, and checked before it is called finished; results and questions land on your agenda.">
 </p>
 
-## The five parts
+## The parts
 
 | Part | What it is | What it does | What it never does |
 |---|---|---|---|
-| **You** | A person with a phone | Talk: ask, decide, change your mind | Attach files, type commands, sit at a desk |
+| **You** | A person with a phone | Talk: ask, decide, send work, judge what comes back | Attach files, type commands, sit at a desk |
 | **The conversation** | Claude in voice mode or chat, with the Google Drive connector | Reads the folder, thinks with you, writes returns | Edit an agenda or knowledge file directly once a back end runs |
 | **The Collab Kit folder** | Plain files in your cloud drive | Holds the agenda, the knowledge, the inbox of returns, work in progress | Depend on any app, or on any assistant's memory |
-| **The back end** | Scripts on a schedule: one machine, or a cloud run | Applies returns, rebuilds the agenda's front page, keeps repositories in step, reports its health | Run an AI, interpret, decide, or delete |
+| **The back end** | Scripts on a schedule: one machine, or a cloud run | Applies returns, makes the item that tracks work you sent, rebuilds the agenda's front page, keeps repositories in step, reports its health | Run an AI, interpret, decide, or delete |
 | **Agents** | AI coding agents (Claude Code) in a project's repository | Start from a brief, do the work, record status, send questions to your agenda | Edit the agenda by hand, or invent an item number |
+| **A dispatcher** (optional) | A script on a schedule of its own, on a machine of yours; not part of the back end | Starts one agent session for one piece of work you sent, in a branch of its own, and checks what the session left | Push, merge, write the folder except through returns, or let a task's text widen what a session may do |
 
 ## One session, step by step
 
 <p align="center">
   <img src="images/one-day-round-the-loop.svg" width="480"
-       alt="One day, round the loop. On a morning walk you ask what is pressing, and Claude tells you from the folder. Forty minutes later a decision is made out loud and Claude writes a return. About three minutes later the back end, scripts with no AI, has filed it. The agent's next session starts from a brief of what is waiting, with your question in it. When the agent is stuck, its question is filed as critical and a push reaches your phone. Your next walk opens with that question, and your answer goes back the same way. You start each agent session yourself, or a dispatcher on your own machine starts one for work you sent.">
+       alt="One day, round the loop. On a morning walk you ask what is pressing, and Claude tells you from the folder. Forty minutes later a decision is made out loud; Claude writes it down as a return, and sends a task you asked for as another. About three minutes later the back end, scripts with no AI, has filed both: the decision is settled and the task is on the agenda as received. An agent's session starts on the task, started by a dispatcher on your own machine or by you, and begins from a brief of what is waiting. When the agent is stuck, its question is filed as critical and a push reaches your phone. Your next walk opens with that question; your answer goes back the same way, and when the work has ended and been checked, you hear what was done and judge it.">
 </p>
 
 ### 1. The conversation finds its way in
 
 The only setup on a phone is one line in the Claude app's preferences: when you talk about your work,
 or say "make this a project" or "save this to Collab Kit", open `00-START-HERE.md` in the Drive
-folder `Collab Kit` and follow it. That file says how to work in the folder. It holds no news and no
+folder `collab-kit` and follow it. That file says how to work in the folder. It holds no news and no
 state, so it almost never changes [19]. The two phrases are for a talk that began as plain
 brainstorming, with no project in mind: saying one brings the folder in, and the whole brainstorm
 goes into one return [25].
@@ -42,10 +43,12 @@ goes into one return [25].
 
 Right after the start file, the conversation opens the agenda's front page, `agenda/00-PRESSING.md`.
 The back end writes it from every agenda in the folder: its own health, anything it could not file,
-what is overdue or due soon, what is critical, what is in progress [10, 19], and what happened in the
-last two days: what agents reported, what was settled, which returns are still waiting [24].
+what is overdue or due soon, what is critical, where each piece of work you sent stands [27], work
+that is on one machine only [33], what is in progress [10, 19], and what happened in the last two
+days: what agents reported, what was settled, which returns are still waiting [24].
 Anything overdue, due within a week, or critical is raised in a sentence or two before anything
-else, without being asked; then one sentence on what finished. The conversation reads the page
+else, without being asked, and so is work you sent that nobody started or that failed; then one
+sentence on what finished. The conversation reads the page
 again each time the talk moves to another project, and says what is new since it last looked.
 
 ### 3. It loads only what the talk needs
@@ -110,9 +113,33 @@ End.
 ```
 
 The grammar is small and versioned [8]: new items, `set`, `log`, `settle`, `snooze`, `withdraw`,
-`reopen`, `status`, `knowledge` (a whole file), `project`, `new-project`, `push-request`, `undo`.
-A change to an existing item repeats part of its title in quotes, so a misheard number cannot touch
-the wrong item.
+`reopen`, `work` (where sent work stands), `status`, `knowledge` (a whole file), `project`,
+`new-project`, `push-request`, `undo`. A change to an existing item repeats part of its title in
+quotes, so a misheard number cannot touch the wrong item.
+
+**Which inbox** is decided before anything is written, by one question: is this about exactly one
+project? If so it goes to that project's inbox, always; if that project has no folder yet, nothing
+is filed and you are asked first; anything about several projects or none goes to the top level
+[32]. The picture and the reasons are on [the folder's page](folder-structure.md#the-top-level-and-a-project).
+
+**Something you ask to have done** is a return too, and it is sent, not only noted [27, 30]. One
+more header line marks it, and it needs no list of changes: the back end makes the agenda item
+itself, carrying the whole return, and that item says where the work stands (step 8).
+
+```
+Project: dissertation
+From: Maya
+Type: task
+Topic: list every vote on the land sale in the Harbor Street minutes
+State: dispatched
+What was worked out: the minutes for that year are transcribed in sources/harbor-street/. List
+each vote on the sale, with its date, who voted which way, and the page. Say what is missing.
+End.
+```
+
+A task from you is sent even when the `State` line is missing. A task an agent files stays a
+record: agents note things for later all the time, and those must not start themselves.
+`State: staged` keeps a return in the inbox, written and not yet sent.
 
 **Starting something new** is one return too [11, 25]. In the top-level inbox, `new-project` carries
 the name you agreed, the idea as a short title, what it is about, what you call it, and, in a block
@@ -132,8 +159,10 @@ Three archives, two weeks each. Harbor Street first: the board minutes for every
 End.
 ````
 
-The back end creates the project's folder, with that text as its first agenda item, and says so on
-the front page. Where its machine is set to (`[new_projects]` in `backend.toml`, off by default), it
+The back end creates the project's folder, with that text as its first agenda item and a first
+project card written from it [30], and says so on the front page. Said cold ("create a new
+project", with nothing before it), the conversation asks for two things only, a name and what the
+project is about, and never asks about the setup [29]. Where its machine is set to (`[new_projects]` in `backend.toml`, off by default), it
 also makes the project a git repository with the kit installed and, on GitHub, a private one with the
 first commit pushed; the catalog then says where the project lives. If that cannot be done, the
 folder project is still ready, a critical item says why, and the back end tries again on every full
@@ -152,8 +181,11 @@ The back end is a scheduled job that runs the kit's scripts [9, 20, 22]:
    and after of every file it changed, so a return can be undone as long as nothing has changed those
    files since.
 4. What it cannot apply is set aside, never dropped, and raised on the agenda as a critical item.
-5. The first time a critical item appears, it can send one push to your phone, and, if you turn
-   that on, one for each status line an agent reports ([notifications](notifications.md)).
+5. The first time a critical item appears, it can send one push to your phone; one for each step
+   of work you sent (nobody started it, started, blocked, finished, failed); and, if you turn that
+   on, one for each status line an agent reports ([notifications](notifications.md)).
+6. It keeps the project cards honest [30]: it lists projects that have no card, measures the work
+   done on each project since its card was written, and lists the cards that have fallen behind.
 
 ### 7. Agents pick it up, and answer back
 
@@ -176,14 +208,77 @@ pushed, work another machine holds). The agent checks its task against that befo
 
 All of these are returns too. One inbox, one grammar, one set of scripts, whoever is writing.
 
+### 8. Work you sent, and what comes back
+
 **What starts an agent session is a person, or a dispatcher you set up.** You can open a session
-yourself, at a desk or from the phone. Or a conversation sends the work: a return marked
-`State: dispatched` (any task you ask for is one, even without the line) becomes an agenda item that carries all of it and says where it stands, and a
-dispatcher on your own machine (optional, and off until you configure it) starts a session for it in
-a branch of its own. When the session ends, a program checks what it left (its commits, your
-project's own tests, the agent's account) before the agenda says it finished, and nothing is settled
-until you have judged it. Without a dispatcher the work is still tracked: after ten minutes the
-agenda says, first, that nobody has started it ([DESIGN-0.5.md](../DESIGN-0.5.md), section 27).
+yourself, at a desk or from the phone. Or the work you sent in step 5 is started for you [27].
+
+<p align="center">
+  <img src="images/work-sent-out.svg" width="480"
+       alt="Work you send out, in five moments. You ask out loud, on a walk, for an agent to go through the Harbor Street minutes; Claude reads it back and sends it as one return. Minutes later the agenda has an item that carries all of it and says received, and nothing more. A dispatcher on your own machine, off until you set one up, starts an agent's session in a branch of its own: started. A program checks what the session left (its commits, your project's tests, the agent's own account) before the agenda says finished; otherwise it says blocked, or failed. The result comes back to you on the agenda, and on your phone if you want, and the work waits on its branch until you have judged it. If nobody started it within ten minutes, or it failed, you hear that first.">
+</p>
+
+Where the work stands is one field on its agenda item, and the front page lists every such item
+under "Work sent to agents":
+
+| The item says | It means |
+|---|---|
+| `received` | sent; nobody has started it |
+| `started` | a session is working on it |
+| `blocked` | the session ended with a question open that blocks this item; settling the question starts a fresh session on the same branch |
+| `finished` | the session ended and what it left was checked; it waits for your judgment |
+| `failed` | it ended with nothing that could be checked, or a check failed; the item says which |
+
+- **The dispatcher** is a separate program from the back end, optional, and off until you write its
+  config on your own machine ([dispatcher.md](dispatcher.md)). It starts one session for one piece
+  of received work, in a git worktree on a branch of its own. The folder says what is to be done;
+  the machine's config says how far a session may go (which commands, for how long, how many at
+  once), and no return can change that.
+- **A program judges the end, not the agent.** How the command ended, the commits on the branch,
+  uncommitted changes left behind, your project's own check command, the agent's account on the
+  item, an open question that blocks it. `finished` is filed only when the command ended normally,
+  there is a commit or an account, and the check passes.
+- **Finished is not settled.** The work stays on its branch, never merged or pushed. You hear what
+  was done and judge it; your answer goes back as a return. Merging and pushing on a spoken yes is
+  not built.
+- **Never silence.** Work still `received` after ten minutes, and work that `failed`, is raised at
+  the top of the front page on every pass until that changes, and pushed once where notifications
+  are set up. So a setup with a back end and no dispatcher says, ten minutes after work was sent,
+  that nobody took it.
+
+The one kind of work that closes itself is the upkeep of project cards: where you turn it on, the
+back end sends each card that has fallen behind as its own piece of work, the dispatcher has it
+rewritten by a command with no tools at all, checks the result, and files the new card with the
+old one kept [31].
+
+## Work that is not safe yet
+
+Work is also lost in a quieter way: commits nobody pushed, a branch that exists on one laptop, a
+finished session's work left on the machine that ran it. Where you turn the check on, each machine
+reports what it holds on its own disk only, and the kit says so until the work is safe [33].
+
+<p align="center">
+  <img src="images/work-not-safe-yet.svg" width="480"
+       alt="Work that is not safe yet. Two machines and GitHub: the always-on machine's commits are pushed; your laptop holds three commits that are not pushed, on one disk only. Each machine reports what it holds, and it is said until the work is safe: on the agenda's front page, by project and machine, the oldest first; in an agent's brief, which says what its checkout lacks or holds alone (pull before you start); and after a day as one agenda item (push, merge, or drop?) that turns critical after three days and closes itself once the work is safe. It only reports: nothing is pushed, merged or deleted for you, and it is off until you turn it on.">
+</p>
+
+- **The check only reads.** For each project's repository on a machine it notes: commits on the
+  main branch that the remote lacks, a main branch behind or diverged, branches whose commits are
+  in no remote, branches pushed and not merged, tracked changes left uncommitted for more than a
+  day, and no remote at all. A branch whose work reached main by a squash, a rebase or a
+  cherry-pick is not reported.
+- **Each machine reports for itself.** The back end's machine checks as a step of its pass, every
+  half hour. A laptop with no back end checks from the kit's session hooks, and its findings travel
+  to the folder as a return, like every other change.
+- **One place says it,** the front page, by project and machine, the oldest first. A session's
+  brief adds what its own checkout lacks or holds alone.
+- **It is said until it is done.** Work on one disk only, seen for a day, becomes one agenda item
+  for that project and machine: push, merge, or drop? After three days the item becomes critical,
+  once. With notifications set up it is pushed when raised and again once a day. The back end
+  settles it when the machine reports the work safe; if you settle or drop it yourself ("leave
+  it"), it is not raised again for the same work.
+- **Nothing is done for you.** The kit pushes, merges and deletes nothing. Your answer is logged on
+  the item, and whoever works on that machine next carries it out.
 
 ## How fast
 
@@ -218,7 +313,8 @@ The same choice makes the back end testable: the unit tests run every operation 
 Level 1 is the folder alone, and it is complete in itself [5, 16]. The conversation writes the return
 first, applies the changes itself, then moves the return to `applied/`: the same operations, by the
 same names. Adding a back end later is one step (`install.py backend`), and nothing in the folder has
-to change.
+to change. One thing needs a back end: sending work. Without one the conversation says that nothing
+here can start the work, and keeps it as an ordinary item.
 
 When a back end exists and is late or stopped, conversations and agents still file returns; they
 wait in the inbox [21]. The front page gives the time of the back end's last full pass, and the
@@ -242,10 +338,13 @@ come from outside the machine: an optional dead-man ping ([notifications](notifi
   for the machine it is for, with everything else done first [20].
 - **Pushes to GitHub** of project work need your spoken yes, recorded word for word. Today that yes
   becomes an agenda task for a session to carry out; a script that does the push is not built [17].
+- **Nothing you send is called done on anyone's word.** A conversation says "sent" after filing
+  work, and says it is finished only when the front page says it ended and was checked [27].
 
 ## Where to go next
 
 - The layout, folder by folder, and why: [folder-structure.md](folder-structure.md)
 - A real project to browse: [examples/the-kit-itself](../examples/the-kit-itself/README.md)
 - Setting it up by hand: [setup.md](setup.md); written for an AI agent to follow: [for-agents.md](for-agents.md)
+- A dispatcher, and what its sessions may do: [dispatcher.md](dispatcher.md)
 - Every decision, and what is not built yet: [DESIGN-0.5.md](../DESIGN-0.5.md)
