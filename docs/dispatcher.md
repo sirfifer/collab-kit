@@ -33,8 +33,10 @@ the first real machine:
 - **Do not give it the project's own `ck`.** `tools/collab-kit/ck` is a file in the session's
   worktree: a session that may edit files and may run that file may run anything. A session gets
   `engine/ck-session` from the kit's own checkout instead, by its full path. It reads the agenda
-  and files the session's own account, questions, status and knowledge, for the project and item
-  the dispatcher named, and refuses everything else `ck` can do (found by review, 2026-12-14).
+  and files the session's own account, questions, status and knowledge (`log`, `status`,
+  `knowledge` and `new-item` lines), for the project and item the dispatcher named. It refuses
+  everything else `ck` can do, and a session cannot settle, drop or undo anything with it: those
+  stay yours (found by review, 2026-12-14).
 - **Turn the project's hooks off for the session.** A hook is a script in the worktree, run with
   no permission check: the session could rewrite the script its own Stop hook runs. Every session
   is told to run `ck-session brief` itself, since no hook shows it one.

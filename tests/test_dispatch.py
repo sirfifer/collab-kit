@@ -349,12 +349,15 @@ class Dispatch(Folder):
         """The form documented before: the project's own ck, a file in the session's worktree."""
         for rule in ("Bash(tools/collab-kit/ck:*)", "Bash(/opt/collab-kit/engine/ck:*)", "Bash(sh /k/engine/ck.py:*)"):
             self.dcfg["dispatch"]["command"] = [sys.executable, AGENT, "commit", "--allowedTools", rule]
-            with self.assertRaises(D.Stop) as cm:
-                D.Dispatcher(self.dcfg)
-            self.assertIn("ck-session", str(cm.exception))
+            d = self.dispatch()
+            self.assertEqual(len(d.log), 1, d.log)
+            self.assertIn("nothing is started", d.log[0])
+            self.assertIn("ck-session", d.log[0])
+            self.assertEqual(self.item().work, "received")
+            self.assertFalse(list((self.dwork / "sessions").glob("*.json")) if (self.dwork / "sessions").is_dir() else [])
         self.dcfg["dispatch"]["command"] = [sys.executable, AGENT, "commit", "--allowedTools",
                                             "Bash(/opt/collab-kit/engine/ck-session:*)"]
-        D.Dispatcher(self.dcfg)
+        self.assertEqual(D.Dispatcher(self.dcfg).refused, "")
 
     def test_top_level_work_is_told_it_has_no_ck(self):
         head = D.preamble("top", "W-001", "Cards", "")

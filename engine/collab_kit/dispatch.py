@@ -122,6 +122,8 @@ ACCOUNT = """3. The Collab Kit command here is this one file, always by its full
    what is not done, and what the person should look at first:
        {ck} return --type note --topic "..." --change 'log {item} "{check}" "..."'
    If the work changes what the project knows, update its knowledge the same way (`knowledge`).
+   A return of yours may hold `log`, `status`, `knowledge` and `new-item` lines. Settling, dropping
+   or undoing anything is the person's: say in your account what you think should be settled.
 4. If you cannot go on without an answer from the person, ask it, commit what you have, and stop.
    Do not guess, and do not wait:
        {ck} ask "..." --blocks {item} --why "..."
@@ -252,11 +254,12 @@ class Dispatcher:
         if not (isinstance(cmd, list) and cmd and all(isinstance(x, str) and x for x in cmd)):
             raise Stop("[dispatch] command must be a list of strings: the program that reads a task on standard input")
         self.command = [C.expand(cmd[0]), *cmd[1:]]
-        if any(OTHER_CK.search(x) for x in cmd):      # the form documented until 2026-12: refused, not run
-            raise Stop("[dispatch] command names a ck that is not for sessions (tools/collab-kit/ck is a file "
-                       "in the session's own worktree, and engine/ck is the person's whole tool): allow the "
-                       f"full path of {SESSION_CK.as_posix()} in its place, and say it in notes "
-                       "(docs/dispatcher.md). Nothing is started until then")
+        self.refused = ""                             # why no session is started (ended ones are still checked)
+        if any(OTHER_CK.search(x) for x in cmd):      # the form documented until 2026-12
+            self.refused = ("nothing is started: [dispatch] command names a ck that is not for sessions "
+                            "(tools/collab-kit/ck is a file in the session's own worktree, and engine/ck is "
+                            f"the person's whole tool). Allow the full path of {SESSION_CK.as_posix()} in "
+                            "its place and say it in notes (docs/dispatcher.md)")
         self.config_path = config_path
         self.cloud_spec = C.expand(d["cloud"])
         self.cloud = open_store(self.cloud_spec)
@@ -625,6 +628,9 @@ class Dispatcher:
             if self.judged:                           # a check can take minutes: what this run read at its
                 room = 0                              # start is old by now, so the next run starts what waits
             left = self.max_starts - self.starts_today()
+            if self.refused:
+                self.note(self.refused)
+                room = 0
             for name, unit, item in self.candidates():
                 if room <= 0:
                     break

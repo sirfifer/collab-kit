@@ -1475,16 +1475,25 @@ a rule to be broken: it was all inside the one command the session was allowed. 
   `_CLOUD`), set from the dispatcher's own record of the session. Nothing is read from
   `project.toml`. Top-level work has no `ck`: its account is its commit messages.
 - **A file it is given is in the session's own folder,** once links are followed.
-- **What it files is judged as the back end will read it** (the parsed return, not the arguments):
-  the sender is this session; there is no `State` line; there is no `work` line. A return file
-  left in the worktree's `collab-kit/_returns/` is not delivered by a session's `brief`.
+- **What it files is judged as the back end will read it** (the parsed return, not the arguments).
+  Its header is the five lines `ck-session` wrote and no other: the sender is this session, there
+  is no `State` line, and the id is the one just made, never that of a return already waiting
+  (there is no `--from` and no `--field`). Its changes are `log`, `status`, `knowledge` and
+  `new-item`: a session's own account, questions, status and knowledge. `work` is the
+  dispatcher's. Settling, dropping, reopening and undoing are the person's, and not only on
+  principle: the dispatcher starts a blocked item again when its question is settled, so a
+  session that could settle could start itself. A return file left in the worktree's
+  `collab-kit/_returns/` is not delivered by a session's `brief`.
+- **A return is never filed over one that waits.** `ck` (every form of it) refuses a return whose
+  id is already in the inbox.
 - **A project's copy of the engine no longer holds the dispatcher** (it never held the back end),
   so `tools/collab-kit/ck dispatch` says to run it from the kit's checkout.
 - **The project's hooks are off for a session** in the documented command: a hook's script is a
   file in the worktree and runs with no permission check.
 - **A command in the old form starts nothing.** A `dispatch.toml` whose command still names
-  `tools/collab-kit/ck`, or the kit's own `engine/ck`, is refused when the dispatcher starts, with
-  what to write instead. The work waits as `received`, where the back end says nobody started it.
+  `tools/collab-kit/ck`, or the kit's own `engine/ck`, starts no session: each run says so in its
+  log, with what to write instead, and still checks sessions that have ended. The work waits as
+  `received`, where the back end says nobody started it.
 
 What this does not make it: a wall. Section 23 said a worktree is not a sandbox, and it holds. What
 a session may run is enforced by the agent program, from a command the person wrote; the kit can

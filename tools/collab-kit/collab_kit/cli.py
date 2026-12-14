@@ -191,7 +191,12 @@ def cmd_return(a):
     for kv in a.field or []:
         k, _, v = kv.partition("=")
         fields[k.strip().lower().replace(" ", "_")] = v
-    return _file(p, p.compose(a.type, a.topic, changes, sender=a.sender, **fields), a.dry_run)
+    try:
+        text = p.compose(a.type, a.topic, changes, sender=a.sender, **fields)
+    except Reject as e:
+        print(f"ck: {e}", file=sys.stderr)
+        return 2
+    return _file(p, text, a.dry_run)
 
 
 def cmd_file(a):
@@ -676,7 +681,9 @@ def commands(session: bool = False) -> tuple[argparse.ArgumentParser, dict]:
     s.add_argument("--topic", required=True)
     s.add_argument("--change", action="append", help="one change line (repeatable)")
     s.add_argument("--changes-file", help="a file holding change lines (fenced bodies allowed)")
-    s.add_argument("--field", action="append", help="an extra header field, e.g. 'What was worked out=...'")
+    if not session:                                   # a session's return has no header lines of its own
+        s.add_argument("--field", action="append", help="an extra header field, e.g. 'What was worked out=...'")
+    s.set_defaults(field=None)
     s.set_defaults(fn=cmd_return)
     s = sub.add_parser("file")
     s.add_argument("path")

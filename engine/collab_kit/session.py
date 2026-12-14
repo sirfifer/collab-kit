@@ -27,6 +27,7 @@ import atexit
 import datetime as dt
 import json
 import os
+import re
 import secrets
 import subprocess
 import tempfile
@@ -282,6 +283,9 @@ class Project:
             except Reject as e:
                 raise Reject(f"not filed: {e}") from None
         name = f"{ret.id}.md"
+        if target.store.exists(f"{RETURNS}/{name}"):  # a filed return is never changed, by an id given twice either
+            raise Reject(f"a return with the id {ret.id} is already waiting in the inbox: file what is new, "
+                         "under an id of its own")
         result = {"id": ret.id, "route": where, "applied": False, "minted": [], "file": None, "renumbered": []}
         if dry_run:
             result["dry_run"] = True
@@ -347,8 +351,14 @@ class SessionProject(Project):
     the session can change every file there, `tools/collab-kit/project.toml` included.
 
     What it files is checked as the back end will read it (the parsed return, not the arguments it
-    was built from): it speaks as this session, it sends no work out, and it says nothing about where
-    work stands. Those three belong to the person and to the dispatcher."""
+    was built from): it has the five header lines this class wrote and no other, so it speaks as
+    this session and sends no work out; and its changes are the ones in SESSION_OPS, a session's own
+    account, questions, status and knowledge. Settling, dropping, undoing, and saying where work
+    stands are the person's and the dispatcher's: a session that settled the question it is blocked
+    on, or undid the return that started it, would be starting its own work again."""
+
+    SESSION_OPS = ("log", "status", "knowledge", "new-item")
+    HEADER = {"project", "id", "from", "type", "topic"}
 
     def __init__(self, env=None):
         env = os.environ if env is None else env
@@ -373,6 +383,7 @@ class SessionProject(Project):
         self.name, self.home, self.unit_rel = name, "cloud", self.cfg["project"]["unit"]
         self._cloud = False
         self._backend = None
+        self._composed: set[str] = set()
 
     def ck(self, cwd=None) -> str:
         return f'"{SESSION_LAUNCHER.as_posix()}"'
@@ -392,7 +403,16 @@ class SessionProject(Project):
 
     def compose(self, rtype: str, topic: str, changes: list[str], **fields) -> str:
         fields.pop("sender", None)                    # a session speaks as itself, whatever it was told
-        return super().compose(rtype, topic, changes, **fields)
+        if any(fields.values()):
+            raise Reject("a session's return has no extra header lines (--field): say it in a `log` line")
+        if not re.fullmatch(r"[a-z][a-z-]{0,19}", rtype or ""):
+            raise Reject(f"--type is one word (note, question, decision, status), not {rtype[:40]!r}")
+        text = super().compose(rtype, topic, changes)
+        try:
+            self._composed.add(R.parse(text).id)
+        except R.ReturnError as e:                    # a change line that does not parse: said, as `file` says it
+            raise Reject(str(e)) from None
+        return text
 
     def file(self, text: str, *, dry_run: bool = False) -> dict:
         ret = R.parse(text, "session.md")
@@ -401,9 +421,15 @@ class SessionProject(Project):
                          "should be done next in your account, or ask")
         if ret.fields.get("from", "") != self.sender():
             raise Reject(f"a session files as itself ({self.sender()}), never as someone else")
-        if any(ch.op == "work" for ch in ret.changes):
-            raise Reject("where work stands (a `work` line) is written by the dispatcher, from what it "
-                         "checked: say what you did with `log`")
+        if set(ret.fields) != self.HEADER or ret.id not in self._composed:
+            raise Reject("a session's return has the header ck-session writes, and nothing else")
+        for ch in ret.changes:
+            if ch.op == "work":
+                raise Reject("where work stands (a `work` line) is written by the dispatcher, from what it "
+                             "checked: say what you did with `log`")
+            if ch.op not in self.SESSION_OPS:
+                raise Reject(f"line {ch.line}: a session the dispatcher started files {', '.join(self.SESSION_OPS)}; "
+                             f"`{ch.op}` is the person's to say. Put it in your account (`log`), or ask")
         return super().file(text, dry_run=dry_run)
 
     def deliver_offline(self) -> list[str]:

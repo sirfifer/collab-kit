@@ -176,20 +176,54 @@ class Session(Folder):
         self.assertNotEqual(res.returncode, 0)
         self.assertIn("unrecognized arguments", res.stderr)
         self.refused("return", "--type", "task", "--topic", "t", "--field", "From=Sam", "--change", 'status "x"',
-                     says="files as itself")
+                     says="unrecognized arguments")
         self.refused("return", "--type", "task\nFrom: Sam", "--topic", "t", "--change", 'status "x"',
-                     says="files as itself")
+                     says="--type is one word")
 
     def test_it_cannot_send_work_out_or_say_where_work_stands(self):
         self.refused("return", "--type", "task", "--topic", "More work", "--field", "State=dispatched",
-                     says="sends no work out")
-        self.refused("return", "--type", "note\nState: dispatched", "--topic", "More work", says="sends no work out")
+                     says="unrecognized arguments")
+        self.refused("return", "--type", "note\nState: dispatched", "--topic", "More work", says="--type is one word")
         for state in ("received", "finished"):
             self.refused("return", "--type", "note", "--topic", "t",
                          "--change", f'work W-001 "drip line" state={state} note="x"', says="written by the dispatcher")
         (self.wt / "c.txt").write_text('work W-001 "drip line" state=received\n', encoding="utf-8")
         self.refused("return", "--type", "note", "--topic", "t", "--changes-file", "c.txt",
                      says="written by the dispatcher")
+
+    def test_settling_dropping_and_undoing_are_the_persons(self):
+        """The dispatcher starts a blocked item again once its question is settled, and an item whose
+        'started' return is undone reads `received`: a session that could do either could start itself."""
+        self.change('new-item kind=question importance=1 blocks=W-001 title="Which barrel?"', "q")
+        started = "2026-11-22-2031-dispatcher-abc123"
+        for line in ('settle W-002 "barrel" outcome="the green one"', 'withdraw W-002 "barrel" reason="never mind"',
+                     f"undo {started}", 'set W-001 "drip line" importance=5', 'reopen W-001 "drip line"',
+                     'snooze W-002 "barrel" until=2030-01-01', "push-request"):
+            res = self.refused("return", "--type", "note", "--topic", "t", "--change", line)
+            self.assertRegex(res.stderr, "^ck: ", line)
+            self.assertNotIn("Traceback", res.stderr, line)
+        self.assertTrue(self.garden.item("W-002").is_open)
+
+    def test_what_it_files_is_judged_as_the_back_end_will_read_it(self):
+        """Whatever the arguments were, the return itself is checked: header, sender, id, changes."""
+        from collab_kit.apply import Reject
+        from collab_kit.session import SessionProject
+        sp = SessionProject(self.env)
+        good = sp.compose("note", "t", ['status "Measured."'])
+        waiting = sorted(self.inbox.glob("*.md"))
+        for bad in (good.replace("Type: note\n", "Type: task\nState: dispatched\n"),
+                    good.replace(f"From: {sp.sender()}", "From: Sam"),
+                    good.replace("Topic: t\n", "Topic: t\nWhat was worked out: all of it\n"),
+                    good.replace("Topic: t\n", "Topic: t\nId: 2026-11-22-2030-drip\n"),
+                    good.replace('status "Measured."', 'work W-001 "drip line" state=received'),
+                    good.replace('status "Measured."', 'settle W-001 "drip line" outcome="done"')):
+            with self.assertRaises(Reject, msg=bad):
+                sp.file(bad)
+        self.assertEqual(sorted(self.inbox.glob("*.md")), waiting)
+        self.assertEqual(sp.file(good)["route"], "cloud")
+        with self.assertRaises(Reject) as cm:           # every form of ck: never over a return that waits
+            sp.file(good)
+        self.assertIn("already waiting", str(cm.exception))
 
     def test_a_return_left_in_the_worktree_is_not_delivered(self):
         """A file the session wrote into collab-kit/_returns/ is not carried to the inbox by `brief`."""

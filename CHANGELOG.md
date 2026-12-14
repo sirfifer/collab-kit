@@ -8,14 +8,17 @@ its commands, from a file in the session's own worktree. `ck` could run another 
 file on the machine into the folder, file into another project, or pass a return off as the
 person's. Now a session is given `engine/ck-session` from the kit's own checkout, by its full path:
 it reads the agenda and files the session's own account, questions, status and knowledge, for the
-project and item the dispatcher named, reads files only from the session's folder, and refuses a
-return that sends work out, says where work stands, or names another sender. A project's copy of
+project and item the dispatcher named, and reads files only from the session's folder. A session's
+return holds `log`, `status`, `knowledge` and `new-item` lines under the header `ck-session`
+writes: it cannot send work out, say where work stands, name another sender, or settle, drop or
+undo anything. No form of `ck` files a return over one that is already waiting under the same id. A project's copy of
 the engine no longer holds the dispatcher. Top-level work has no `ck` and says so in its commits.
 **If you run a dispatcher, change its command** ([docs/dispatcher.md](docs/dispatcher.md)): allow
 the full path of `engine/ck-session` where it allowed `tools/collab-kit/ck`, add
 `--settings '{"disableAllHooks": true}'`, and say the new path in `notes`. A dispatcher whose
 command still names `tools/collab-kit/ck` (or the kit's own `engine/ck`) starts nothing and says
-why in its log; the work waits as `received`, and the back end says nobody started it.
+why in its log; sessions that already ended are still checked, the work waits as `received`, and
+the back end says nobody started it.
 [SECURITY.md](SECURITY.md) and the dispatcher's page now say plainly what this does not stop: a
 session that may run the project's tests, and the project's `check`, both run code the session
 wrote, so write access to the folder is access to that machine.
