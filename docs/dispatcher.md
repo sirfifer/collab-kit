@@ -30,9 +30,21 @@ the first real machine:
 - **Edit-only cannot work.** With no shell a session cannot commit and cannot leave its account with
   `ck`, so every task ends `failed` with "no commit and no account".
 
-The form below gives a session what the check needs and refuses the rest. It was probed before use:
-the commit, `ck brief` and the tests ran; `git push`, `curl`, and reading or writing outside the
-worktree were refused.
+- **Do not give it the project's own `ck`.** `tools/collab-kit/ck` is a file in the session's
+  worktree: a session that may edit files and may run that file may run anything. A session gets
+  `engine/ck-session` from the kit's own checkout instead, by its full path. It reads the agenda
+  and files the session's own account, questions, status and knowledge, for the project and item
+  the dispatcher named, and refuses everything else `ck` can do (found by review, 2026-12-14).
+- **Turn the project's hooks off for the session.** A hook is a script in the worktree, run with
+  no permission check: the session could rewrite the script its own Stop hook runs. Every session
+  is told to run `ck-session brief` itself, since no hook shows it one.
+
+The form below gives a session what the check needs and refuses the rest. An earlier form was
+probed before use on the first real machine (2026-11-24): the commit, `ck brief` and the tests ran;
+`git push`, `curl`, and reading or writing outside the worktree were refused. Two things have
+changed since, from Claude Code's documentation and the kit's own tests, and have not been probed
+on a real machine yet: `ck-session` in the place of `tools/collab-kit/ck`, and the hooks turned
+off. Step 1 below is where you probe them on yours.
 
 ```toml
 [dispatch]
@@ -44,11 +56,13 @@ max_running = 1
 max_starts_per_day = 24
 command = ["/full/path/to/claude", "-p",
   "--setting-sources", "project", "--strict-mcp-config",
+  "--settings", '{"disableAllHooks": true}',
   "--permission-mode", "acceptEdits", "--permission-prompts", "none",
   "--tools", "Bash,Read,Edit,Write,Glob,Grep",
   "--allowedTools", "Bash(git add:*)", "Bash(git commit:*)", "Bash(git status:*)", "Bash(git diff:*)",
-  "Bash(git log:*)", "Bash(tools/collab-kit/ck:*)", "Bash(/full/path/to/python3 -m unittest:*)"]
-notes = "You may run only: git add, git commit, git status, git diff, git log; tools/collab-kit/ck; and /full/path/to/python3 -m unittest ... . Python is /full/path/to/python3: plain python3 is refused."
+  "Bash(git log:*)", "Bash(/full/path/to/collab-kit/engine/ck-session:*)",
+  "Bash(/full/path/to/python3 -m unittest:*)"]
+notes = "You may run only: git add, git commit, git status, git diff, git log; the ck-session command named above; and /full/path/to/python3 -m unittest ... . Python is /full/path/to/python3: plain python3 is refused."
 
 [[project]]
 name = "garden-planner"
@@ -57,18 +71,46 @@ check = ["/full/path/to/python3", "-m", "unittest", "discover", "-s", "tests"]
 ```
 
 - `--setting-sources project` leaves the machine's user settings out; the project's own stay.
+- `--settings '{"disableAllHooks": true}'` turns the project's hooks off for this run, whatever the
+  project's settings say.
+- `/full/path/to/collab-kit/engine/ck-session` is the kit's checkout the dispatcher itself runs
+  from, a path with no spaces. Every session is told that path, and to use it where the project's
+  instructions say `tools/collab-kit/ck`. Never allow `tools/collab-kit/ck`, or the kit's own
+  `engine/ck`, for a session: `ck-session` is the only form made for one. A command that names
+  either starts nothing, and the dispatcher's log says why.
 - `--permission-prompts none` refuses anything that would ask: nobody is there to answer.
 - `notes` is told to every session, above the task. A session cannot see the list it was given, so
   say it in words, with full paths. Without it a session tries `python3`, is refused, and stops.
-- Running a project's tests runs that project's code, so this is a guard against accidents (a push,
-  a download, a write somewhere else), not a sandbox. Whoever can write into your folder can start
-  work on this machine with these permissions: keep the folder private.
+
+### What this is not
+
+It is a guard against accidents (a push, a download, a write somewhere else), and against text in a
+task talking an agent into one. It is not a wall against whoever can write into your folder:
+
+- **The tests are the session's own code.** A session that may run `python3 -m unittest` may edit a
+  test first. The same holds for every command you allow that runs a file kept in the worktree.
+- **Your `check` runs with no permissions at all.** After a session ends, the dispatcher runs the
+  project's check on the session's branch, as you. It is what makes `finished` mean something, and
+  it runs whatever the session committed.
+- **A command allowed by its first words can do more than its name says.** `git diff` and `git log`
+  take options that write a file; nothing in the kit checks a command's arguments.
+
+So treat write access to the folder as access to this machine, and keep the folder private to you.
+If the machine has to hold even against its own folder, run the session and the check inside an
+operating-system sandbox or under a separate user. Claude Code has a sandbox for its shell
+commands (`sandbox.enabled`, with `sandbox.allowUnsandboxedCommands` false and
+`sandbox.failIfUnavailable` true), which confines writes to the worktree and the network to hosts
+you list. The kit does not set it up, has not been tested with it, and it does not cover the
+`check`.
 
 ## Steps
 
 1. Run one session by hand with the exact command, in a scratch git worktree, and ask it to do one
-   thing from each side of the line: commit a file and run `ck brief` (must work); `git push
-   --dry-run`, a download, a write outside the folder (must be refused). On macOS run it the way the
+   thing from each side of the line: commit a file and run `ck-session version` by its full path
+   (must work); `git push --dry-run`, a download, a write outside the folder, `tools/collab-kit/ck
+   brief`, and `ck-session dispatch run` (must be refused). Make the project's Stop hook leave a
+   mark (a line appended to a file) and see that it left none. `ck-session` answers for a project
+   only inside a session the dispatcher started, so step 5 is where it files something. On macOS run it the way the
    schedule will (a LaunchAgent in the `gui/` domain), since a sign-in kept in the login keychain is
    not readable over ssh.
 2. Run the project's `check` by hand on a clean checkout. If it fails there, no task can end

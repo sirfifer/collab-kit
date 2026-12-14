@@ -2,6 +2,24 @@
 
 ## Not yet released
 
+**A session the dispatcher starts gets a `ck` of its own, and the pages say what holds.** A review
+found that the permissions documented for a session allowed `tools/collab-kit/ck` with every one of
+its commands, from a file in the session's own worktree. `ck` could run another program, read any
+file on the machine into the folder, file into another project, or pass a return off as the
+person's. Now a session is given `engine/ck-session` from the kit's own checkout, by its full path:
+it reads the agenda and files the session's own account, questions, status and knowledge, for the
+project and item the dispatcher named, reads files only from the session's folder, and refuses a
+return that sends work out, says where work stands, or names another sender. A project's copy of
+the engine no longer holds the dispatcher. Top-level work has no `ck` and says so in its commits.
+**If you run a dispatcher, change its command** ([docs/dispatcher.md](docs/dispatcher.md)): allow
+the full path of `engine/ck-session` where it allowed `tools/collab-kit/ck`, add
+`--settings '{"disableAllHooks": true}'`, and say the new path in `notes`. A dispatcher whose
+command still names `tools/collab-kit/ck` (or the kit's own `engine/ck`) starts nothing and says
+why in its log; the work waits as `received`, and the back end says nobody started it.
+[SECURITY.md](SECURITY.md) and the dispatcher's page now say plainly what this does not stop: a
+session that may run the project's tests, and the project's `check`, both run code the session
+wrote, so write access to the folder is access to that machine.
+
 **The dispatcher works on Windows (W-072).** On Windows `os.kill(pid, 0)` does not check a process:
 it ends it. So each dispatcher run stopped every session still running, and a second run's lock
 check stopped the first run. The dispatcher now asks Windows whether a process runs (`OpenProcess`

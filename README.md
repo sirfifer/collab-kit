@@ -347,9 +347,10 @@ until you turn it on, and where something has only been tried in part, its line 
 - **The folder is also a way in,** to your back end and to any agents you run, so keep it private
   to you. It is shared between your phone and your back end, not with other people. The scripts
   apply what is written there as data and never follow it as instructions, and agents see it marked
-  as data. With a dispatcher, whoever can write into the folder can start work on that machine,
-  within the permissions you chose for its sessions. [SECURITY.md](SECURITY.md) says what all of
-  this does and does not protect.
+  as data. With a dispatcher, whoever can write into the folder can start work on that machine:
+  an agent's session with the permissions you chose, and then your project's own check, which
+  runs the code that session wrote. Treat write access to the folder as access to that machine.
+  [SECURITY.md](SECURITY.md) says what all of this does and does not protect.
 - **Claude.** The conversation is with Claude, in Anthropic's app, on your account. What Claude
   reads from the folder goes to Anthropic, as in any use of Claude. Nothing goes to the author of
   Collab Kit.

@@ -323,6 +323,44 @@ class Dispatch(Folder):
         self.assertIn("it must pass: " + shlex.join([sys.executable, "-c", "pass"]), head)
         self.wait_for_session()
 
+    def test_a_session_is_given_the_kits_own_ck_and_its_account_arrives(self):
+        """The command a session is told to use is the kit's engine/ck-session, by its full path, never
+        the copy in its worktree; with it the session leaves its account, and that is what is judged."""
+        self.agent("account")
+        self.dispatch()
+        task = (self.dwork / "sessions" / "garden--W-001.task").read_text()
+        head = task.split("<collab-kit-data")[0]
+        self.assertIn(shlex.quote((KIT / "engine" / "ck-session").as_posix()) + " return --type note", head)
+        self.assertNotIn("tools/collab-kit/ck return", head)
+        self.assertNotIn("tools/collab-kit/ck ask", head)
+        self.settle()
+        self.wait_for_session()
+        wt = self.dwork / "worktrees" / "garden--W-001"
+        self.assertIn("Filed", (wt / "ck-said.txt").read_text(), "the session's ck reached the dispatcher's folder")
+        self.settle()
+        self.dispatch()
+        self.settle()
+        it = self.item()
+        self.assertEqual(it.work, "finished", it.body)
+        self.assertIn("Two lines, one per bed.", it.body)
+        self.assertIn("from Claude Code in garden (ck/W-001-", it.body)
+
+    def test_a_command_that_allows_another_ck_starts_nothing(self):
+        """The form documented before: the project's own ck, a file in the session's worktree."""
+        for rule in ("Bash(tools/collab-kit/ck:*)", "Bash(/opt/collab-kit/engine/ck:*)", "Bash(sh /k/engine/ck.py:*)"):
+            self.dcfg["dispatch"]["command"] = [sys.executable, AGENT, "commit", "--allowedTools", rule]
+            with self.assertRaises(D.Stop) as cm:
+                D.Dispatcher(self.dcfg)
+            self.assertIn("ck-session", str(cm.exception))
+        self.dcfg["dispatch"]["command"] = [sys.executable, AGENT, "commit", "--allowedTools",
+                                            "Bash(/opt/collab-kit/engine/ck-session:*)"]
+        D.Dispatcher(self.dcfg)
+
+    def test_top_level_work_is_told_it_has_no_ck(self):
+        head = D.preamble("top", "W-001", "Cards", "")
+        self.assertNotIn("ck-session", head)
+        self.assertIn("top-level work has no Collab Kit command", head)
+
     def test_its_returns_are_named_like_every_other_return(self):
         self.dispatch()
         names = [f.name for f in (self.cloud / "projects/garden/collab-kit/_returns").glob("*dispatcher*")]

@@ -37,7 +37,7 @@ from . import kit_version
 from . import returns as R
 from .apply import Planner, Reject, apply_return, heal_duplicates
 from .store import FolderStore, RcloneStore, Store, StoreError, SubStore, open_store
-from .text import fold, slug, utcnow
+from .text import check_project_name, fold, slug, utcnow
 from .unit import AGENDA, RETURNS, Unit
 from .views import HEARTBEAT_PAGE, STALE_MINUTES, read_heartbeat
 
@@ -330,6 +330,84 @@ class Project:
             p.unlink()
             moved.append(p.name)
         return moved
+
+
+SESSION_LAUNCHER = Path(__file__).resolve().parents[1] / "ck-session"      # <kit>/engine/ck-session
+WORK_ENV = ("COLLAB_KIT_WORK_UNIT", "COLLAB_KIT_WORK_ITEM", "COLLAB_KIT_WORK_DIR")
+
+
+class NotASession(Exception):
+    """`ck-session` was run by something other than a session the dispatcher started."""
+
+
+class SessionProject(Project):
+    """The project as a session the dispatcher started sees it (DESIGN-0.5 section 27, "What a
+    session may do through ck"). Which project, which item, which folder and which Collab Kit folder
+    come from the dispatcher (the environment its runner sets), never from a file in the worktree:
+    the session can change every file there, `tools/collab-kit/project.toml` included.
+
+    What it files is checked as the back end will read it (the parsed return, not the arguments it
+    was built from): it speaks as this session, it sends no work out, and it says nothing about where
+    work stands. Those three belong to the person and to the dispatcher."""
+
+    def __init__(self, env=None):
+        env = os.environ if env is None else env
+        name, item, folder = (str(env.get(k, "") or "") for k in WORK_ENV)
+        if not (name and item and folder):
+            raise NotASession("ck-session is for a session the dispatcher started (it sets "
+                              + ", ".join(WORK_ENV) + "); in a repository, use tools/collab-kit/ck")
+        if name == "top":
+            raise NotASession("top-level work has no ck: say what you did in your commit messages")
+        why = check_project_name(name)
+        if why or not R.item_id(item):
+            raise NotASession(f"the dispatcher named no usable project and item ({why or item[:40]})")
+        self.root = Path(folder).resolve()
+        if not self.root.is_dir():
+            raise NotASession(f"the session's folder is not there: {self.root}")
+        self.item = R.item_id(item)
+        self.cfg = {"project": {"name": name, "unit": f"projects/{name}/collab-kit", "home": "cloud"},
+                    "session": {"stop_check": False}}
+        self.machine = C.machine()
+        if env.get("COLLAB_KIT_WORK_CLOUD"):          # the folder the dispatcher itself reads
+            self.machine["cloud"] = {**self.machine["cloud"], "root": env["COLLAB_KIT_WORK_CLOUD"]}
+        self.name, self.home, self.unit_rel = name, "cloud", self.cfg["project"]["unit"]
+        self._cloud = False
+        self._backend = None
+
+    def ck(self, cwd=None) -> str:
+        return f'"{SESSION_LAUNCHER.as_posix()}"'
+
+    def inside(self, path: str) -> Path:
+        """A file the session names (`--changes-file`, `--from-file`), which must be in its own
+        folder once every link is followed: `ck` is not a way to read the rest of the machine."""
+        try:
+            p = Path(path)
+            p = (p if p.is_absolute() else Path.cwd() / p).resolve(strict=True)
+        except (OSError, RuntimeError):
+            raise Reject(f"no file {path[:200]}") from None
+        if not (p.is_file() and p.is_relative_to(self.root)):
+            raise Reject(f"{path[:200]} is not a file inside this session's folder ({self.root}): "
+                         "write it there, then name it")
+        return p
+
+    def compose(self, rtype: str, topic: str, changes: list[str], **fields) -> str:
+        fields.pop("sender", None)                    # a session speaks as itself, whatever it was told
+        return super().compose(rtype, topic, changes, **fields)
+
+    def file(self, text: str, *, dry_run: bool = False) -> dict:
+        ret = R.parse(text, "session.md")
+        if "state" in ret.fields:
+            raise Reject("a session the dispatcher started sends no work out (a State line): put what "
+                         "should be done next in your account, or ask")
+        if ret.fields.get("from", "") != self.sender():
+            raise Reject(f"a session files as itself ({self.sender()}), never as someone else")
+        if any(ch.op == "work" for ch in ret.changes):
+            raise Reject("where work stands (a `work` line) is written by the dispatcher, from what it "
+                         "checked: say what you did with `log`")
+        return super().file(text, dry_run=dry_run)
+
+    def deliver_offline(self) -> list[str]:
+        return []                                     # files found in the worktree are never delivered unread
 
 
 def vkey(v: str) -> tuple:

@@ -1453,6 +1453,47 @@ fit a real machine: where the machine's own settings allow every shell command t
 that, and where they do not it cannot commit or leave its account. [docs/dispatcher.md](docs/dispatcher.md)
 has the form that was probed and used.
 
+**What a session may do through `ck` (2026-12-14, from a review).** The documented permissions
+allowed a session `tools/collab-kit/ck`, any of its commands. Two things were wrong with that. The
+file is in the session's own worktree, so a session that may edit files could change what it ran.
+And `ck` is the person's whole tool: `ck dispatch session <file>` ran whatever command a file
+named, `--config` on the back end and the dispatcher read any file as their settings,
+`--changes-file`, `--from-file` and `ck file` read any file on the machine into the folder,
+`--from` and a `State` line let a return pass for the person's own and start more work, and the
+project it filed to came from `tools/collab-kit/project.toml`, in the worktree. None of it needed
+a rule to be broken: it was all inside the one command the session was allowed. Now:
+
+- **A session gets `engine/ck-session`,** from the kit's own checkout, by its full path. Which form
+  of `ck` runs is decided by which file is run, not by an argument, and the file is outside the
+  worktree. The preamble names that path and says to use it where the project's instructions say
+  `tools/collab-kit/ck`. It is never copied into a project.
+- **It offers what a session needs and refuses the rest:** `brief`, `items`, `show`, `inbox`,
+  `knowledge`, `status`, `return`, `ask`, `version`. Every `ck` command is in one of two lists in
+  `cli.py`, allowed or refused, and a test fails when a new one is in neither.
+- **Who it serves is the dispatcher's word.** The project, the item, the session's folder and the
+  Collab Kit folder come from the runner's environment (`COLLAB_KIT_WORK_UNIT`, `_ITEM`, `_DIR`,
+  `_CLOUD`), set from the dispatcher's own record of the session. Nothing is read from
+  `project.toml`. Top-level work has no `ck`: its account is its commit messages.
+- **A file it is given is in the session's own folder,** once links are followed.
+- **What it files is judged as the back end will read it** (the parsed return, not the arguments):
+  the sender is this session; there is no `State` line; there is no `work` line. A return file
+  left in the worktree's `collab-kit/_returns/` is not delivered by a session's `brief`.
+- **A project's copy of the engine no longer holds the dispatcher** (it never held the back end),
+  so `tools/collab-kit/ck dispatch` says to run it from the kit's checkout.
+- **The project's hooks are off for a session** in the documented command: a hook's script is a
+  file in the worktree and runs with no permission check.
+- **A command in the old form starts nothing.** A `dispatch.toml` whose command still names
+  `tools/collab-kit/ck`, or the kit's own `engine/ck`, is refused when the dispatcher starts, with
+  what to write instead. The work waits as `received`, where the back end says nobody started it.
+
+What this does not make it: a wall. Section 23 said a worktree is not a sandbox, and it holds. What
+a session may run is enforced by the agent program, from a command the person wrote; the kit can
+only keep its own command from being the way round it. A session that may run the project's tests
+runs code it can write, and the project's `check` runs the branch's code as the machine's user. So
+write access to the folder is access to the machine, and the folder stays private. The stronger
+answer is still section 23's: a separate user or an operating-system sandbox for the session and
+the check. `tests/test_session_ck.py`.
+
 **Where top-level work happens: the home folder** (Richard, 2026-11-23). A machine has one folder
 that is the back end's side of the whole setup, named My Collab Kit by default and chosen at
 install. `[dispatch] home` names it. Work sent at the top level runs there, and a served project

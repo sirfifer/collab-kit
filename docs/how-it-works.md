@@ -233,7 +233,9 @@ under "Work sent to agents":
   config on your own machine ([dispatcher.md](dispatcher.md)). It starts one session for one piece
   of received work, in a git worktree on a branch of its own. The folder says what is to be done;
   the machine's config says how far a session may go (which commands, for how long, how many at
-  once), and no return can change that.
+  once), and no return can change that. A session is given the kit's own `ck-session`, not the
+  project's `ck`: it reads the agenda and files the session's own account and questions, and
+  nothing else.
 - **A program judges the end, not the agent.** How the command ended, the commits on the branch,
   uncommitted changes left behind, your project's own check command, the agent's account on the
   item, an open question that blocks it. `finished` is filed only when the command ended normally,

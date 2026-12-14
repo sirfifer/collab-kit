@@ -38,6 +38,11 @@ For a back end (run from the kit's own checkout, engine/ck: a project's copy of 
                    [--dry-run]         say what it would do; returns younger than 120 seconds wait
                    [--if-waiting]      only if a return waits or the last pass is older than the interval
 
+A session the dispatcher started is given `engine/ck-session` instead, by its full path (DESIGN-0.5
+section 27): the commands in SESSION_ALLOWED, for the project and item the dispatcher named, with
+files read only from the session's own folder. It is a file of the kit's, outside the worktree, so
+the session cannot change what it runs.
+
 Everything printed from the project's files is fenced as data (see text.FENCE_NOTE).
 """
 from __future__ import annotations
@@ -52,8 +57,29 @@ from . import returns as R
 from .apply import Reject
 
 
+# What `ck-session` offers a session the dispatcher started, and what it refuses. Every command is in
+# exactly one of the two (a test checks): a new command is refused there until someone has decided.
+SESSION_ALLOWED = ("brief", "ask", "status", "return", "knowledge", "items", "show", "inbox", "version")
+SESSION_REFUSED = {
+    "wait": "a session the dispatcher started does not wait: ask with --blocks, commit what you have, and stop",
+    "file": "file what you have with `return` (its --changes-file takes a file in this folder)",
+    "safety": "it reads other repositories on this machine",
+    "doctor": "it is about this machine's setup, which is the person's",
+    "hook": "it is called by Claude Code, never by a session",
+    "apply": "returns are applied by the back end",
+    "backend": "the back end is the person's to run",
+    "dispatch": "the dispatcher is the person's to run",
+}
+SESSION = False                      # True only under engine/ck-session (main(session=True))
+
+
 def _project():
-    from .session import Project
+    from .session import NotASession, Project, SessionProject
+    if SESSION:
+        try:
+            return SessionProject()
+        except NotASession as e:
+            sys.exit(f"ck-session: {e}")
     p = Project.find()
     if not p:
         sys.exit("ck: not inside a Collab Kit project (no tools/collab-kit/project.toml above here)")
@@ -81,6 +107,12 @@ def _report(p, res: dict) -> None:
     else:
         print(f"Filed {res['id']} to {where}. Commit it with your work; the next session that can reach the "
               f"folder delivers it. Tell {p.machine.get('human') or 'the person'} it is waiting.")
+
+
+def _named_file(p, path: str) -> str:
+    """The text of a file named on the command line. In a session the dispatcher started it must be
+    inside the session's own folder (session.SessionProject.inside)."""
+    return (p.inside(path) if SESSION else Path(path)).read_text(encoding="utf-8")
 
 
 def _file(p, text: str, dry: bool) -> int:
@@ -132,7 +164,7 @@ def cmd_ask(a):
     if rc == 0 and blocks and not field:
         print(f"Note: the back end has not said it knows blocks= (an older kit, or not visible from here), so the "
               f"link to {blocks} is in the question's text only. Update the back end's checkout of the kit.")
-    if rc == 0 and not a.dry_run:
+    if rc == 0 and not a.dry_run and not SESSION:
         rid = R.parse(text).id
         print(f"To wait for the answer: {p.ck()} wait {rid}  (run it in the background; it ends when the "
               f"question is settled or dropped)")
@@ -150,7 +182,11 @@ def cmd_return(a):
     p = _project()
     changes = list(a.change or [])
     if a.changes_file:
-        changes.append(Path(a.changes_file).read_text(encoding="utf-8").strip())
+        try:
+            changes.append(_named_file(p, a.changes_file).strip())
+        except Reject as e:
+            print(f"ck: {e}", file=sys.stderr)
+            return 2
     fields = {}
     for kv in a.field or []:
         k, _, v = kv.partition("=")
@@ -335,7 +371,10 @@ def cmd_knowledge(a):
     if a.from_file:
         if not a.path:
             sys.exit("ck: knowledge --from-file needs the path inside knowledge/ to replace")
-        body = Path(a.from_file).read_text(encoding="utf-8")
+        try:
+            body = _named_file(p, a.from_file)
+        except Reject as e:
+            sys.exit(f"ck: {e}")
         ch = R.render_change("knowledge", a.path, body=body)
         return _file(p, p.compose("note", f"knowledge: {a.path}", [ch], sender=a.sender), a.dry_run)
     if a.path:
@@ -579,25 +618,34 @@ def cmd_apply(a):
     return rc
 
 
+def _kit_only(what: str) -> int:
+    print(f"ck: {what} runs from the kit's own checkout (its engine/ck), never from a project's copy of the "
+          "engine, which does not have it.", file=sys.stderr)
+    return 2
+
+
 def cmd_dispatch(a):
-    from . import dispatch
+    try:
+        from . import dispatch
+    except ImportError:
+        return _kit_only("the dispatcher")
     if a.action == "session":
         return dispatch.session(a.path)
     return dispatch.run(a.config, dry_run=a.dry_run)
 
 
 def cmd_backend(a):
-    from .backend import run
+    try:
+        from .backend import run
+    except ImportError:
+        return _kit_only("the back end")
     return run(a.config, once=True, dry_run=a.dry_run, if_waiting=a.if_waiting)
 
 
-def main(argv=None) -> int:
-    for stream in (sys.stdout, sys.stderr):
-        try:
-            stream.reconfigure(encoding="utf-8", errors="replace")
-        except (AttributeError, ValueError):
-            pass
-    ap = argparse.ArgumentParser(prog="ck", description="Collab Kit: plain-file collaboration channels.")
+def commands(session: bool = False) -> tuple[argparse.ArgumentParser, dict]:
+    """The command line, and its commands by name (SESSION_ALLOWED and SESSION_REFUSED name each one)."""
+    ap = argparse.ArgumentParser(prog="ck-session" if session else "ck",
+                                 description="Collab Kit: plain-file collaboration channels.")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("brief").set_defaults(fn=cmd_brief)
     s = sub.add_parser("ask")
@@ -640,7 +688,8 @@ def main(argv=None) -> int:
     for name in ("ask", "status", "return", "file", "knowledge"):
         sp = sub.choices[name]
         sp.add_argument("--dry-run", action="store_true", help="check it, file nothing")
-        if name != "file":
+        sp.set_defaults(sender=None)
+        if name != "file" and not session:            # a session the dispatcher started speaks as itself
             sp.add_argument("--from", dest="sender", help="who it is from (default: this session)")
     s = sub.add_parser("items")
     s.add_argument("--all", action="store_true")
@@ -687,7 +736,24 @@ def main(argv=None) -> int:
     s.add_argument("--config")
     s.add_argument("--dry-run", action="store_true")
     s.set_defaults(fn=cmd_dispatch)
+    return ap, sub.choices
+
+
+def main(argv=None, session: bool = False) -> int:
+    global SESSION
+    SESSION = session
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+    ap, _ = commands(session)
     a = ap.parse_args(argv)
+    if session and a.cmd not in SESSION_ALLOWED:
+        print(f"ck-session: `{a.cmd}` is not available to a session the dispatcher started: "
+              f"{SESSION_REFUSED.get(a.cmd, 'it has not been decided for sessions')}. "
+              f"Available: {', '.join(SESSION_ALLOWED)}.", file=sys.stderr)
+        return 2
     return a.fn(a) or 0
 
 

@@ -6,6 +6,7 @@ and does what its first argument says, in the folder it was started in. No test 
     fail      end with exit 3
     sleep     do not end (the time limit stops it, or the file named by FAKE_AGENT_STOP)
     break     commit a file the project's check refuses
+    account   commit a file and leave an account on the item, with the command the task names
 """
 import os
 import subprocess
@@ -27,6 +28,17 @@ def commit(name, text):
 
 if mode == "commit":
     commit("drip.md", "two lines, one per bed\n")
+elif mode == "account":               # as a real session does it: the one ck it is given, by its full path
+    import re
+    import shlex
+    ck = shlex.split(re.search(r"^ {7}(\S.*) return --type note", task, re.M).group(1))
+    item = os.environ["COLLAB_KIT_WORK_ITEM"]
+    commit("drip.md", "two lines, one per bed\n")
+    done = subprocess.run([sys.executable, "-I", ck[0] + ".py", "return", "--type", "note", "--topic", "drip line",
+                           "--change", f'log {item} "drip line" "Two lines, one per bed."'],
+                          capture_output=True, text=True)
+    Path("ck-said.txt").write_text(done.stdout + done.stderr, encoding="utf-8")
+    sys.exit(done.returncode)
 elif mode == "break":
     commit("broken.flag", "x\n")
 elif mode == "fail":

@@ -26,12 +26,19 @@ One run does three things, in this order:
                       the person has judged it.
 
 A session outlives the run that started it, so each one runs under a small runner of its own
-(`ck dispatch session <key>`): it runs the command, stops it at the time limit, and writes how it
+(`ck dispatch session <file>`): it runs the command, stops it at the time limit, and writes how it
 ended to a file the next run reads.
 
 What may reach a command line: nothing from the folder. The command is the config's; the worktree's
 path and branch are built from the configured project name, the item's number, and a slug of its
 title (ASCII letters, digits, hyphens). The task's text travels on standard input only.
+
+What a session may do through ck: only what `engine/ck-session` offers (cli.SESSION_ALLOWED), for
+the project and item this program named (session.SessionProject). A session is told that file's
+full path and never the copy of `ck` in its worktree, which it could change; the command's
+permissions must allow that path and no other form of ck (docs/dispatcher.md). The session's
+permissions themselves are the agent program's to enforce, and the project's `check` runs the
+branch's code as this machine's user: the dispatcher is not a sandbox (SECURITY.md).
 
     [dispatch]
     cloud = "~/collab-kit"            # or rclone:remote:path, as in backend.toml
@@ -96,18 +103,45 @@ Rules:
    here, in small commits with clear messages. Never push, never merge, never switch branches, and
    never delete anything outside this folder.
 2. Follow this folder's own instructions (CLAUDE.md or AGENTS.md) where it has them.
-3. When you are done, leave your account of the work on the item, if this folder has
-   `tools/collab-kit/ck`: what you did, what you found, what is not done, and what the person should
-   look at first. `tools/collab-kit/ck return --type note --topic "..." --change 'log {item} "{check}" "..."'`.
-   If the work changes what the project knows, update its knowledge the same way (`ck knowledge`).
-4. If you cannot go on without an answer from the person, ask it (`tools/collab-kit/ck ask "..."
-   --blocks {item} --why "..."`), commit what you have, and stop. Do not guess, and do not wait.
-5. Never say something is done that you did not do. A program checks what you leave: your commits,
+{account}5. Never say something is done that you did not do. A program checks what you leave: your commits,
    the project's own check, and your account. What you say is reported beside what it found.
 6. Nobody is there to approve a command. What this machine lets you run is said below where it says
    so; use those forms exactly, and do not try others. If something you need is not allowed, say so
    in your account and ask (rule 4) rather than going around it.
 {machine}"""
+
+# Rules 3 and 4 where the session has Collab Kit's command: `{ck}` is the kit's own engine/ck-session,
+# by its full path (never the copy in the worktree, which the session could change and then run).
+ACCOUNT = """3. The Collab Kit command here is this one file, always by its full path:
+       {ck}
+   This folder's own instructions name `tools/collab-kit/ck`: use the path above in its place, and
+   never the copy in this folder. It has brief, items, show, inbox, knowledge, status, return and
+   ask; it serves this project only and reads files only from this folder. No hook shows you a
+   brief here: run it with `brief` before you start.
+   When you are done, leave your account of the work on the item: what you did, what you found,
+   what is not done, and what the person should look at first:
+       {ck} return --type note --topic "..." --change 'log {item} "{check}" "..."'
+   If the work changes what the project knows, update its knowledge the same way (`knowledge`).
+4. If you cannot go on without an answer from the person, ask it, commit what you have, and stop.
+   Do not guess, and do not wait:
+       {ck} ask "..." --blocks {item} --why "..."
+"""
+# The same two rules for top-level work, which has no project and so no command of its own.
+ACCOUNT_TOP = """3. When you are done, say in your last commit's message what you did, what you found, what is
+   not done, and what the person should look at first: top-level work has no Collab Kit command.
+4. If you cannot go on without an answer from the person, commit what you have, say what you need
+   to know in that commit's message, and stop. Do not guess, and do not wait.
+"""
+SESSION_CK = Path(__file__).resolve().parent.parent / "ck-session"
+OTHER_CK = re.compile(r"(?:tools/collab-kit|engine)/ck(?:\.py)?(?![\w-])")     # any ck but ck-session
+
+
+def preamble(name: str, item_id: str, title: str, words: str) -> str:
+    """What every session is told above its task. Nothing here comes from the folder but the item's
+    number and the words of its title a change must repeat (letters, digits, spaces)."""
+    account = ACCOUNT_TOP if name == "top" else ACCOUNT.replace("{ck}", shlex.quote(SESSION_CK.as_posix()))
+    return (PREAMBLE.replace("{account}", account).replace("{item}", item_id)
+            .replace("{check}", check_words(title)).replace("{machine}", words))
 
 
 def machine_words(notes: list[str], check) -> str:
@@ -218,8 +252,14 @@ class Dispatcher:
         if not (isinstance(cmd, list) and cmd and all(isinstance(x, str) and x for x in cmd)):
             raise Stop("[dispatch] command must be a list of strings: the program that reads a task on standard input")
         self.command = [C.expand(cmd[0]), *cmd[1:]]
+        if any(OTHER_CK.search(x) for x in cmd):      # the form documented until 2026-12: refused, not run
+            raise Stop("[dispatch] command names a ck that is not for sessions (tools/collab-kit/ck is a file "
+                       "in the session's own worktree, and engine/ck is the person's whole tool): allow the "
+                       f"full path of {SESSION_CK.as_posix()} in its place, and say it in notes "
+                       "(docs/dispatcher.md). Nothing is started until then")
         self.config_path = config_path
-        self.cloud = open_store(C.expand(d["cloud"]))
+        self.cloud_spec = C.expand(d["cloud"])
+        self.cloud = open_store(self.cloud_spec)
         self.work = Path(C.expand(d.get("work", str(C.state_dir().parent / "dispatch"))))
         self.machine = one_line(d.get("machine") or socket.gethostname().split(".")[0], 40)
         self.home = Path(C.expand(d["home"])) if d.get("home") else None
@@ -499,14 +539,13 @@ class Dispatcher:
         task = self.sessions / f"{key}.task"
         spec = self.projects.get(name, {})
         words = machine_words([self.notes, spec.get("notes", "")], spec.get("check"))
-        task.write_text(PREAMBLE.replace("{item}", item.id).replace("{check}", check_words(item.title))
-                        .replace("{machine}", words) + "\n"
+        task.write_text(preamble(name, item.id, item.title, words) + "\n"
                         + fenced(f"{name} {item.id}", item.text) + "\n", encoding="utf-8")
         log = self.work / "logs" / f"{key}.{stamp()}.log"
         log.parent.mkdir(parents=True, exist_ok=True)
         s = {"unit": name, "item": item.id, "title": item.title, "worktree": str(wt), "branch": branch, "base": base,
              "task": str(task), "log": str(log), "started": time.time(), "account": account_lines(item.body),
-             "max_minutes": self.max_minutes, "command": self.command,
+             "max_minutes": self.max_minutes, "command": self.command, "cloud": self.cloud_spec,
              "seen": [item.work, str(item.fields.get("work_at", ""))]}
         f = self.sessions / f"{key}.json"
         f.write_text(json.dumps(s, indent=1), encoding="utf-8")
@@ -611,7 +650,12 @@ def session(path: str) -> int:
     began = time.monotonic()
     result = {"exit": None, "timed_out": False}
     try:
-        env = {**os.environ, "COLLAB_KIT_WORK_UNIT": s["unit"], "COLLAB_KIT_WORK_ITEM": s["item"]}
+        # What ck-session goes by (session.SessionProject): the project, the item, the session's own
+        # folder and the Collab Kit folder, all as the dispatcher has them, none from the worktree.
+        env = {**os.environ, "COLLAB_KIT_WORK_UNIT": s["unit"], "COLLAB_KIT_WORK_ITEM": s["item"],
+               "COLLAB_KIT_WORK_DIR": s["worktree"]}
+        if s.get("cloud"):
+            env["COLLAB_KIT_WORK_CLOUD"] = s["cloud"]
         with open(s["task"], "rb") as task, open(s["log"], "ab") as log, \
                 open(s.get("out") or os.devnull, "wb") as out_file:
             own = s.get("out") is not None                # card work: what it prints is the card, kept apart
