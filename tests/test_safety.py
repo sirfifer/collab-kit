@@ -169,7 +169,7 @@ class TheCheck(Repos):
         self.assertIn("2 branches hold commits that are in no remote", part)
         self.assertIn("`wt/two` (3)", part)
         self.assertIn("`wt/one` (2)", part)
-        self.assertNotIn("8", part)
+        self.assertNotRegex(part, r"hold \d+ commits")     # (not "no 8 anywhere": the line carries a date)
         body = S.item_body("garden", "laptop", rec["findings"], "Sam")
         self.assertIn("3 branches hold 8 commits", body)
 

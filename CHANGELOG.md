@@ -23,6 +23,10 @@ the back end says nobody started it.
 session that may run the project's tests, and the project's `check`, both run code the session
 wrote, so write access to the folder is access to that machine.
 
+**A test no longer fails on dates that contain an 8.** One of the tests for work that is not safe
+yet checked that no total was said by looking for the digit 8 anywhere in a line that also carries
+a date; it failed on 2026-12-18. It now checks for a count.
+
 **The dispatcher works on Windows (W-072).** On Windows `os.kill(pid, 0)` does not check a process:
 it ends it. So each dispatcher run stopped every session still running, and a second run's lock
 check stopped the first run. The dispatcher now asks Windows whether a process runs (`OpenProcess`
